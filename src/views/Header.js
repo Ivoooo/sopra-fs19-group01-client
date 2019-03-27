@@ -33,7 +33,7 @@ const Title = styled.h1`
 const Header = props => {
   return (
     <Container height={props.height}>
-      <Title>Santorini Web App</Title>
+      <Title>Santorini Web App of Group 01!</Title>
       <ReactLogo width={60} height={60} />
     </Container>
   );
