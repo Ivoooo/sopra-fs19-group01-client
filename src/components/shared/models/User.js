@@ -12,6 +12,9 @@ class User {
     this.creationDate = null;
     this.birthdayDate = null;
     this.links = null;
+
+
+
     Object.assign(this, data);
   }
 }
