@@ -6,6 +6,7 @@ import { LoginGuard } from "../routeProtectors/LoginGuard";
 import Login from "../../login/Login";
 import Register from "../../register/Register";
 import Edit from "../../profile/Edit";
+import Home from "../../home/Home";
 
 /**
  * Main router of your application.
@@ -62,6 +63,13 @@ class AppRouter extends React.Component {
                             exact
                             render={() => (
                                 <Register />
+                            )}
+                        />
+                        <Route
+                            path ="/home"
+                            exact
+                            render={() => (
+                                <Home />
                             )}
                         />
                     </div>

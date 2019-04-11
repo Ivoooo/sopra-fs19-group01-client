@@ -1,5 +1,4 @@
 import React from "react";
-import styled from "styled-components";
 import { BaseContainer } from "../../helpers/layout";
 import { getDomain } from "../../helpers/getDomain";
 import User from "../shared/models/User";
@@ -10,15 +9,8 @@ import { Form } from "../../views/design/Form"
 import { FormContainer } from "../../views/design/FormContainer"
 import { InputField } from "../../views/design/InputField"
 import { SantoriniLogo } from "../../views/SantoriniLogo"
+import { Label } from "../../views/design/Label"
 
-
-
-
-const Label = styled.label`
-  color: rgba(0,0,0,1);
-  margin-bottom: 10px;
-  text-transform: uppercase;
-`;
 
 /**
  * Classes in React allow you to have an internal state within the class and to have the React life-cycle for your component.
