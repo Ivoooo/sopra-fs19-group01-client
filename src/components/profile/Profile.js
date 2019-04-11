@@ -1,8 +1,8 @@
 import React from "react";
-import Popup from "reactjs-popup";
 import styled from "styled-components";
 import { BaseContainer } from "../../helpers/layout";
 import { Button } from "../../views/design/Button";
+import {ChallengeBaseGame, ChallengeGodGame} from "../../views/design/Popup"
 import { withRouter } from "react-router-dom";
 import UserOverview from "../../views/UserOverview";
 
@@ -80,22 +80,8 @@ class Profile extends React.Component {
         if (localStorage.getItem("token") !== this.props.user.token) {
             return (
                 <ButtonContainer>
-                    <Button
-                        width="50%"
-                        onClick={() => {
-                            this.back();
-                        }}
-                    >
-                        Challenge user to base game
-                    </Button>
-                    <Button
-                        width="50%"
-                        onClick={() => {
-                            this.back();
-                        }}
-                    >
-                        Challenge user to god game
-                    </Button>
+                    <ChallengeBaseGame/>
+                    <ChallengeGodGame/>
                 </ButtonContainer>
             )
         }
