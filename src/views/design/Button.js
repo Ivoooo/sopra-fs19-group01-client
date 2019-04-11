@@ -12,10 +12,10 @@ export const Button = styled.button`
   color: rgb(255,255,255);
   width: ${props => props.width || null};
   height: 35px;
-  border: none;
+  border: 1px solid #633e1d;
   border-radius: 20px;
   cursor: ${props => (props.disabled ? "default" : "pointer")};
   opacity: ${props => (props.disabled ? 0.7 : 1)};
-  background: rgb(16,89,255);
+  background-color: #00b3e3;
   transition: all 0.3s ease;
 `;

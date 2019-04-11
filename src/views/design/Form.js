@@ -12,6 +12,5 @@ export const Form = styled.div`
   padding-right: 37px;
   border-radius: 13px;
   border: 2px solid #633e1d;
-  background-color: #f7eae0;
-  opacity: 0.8;
+  background-color: rgb(247, 234, 224, 0.8);
 `;
