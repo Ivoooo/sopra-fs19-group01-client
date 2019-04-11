@@ -5,6 +5,7 @@ import { getDomain } from "../../helpers/getDomain";
 import User from "../shared/models/User";
 import { withRouter } from "react-router-dom";
 import { Button } from "../../views/design/Button";
+import { SantoriniLogo } from "../../views/SantoriniLogo"
 
 const FormContainer = styled.div`
   margin-top: 2em;
@@ -153,6 +154,7 @@ class Login extends React.Component {
   render() {
     return (
       <BaseContainer>
+          <SantoriniLogo/>
         <FormContainer>
           <Form>
             <Label>Username</Label>
