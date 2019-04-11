@@ -1,4 +1,5 @@
 import React from "react";
+import Popup from "reactjs-popup";
 import styled from "styled-components";
 import { BaseContainer } from "../../helpers/layout";
 import { Button } from "../../views/design/Button";
@@ -30,7 +31,6 @@ const Users = styled.ul`
 const Title = styled.h2`
   color: black;
 `;
-
 
 
 const InfoContainer = styled.div`
@@ -76,6 +76,31 @@ class Profile extends React.Component {
         }
     }
 
+    challengeButton() {
+        if (localStorage.getItem("token") !== this.props.user.token) {
+            return (
+                <ButtonContainer>
+                    <Button
+                        width="50%"
+                        onClick={() => {
+                            this.back();
+                        }}
+                    >
+                        Challenge user to base game
+                    </Button>
+                    <Button
+                        width="50%"
+                        onClick={() => {
+                            this.back();
+                        }}
+                    >
+                        Challenge user to god game
+                    </Button>
+                </ButtonContainer>
+            )
+        }
+    }
+
     edit() {
         this.props.history.push("/edit");
     }
@@ -89,6 +114,7 @@ class Profile extends React.Component {
             <Container>
                 <UserOverview user={this.props.user} />
                 {this.editButton()}
+                {this.challengeButton()}
                 <ButtonContainer>
                 <Button
                     width="50%"
