@@ -4,7 +4,9 @@ export const Form = styled.div`
   display: flex;
   flex-direction: column;
   justify-content: center;
-  width: 60%;
+  width: 80%;
+  max-height: 500px;
+  max-width: 600px;
   font-size: 16px;
   font-weight: 300;
   padding: 37px;

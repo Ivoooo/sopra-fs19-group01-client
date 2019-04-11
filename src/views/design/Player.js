@@ -6,23 +6,29 @@ const Container = styled.div`
     transform: translateY(-2px);
   }
   margin: 6px 0;
-  width: 280px;
-  padding: 10px;
-  border-radius: 6px;
+  width: 100%;
+  padding: 10px;  
   display: flex;
-  align-items: normal;
-  border: 1px solid rgba(135,135,135,0.15);
+  align-items: center;
+  height: 62px;
+  border-radius: 37px;
+  border: 1px solid #633e1d;
+  background-color: #fefdfb;
+  min-width: 200px;
+`;
+
+const Avatar = styled.div`
+  width: 46px;
+  height: 46px;
+  min-width: 46px;
+  border-radius: 46px;
+  border: ${props => (props.online ? "#76c56f" : "#cc8579")} 3px solid;
 `;
 
 const UserName = styled.div`
   font-weight: bold;
-  color: #7ccfff;
-  margin-left: 5px;
-`;
-
-const Id = styled.div`
-  font-weight: lighter;
-  margin-left: 5px;
+  color: #633e1d;
+  margin-left: 20px;
 `;
 
 
@@ -38,7 +44,7 @@ const Id = styled.div`
 const Player = ({ user }) => {
     return (
         <Container>
-            <UserName>{user.username}</UserName> <Id>Id: {user.id}</Id>
+            <Avatar online={(user.status === "ONLINE")} /><UserName>{user.username}</UserName>
         </Container>
     );
 };

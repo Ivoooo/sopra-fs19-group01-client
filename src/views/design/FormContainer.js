@@ -5,6 +5,6 @@ export const FormContainer = styled.div`
   display: flex;
   flex-direction: column;
   align-items: center;
-  min-height: 300px;
+  min-height: 150px;
   justify-content: center;
 `;

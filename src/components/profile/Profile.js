@@ -1,5 +1,4 @@
 import React from "react";
-import Popup from "reactjs-popup";
 import styled from "styled-components";
 import { BaseContainer } from "../../helpers/layout";
 import { Button } from "../../views/design/Button";
