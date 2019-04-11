@@ -1,6 +1,5 @@
 import React from "react";
 import styled from "styled-components";
-import { ReactLogo } from "./ReactLogo";
 
 /**
  * Using styled-components you can visual HTML primitives and use props with it!
@@ -10,7 +9,6 @@ import { ReactLogo } from "./ReactLogo";
  */
 const Container = styled.div`
   height: ${props => props.height}px;
-  background: ${props => props.background};
   display: flex;
   justify-content: center;
   align-items: center;
@@ -18,9 +16,9 @@ const Container = styled.div`
 `;
 
 const Title = styled.h1`
-  font-weight: bold;
   color: black;
   text-align: center;
+  font-size: medium;
 `;
 /**
  * This is an example of a Functional and stateless component (View) in React. Functional components are not classes and thus don't handle internal state changes.
@@ -33,8 +31,7 @@ const Title = styled.h1`
 const Header = props => {
   return (
     <Container height={props.height}>
-      <Title>Santorini Web App of Group 01!</Title>
-      <ReactLogo width={60} height={60} />
+      <Title>UZH software practical | BINF4236 | Group 1!</Title>
     </Container>
   );
 };
