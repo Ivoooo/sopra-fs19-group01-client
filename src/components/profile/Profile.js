@@ -1,54 +1,19 @@
 import React from "react";
-import styled from "styled-components";
 import { BaseContainer } from "../../helpers/layout";
-import { Button } from "../../views/design/Button";
 import {ChallengeBaseGame, ChallengeGodGame} from "../../views/design/Popup"
 import { withRouter } from "react-router-dom";
 import UserOverview from "../../views/UserOverview";
-
-const Container = styled(BaseContainer)`
-  color: white;
-  text-align: center;
-`;
-
-const Label = styled.label`
-  color: white;
-  margin-bottom: 10px;
-  text-transform: uppercase;
-`;
-
-const ButtonContainer = styled.div`
-  display: flex;
-  justify-content: center;
-  margin-top: 20px;
-`;
-
-const Users = styled.ul`
-  list-style: none;
-  padding-left: 0;
-`;
-
-const Title = styled.h2`
-  color: black;
-`;
+import { Button } from "../../views/design/Button";
+import { ButtonContainer } from "../../views/design/ButtonContainer"
+import { Form } from "../../views/design/Form"
+import { FormContainer } from "../../views/design/FormContainer"
+import { SantoriniLogo } from "../../views/SantoriniLogo"
+import { Title } from "../../views/design/Title"
+import styled from "styled-components";
 
 
-const InfoContainer = styled.div`
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  margin: 6px 0;
-  width: 280px;
-  padding: 10px;
-  border-radius: 6px;
-  border: 1px solid rgba(135,135,135,0.15);
-`;
-
-const Information = styled.div`
-  font-weight: bold;
-  color: #7ccfff;
-  margin-left: 5px;
+const TitleNew = styled(Title)`
+  text-transform: unset;
 `;
 
 class Profile extends React.Component {
@@ -97,21 +62,28 @@ class Profile extends React.Component {
 
     render() {
         return (
-            <Container>
-                <UserOverview user={this.props.user} />
-                {this.editButton()}
-                {this.challengeButton()}
-                <ButtonContainer>
-                <Button
-                    width="50%"
-                    onClick={() => {
-                        this.back();
-                    }}
-                >
-                    Back to profiles
-                </Button>
-                </ButtonContainer>
-            </Container>
+            <BaseContainer>
+                <SantoriniLogo/>
+                <FormContainer>
+                    <Form>
+                        <TitleNew>{this.props.user.username}</TitleNew>
+                        <UserOverview user={this.props.user} />
+                        {this.editButton()}
+                        {this.challengeButton()}
+                        <ButtonContainer>
+                            <Button
+                                width="50%"
+                                onClick={() => {
+                                    this.back();
+                                }}
+                            >
+                                Back to profiles
+                            </Button>
+                        </ButtonContainer>
+                    </Form>
+                </FormContainer>
+            </BaseContainer>
+
         );
     }
 }
