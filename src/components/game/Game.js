@@ -92,6 +92,17 @@ class Game extends React.Component {
     this.props.history.push("/login");
   }
 
+
+    /**Implement the request for the basic game*/
+    ChallengeToBasicGame () {
+        this.props.history.push('/game/challenge')
+    }
+
+    /**Implement the request for the god game*/
+    ChallengeToGodGame () {
+        this.props.history.push('/game/challenge')
+    }
+
   ChallengeButton(user) {
         if (localStorage.getItem("token") !== user.token) {
             return (
@@ -108,12 +119,16 @@ class Game extends React.Component {
                     >
                         <PopupForm>
                             <ButtonContainer>
-                                // Implement request for basic game here
-                                <Button>Basic Game</Button>
+                                <Button onClick={() => {
+                                    this.ChallengeToBasicGame();}}>
+                                    Basic Game
+                                </Button>
                             </ButtonContainer>
                             <ButtonContainer>
-                                // Implement request for god game here
-                                <Button>God Game</Button>
+                                <Button onClick={() => {
+                                    this.ChallengeToGodGame();}}>
+                                    God Game
+                                </Button>
                             </ButtonContainer>
                         </PopupForm>
                     </Popup>
@@ -121,6 +136,7 @@ class Game extends React.Component {
             )
         }
     }
+
 
 
   componentDidMount() {

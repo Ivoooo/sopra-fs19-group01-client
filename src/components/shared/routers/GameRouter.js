@@ -2,6 +2,8 @@ import React from "react";
 import styled from "styled-components";
 import { Redirect, Route } from "react-router-dom";
 import Game from "../../game/Game";
+import WaitingScreenChallenger from "../../game/WaitingScreenChallenger";
+import WaitingScreenOpponent from "../../game/WaitingScreenOpponent";
 
 const Container = styled.div`
   display: flex;
@@ -20,6 +22,18 @@ class GameRouter extends React.Component {
           path={`${this.props.base}/dashboard`}
           render={() => <Game />}
         />
+
+        <Route
+            exact
+            path={`${this.props.base}/challenge`}
+            render={() => <WaitingScreenChallenger />}
+        />
+
+          <Route
+              exact
+              path={`${this.props.base}/challenged`}
+              render={() => <WaitingScreenOpponent />}
+          />
 
         <Route
           exact
