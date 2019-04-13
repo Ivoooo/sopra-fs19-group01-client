@@ -7,6 +7,12 @@ import { Form } from "../../views/design/Form"
 import { FormContainer } from "../../views/design/FormContainer"
 import { Title } from "../../views/design/Title"
 import { SantoriniLogo } from "../../views/SantoriniLogo"
+import styled from "styled-components";
+
+
+const TitleNew = styled(Title)`
+  text-transform: unset;
+`;
 
 /**
  * Classes in React allow you to have an internal state within the class and to have the React life-cycle for your component.
@@ -48,7 +54,7 @@ class Home extends React.Component {
                 <SantoriniLogo/>
                 <FormContainer>
                     <Form>
-                        <Title>Χαῖρε!</Title>
+                        <TitleNew>Χαῖρε!</TitleNew>
                         <ButtonContainer>
                                 <Button
                                     width="50%"

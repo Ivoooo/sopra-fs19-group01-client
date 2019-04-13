@@ -23,15 +23,11 @@ const GeneralContainer = styled.div`
     padding: 15px;
 `;
 
-const Username = styled.div`
+const General = styled.div`
   color: #633e1d;
-  text-align: right;
+  text-align: center;
 `;
 
-const Birthday = styled.div`
-  color: #633e1d;
-  text-align: left;
-`;
 
 
 /**
@@ -45,9 +41,9 @@ const Birthday = styled.div`
 const UserOverview = ({ user }) => {
     return (
         <Container>
-            <GeneralContainer><Username>{user.name}</Username></GeneralContainer>
+            <GeneralContainer><General>{user.name}</General></GeneralContainer>
             <Avatar online={(user.status === "ONLINE")} />
-            <GeneralContainer><Birthday>{user.birthdayDate}</Birthday></GeneralContainer>
+            <GeneralContainer><General>{user.birthdayDate}</General></GeneralContainer>
         </Container>
     );
 };

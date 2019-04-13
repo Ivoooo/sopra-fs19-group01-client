@@ -2,7 +2,7 @@ import styled from "styled-components";
 import img from "./Santorini_Background.png"
 
 export const BaseContainer = styled.div`
-  height: 95vh;
+  min-height: 95vh;
   margin-left: auto;
   padding-left: 15px;
   margin-right: auto;

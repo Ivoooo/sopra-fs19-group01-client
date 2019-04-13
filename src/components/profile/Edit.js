@@ -1,59 +1,17 @@
 import React from "react";
-import styled from "styled-components";
 import { BaseContainer } from "../../helpers/layout";
 import { getDomain } from "../../helpers/getDomain";
 import { withRouter } from "react-router-dom";
 import { Button } from "../../views/design/Button";
+import { ButtonContainer } from "../../views/design/ButtonContainer"
+import { Form } from "../../views/design/Form"
+import { FormContainer } from "../../views/design/FormContainer"
+import { SantoriniLogo } from "../../views/SantoriniLogo"
+import { InputField } from "../../views/design/InputField"
+import { Title } from "../../views/design/Title"
+import { Label } from "../../views/design/Label"
 
-const FormContainer = styled.div`
-  margin-top: 2em;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  min-height: 300px;
-  justify-content: center;
-`;
 
-const Form = styled.div`
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  width: 60%;
-  height: 400px;
-  font-size: 16px;
-  font-weight: 300;
-  padding-left: 37px;
-  padding-right: 37px;
-  border-radius: 5px;
-  background: linear-gradient(rgb(229,253,255), rgb(220,245,255));
-  transition: opacity 0.5s ease, transform 0.5s ease;
-`;
-
-const InputField = styled.input`
-  &::placeholder {
-    color: rgb(55,55,55);
-  }
-  height: 35px;
-  padding-left: 15px;
-  margin-left: -4px;
-  border: none;
-  border-radius: 20px;
-  margin-bottom: 20px;
-  background: rgb(255,255,255);
-  color: #373737;
-`;
-
-const Label = styled.label`
-  color: rgba(0,0,0,1);
-  margin-bottom: 10px;
-  text-transform: uppercase;
-`;
-
-const ButtonContainer = styled.div`
-  display: flex;
-  justify-content: center;
-  margin-top: 20px;
-`;
 
 /**
  * Classes in React allow you to have an internal state within the class and to have the React life-cycle for your component.
@@ -146,25 +104,27 @@ class Edit extends React.Component {
     render() {
         return (
             <BaseContainer>
+                <SantoriniLogo/>
                 <FormContainer>
                     <Form>
+                        <Title>Edit your profile</Title>
                         <Label>Username</Label>
                         <InputField
-                            placeholder="Enter here if you want to change this information.."
+                            placeholder="Enter here.."
                             onChange={e => {
                                 this.handleInputChange("username", e.target.value);
                             }}
                         />
                         <Label>Name</Label>
                         <InputField
-                            placeholder="Enter here if you want to change this information.."
+                            placeholder="Enter here.."
                             onChange={e => {
                                 this.handleInputChange("name", e.target.value);
                             }}
                         />
                         <Label>Birthday</Label>
                         <InputField
-                            placeholder="Enter here if you want to change this information.."
+                            placeholder="Enter here.."
                             type = "date"
                             formatDate = "yyyy-mm-dd"
                             onChange={e => {

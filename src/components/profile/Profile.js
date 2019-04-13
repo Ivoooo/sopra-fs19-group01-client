@@ -1,6 +1,6 @@
 import React from "react";
 import { BaseContainer } from "../../helpers/layout";
-import {ChallengeBaseGame, ChallengeGodGame} from "../../views/design/Popup"
+import {ChallengeBaseGame, ChallengeGodGame} from "../../views/design/ChallengeButton"
 import { withRouter } from "react-router-dom";
 import UserOverview from "../../views/UserOverview";
 import { Button } from "../../views/design/Button";
@@ -10,6 +10,7 @@ import { FormContainer } from "../../views/design/FormContainer"
 import { SantoriniLogo } from "../../views/SantoriniLogo"
 import { Title } from "../../views/design/Title"
 import styled from "styled-components";
+
 
 
 const TitleNew = styled(Title)`
@@ -29,7 +30,7 @@ class Profile extends React.Component {
             return (
                 <ButtonContainer>
                     <Button
-                        width="50%"
+                        width="100%"
                         onClick={() => {
                             this.edit();
                         }}
@@ -41,16 +42,6 @@ class Profile extends React.Component {
         }
     }
 
-    challengeButton() {
-        if (localStorage.getItem("token") !== this.props.user.token) {
-            return (
-                <ButtonContainer>
-                    <ChallengeBaseGame/>
-                    <ChallengeGodGame/>
-                </ButtonContainer>
-            )
-        }
-    }
 
     edit() {
         this.props.history.push("/edit");
@@ -69,10 +60,9 @@ class Profile extends React.Component {
                         <TitleNew>{this.props.user.username}</TitleNew>
                         <UserOverview user={this.props.user} />
                         {this.editButton()}
-                        {this.challengeButton()}
                         <ButtonContainer>
                             <Button
-                                width="50%"
+                                width="100%"
                                 onClick={() => {
                                     this.back();
                                 }}

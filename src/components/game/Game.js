@@ -2,7 +2,6 @@ import React from "react";
 import styled from "styled-components";
 import { BaseContainer } from "../../helpers/layout";
 import { getDomain } from "../../helpers/getDomain";
-import Player from "../../views/design/Player";
 import { Spinner } from "../../views/design/Spinner";
 import { Button } from "../../views/design/Button";
 import { withRouter } from "react-router-dom";
@@ -13,13 +12,61 @@ import { FormContainer } from "../../views/design/FormContainer"
 import { PlayerContainer } from "../../views/design/PlayerContainer";
 import { ButtonContainer } from "../../views/design/ButtonContainer";
 import {Title} from "../../views/design/Title";
+import Popup from 'reactjs-popup'
 
-const UserDiv = styled.div`
-    max-height: 300px;
-    overflow: scroll;
-
+const Container = styled.div`
+  margin: 6px 0;
+  width: 100%;
+  padding: 10px;  
+  display: flex;
+  align-items: center;
+  min-height: 62px;
+  border-radius: 37px;
+  border: 1px solid #633e1d;
+  background-color: #fefdfb;
+  min-width: 200px;
 `;
+
+const PopupContainer = styled.div`
+  margin-right: 8px;
+  margin-left: auto;
+`;
+
+const PopupForm = styled.div`
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding-left: 37px;
+  padding-right: 37px;
+  padding-bottom: 20px;
+  border-radius: 13px;
+  border: 1px solid #633e1d;
+  background-color: rgb(247, 234, 224, 0.8);
+`;
+
+const Avatar = styled.div`
+    &:hover {
+    transform: translateY(-2px)
+  };
+  width: 46px;
+  height: 46px;
+  min-width: 46px;
+  border-radius: 46px;
+  border: ${props => (props.online ? "#76c56f" : "#cc8579")} 3px solid;
+`;
+
+const UserName = styled.div`
+  font-weight: bold;
+  color: #633e1d;
+  margin-left: 10px;
+  margin-right: 5px;
+  overflow-x: scroll;
+`;
+
+
 const Users = styled.ul`
+  max-height: 300px;
+  overflow: scroll;
   list-style: none;
   padding-left: 0;
 `;
@@ -44,6 +91,37 @@ class Game extends React.Component {
     localStorage.removeItem("token");
     this.props.history.push("/login");
   }
+
+  ChallengeButton(user) {
+        if (localStorage.getItem("token") !== user.token) {
+            return (
+                <PopupContainer>
+                    <Popup trigger={<Button width = "100%"
+                                            disabled={user.status !== "ONLINE" }>
+                        Challenge </Button>}
+                           position="left center"
+                            contentStyle = {{ border: "none",
+                                            padding: "0px",
+                                            backgroundColor: "rgb(0,0,0,0)",
+                                            borderRadius: "13px"}}
+                           arrow = {false}
+                    >
+                        <PopupForm>
+                            <ButtonContainer>
+                                // Implement request for basic game here
+                                <Button>Basic Game</Button>
+                            </ButtonContainer>
+                            <ButtonContainer>
+                                // Implement request for god game here
+                                <Button>God Game</Button>
+                            </ButtonContainer>
+                        </PopupForm>
+                    </Popup>
+                </PopupContainer>
+            )
+        }
+    }
+
 
   componentDidMount() {
     fetch(`${getDomain()}/users`, {
@@ -75,20 +153,22 @@ class Game extends React.Component {
                     {!this.state.users1 ? (
                         <Spinner />
                     ) : (
-                        <UserDiv>
                             <Users>
                                 {this.state.users1.map(user => {
                                     return (
-                                        <PlayerContainer key={user.id} onClick={() => {
-                                            this.setState({profileUser: user});}
-                                        }>
-                                            <Player user={user} />
+                                        <PlayerContainer key={user.id} >
+                                            <Container>
+                                                <Avatar online={(user.status === "ONLINE")} onClick={() => {
+                                                    this.setState({profileUser: user});}
+                                                }/>
+                                                <UserName>{user.username}</UserName>
+                                                {this.ChallengeButton(user)}
+                                            </Container>
                                         </PlayerContainer>
 
                                     );
                                 })}
                             </Users>
-                        </UserDiv>
                     )}
                     <ButtonContainer>
                     <Button
