@@ -5,6 +5,7 @@ import { Button } from "../../views/design/Button";
 import { ButtonContainer } from "../../views/design/ButtonContainer"
 import { Form } from "../../views/design/Form"
 import { FormContainer } from "../../views/design/FormContainer"
+import { Title } from "../../views/design/Title"
 import { SantoriniLogo } from "../../views/SantoriniLogo"
 
 /**
@@ -47,6 +48,7 @@ class Home extends React.Component {
                 <SantoriniLogo/>
                 <FormContainer>
                     <Form>
+                        <Title>Χαῖρε!</Title>
                         <ButtonContainer>
                                 <Button
                                     width="50%"

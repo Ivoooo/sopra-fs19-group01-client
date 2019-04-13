@@ -22,7 +22,6 @@ class AppRouter extends React.Component {
         return (
             <BrowserRouter>
                 <Switch>
-                    <div>
                         <Route
                             path="/game"
                             render={() => (
@@ -72,7 +71,6 @@ class AppRouter extends React.Component {
                                 <Home />
                             )}
                         />
-                    </div>
                 </Switch>
             </BrowserRouter>
         );

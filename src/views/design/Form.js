@@ -9,7 +9,9 @@ export const Form = styled.div`
   max-width: 600px;
   font-size: 16px;
   font-weight: 300;
-  padding: 37px;
+  padding-left: 37px;
+  padding-right: 37px;
+  padding-bottom: 20px;
   border-radius: 13px;
   border: 2px solid #633e1d;
   background-color: rgb(247, 234, 224, 0.8);

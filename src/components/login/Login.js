@@ -10,6 +10,7 @@ import { FormContainer } from "../../views/design/FormContainer"
 import { InputField } from "../../views/design/InputField"
 import { Label } from "../../views/design/Label"
 import { SantoriniLogo } from "../../views/SantoriniLogo"
+import {Title} from "../../views/design/Title";
 
 /**
  * Classes in React allow you to have an internal state within the class and to have the React life-cycle for your component.
@@ -111,6 +112,7 @@ class Login extends React.Component {
           <SantoriniLogo/>
         <FormContainer>
           <Form>
+              <Title>Login</Title>
             <Label>Username</Label>
             <InputField
               placeholder="Enter here.."

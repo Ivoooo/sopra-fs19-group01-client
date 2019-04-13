@@ -12,6 +12,7 @@ import { Form } from "../../views/design/Form"
 import { FormContainer } from "../../views/design/FormContainer"
 import { PlayerContainer } from "../../views/design/PlayerContainer";
 import { ButtonContainer } from "../../views/design/ButtonContainer";
+import {Title} from "../../views/design/Title";
 
 const UserDiv = styled.div`
     max-height: 300px;
@@ -70,6 +71,7 @@ class Game extends React.Component {
             <SantoriniLogo/>
             <FormContainer>
                 <Form>
+                    <Title>Lobby</Title>
                     {!this.state.users1 ? (
                         <Spinner />
                     ) : (

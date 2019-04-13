@@ -10,6 +10,7 @@ import { FormContainer } from "../../views/design/FormContainer"
 import { InputField } from "../../views/design/InputField"
 import { SantoriniLogo } from "../../views/SantoriniLogo"
 import { Label } from "../../views/design/Label"
+import {Title} from "../../views/design/Title";
 
 
 /**
@@ -107,6 +108,7 @@ class Register extends React.Component {
                 <SantoriniLogo/>
                 <FormContainer>
                     <Form>
+                        <Title>Register</Title>
                         <Label>Username</Label>
                         <InputField
                             placeholder="Enter here.."

@@ -1,10 +1,10 @@
 import styled from "styled-components";
 
 export const FormContainer = styled.div`
-  margin-top: 2em;
+  margin-top: 4em;
   display: flex;
   flex-direction: column;
   align-items: center;
-  min-height: 150px;
+  height: 40vh;
   justify-content: center;
 `;

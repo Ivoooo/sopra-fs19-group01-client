@@ -8,7 +8,7 @@ import styled from "styled-components";
  * https://www.styled-components.com/
  */
 const Container = styled.div`
-  height: ${props => props.height}px;
+  height: ${props => props.height}vh;
   display: flex;
   justify-content: center;
   align-items: center;

@@ -10,7 +10,7 @@ class App extends Component {
   render() {
     return (
       <div>
-        <Header height={"30"} />
+        <Header height={"5"} />
         <AppRouter />
       </div>
     );

@@ -4,7 +4,6 @@ import img from "./Santorini_Title.png";
 
 const LogoContainer = styled.div`
   padding-top: 50px;
-  margin-top: 2em;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -13,7 +12,7 @@ const LogoContainer = styled.div`
 
 const AppLogo = styled.img`
   width: 95%;
-  max-width: 800px; 
+  max-width: 700px; 
  `;
 
 export const SantoriniLogo = props => {
