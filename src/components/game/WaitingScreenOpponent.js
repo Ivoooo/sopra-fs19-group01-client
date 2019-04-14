@@ -8,6 +8,8 @@ import { FormContainer } from "../../views/design/FormContainer"
 import { SantoriniLogo } from "../../views/SantoriniLogo"
 import {Title} from "../../views/design/Title";
 import {Spinner} from "../../views/design/Spinner";
+import {getDomain} from "../../helpers/getDomain";
+import WaitingScreenChallenger from "./Game";
 
 
 
@@ -21,14 +23,77 @@ import {Spinner} from "../../views/design/Spinner";
  * @Class
  */
 class WaitingScreenOpponent extends React.Component {
+    constructor() {
+        super();
+        this.state = {
+            opponent: 1,
+            gameType: 2
+        };
+    }
 
     acceptChallenge() {
-        /**implement the function to accept the challenge*/
+        //TODO FIX BODY AND MAYBE DOMAIN AS WELL
+        fetch(`${getDomain()}/${localStorage.getItem('userId')}/challenge`, {
+            method: "PUT",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                userId: localStorage.getItem("id"),
+                ownerToken: localStorage.getItem("token"),
+                opponentToken: 1, //TODO fix opponent stuff once other requests work
+                opponentId: 1
+            })
+        })
+            .then(response => response.json())
+            /*
+            .then( game => {
+                console.log(game);
+                console.log(game.toString())
+                console.log(game.id)
+            })*/
+
+            .then(response => {
+                if (response.status < 300) {
+                    this.props.history.push('/home') //TODO change location
+                }
+                else {
+                    throw response
+                }
+            })
+            .catch(err => {
+                if (err.message.match(/Failed to fetch/)) {
+                    alert("The server cannot be reached. Did you start it?");
+                } else {
+                    alert(`Something went wrong when accepting the challenge: ${err.message}`);
+                }
+            });
     }
 
     cancelChallenge() {
-        /**Write the request to cancel the challenge*/
-        this.props.history.push('/game')
+        //TODO FIX BODY AND MAYBE DOMAIN
+        fetch(`${getDomain()}/users/${localStorage.getItem('id')}/games`, {
+            method: "DELETE",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                userId: localStorage.getItem("id"),
+                token: localStorage.getItem("token")
+            })
+        })
+        .then(response => {
+            if (response.status < 300) {
+                this.props.history.push('/game');
+            }
+            else {
+                throw response
+            }
+        })
+        .catch(err => {
+            console.log(err);
+            alert("Something went wrong when cancelling the challenge: " + err);
+        });
     }
 
     /**
@@ -38,17 +103,57 @@ class WaitingScreenOpponent extends React.Component {
      * You may call setState() immediately in componentDidMount().
      * It will trigger an extra rendering, but it will happen before the browser updates the screen.
      */
-    componentDidMount() {}
+
+    componentDidMount() {
+        //TODO FIX BODY AND MAYBE URL
+        fetch(`${getDomain()}/users/${localStorage.getItem("id")}/games`, {
+            method: "GET",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                userId: localStorage.getItem("id"),
+                token: localStorage.getItem("token"),
+            })
+        })
+            .then(response => response.json())
+            /*
+            .then( game => {
+                console.log(game);
+                console.log(game.toString())
+                console.log(game.id)
+            })*/
+
+            .then(response => {
+                if (response.status < 300) {
+                    this.setState({opponent: 1, gameType: 2}) //TODO ADD SUPPORT FOR THIS ONCE API WORKS
+                }
+
+                else {
+                    this.setState({opponent: null, gameType: null})
+                }
+            });
+
+        this.interval = setInterval(() => this.CheckChallenges(), 1000); //to trigger reloading
+    }
+
+    componentWillUnmount() { //to prevent errors when constantly reloading
+        clearInterval(this.interval);
+    }
 
     render() {
+        if (this.state.opponent === null) {
+            alert("The challenge has been abandoned.");
+            this.props.history.push('/game');
+        }
+
         return (
             <BaseContainer>
                 <SantoriniLogo/>
                 <FormContainer>
                     <Form>
-                        /**Implement the name of the user that challenged you!*/
-                        <Title>You were challenged by: </Title>
-                        /**Implement a text that states what kind of challenge it is!*/
+                        <Title>You were challenged by: {this.state.opponent}</Title>
+                        for a {this.state.gameType} game!
                         <Spinner />
                         <ButtonContainer>
                             <Button color = "#76c56f" onClick={() => {this.acceptChallenge();}}>Accept</Button>
