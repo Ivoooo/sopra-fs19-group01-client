@@ -87,8 +87,7 @@ class Game extends React.Component {
         console.log(err);
         alert("Something went wrong logging out: " + err);
     });
-    localStorage.removeItem("id");
-    localStorage.removeItem("token");
+    localStorage.clear();
     this.props.history.push("/login");
   }
 
