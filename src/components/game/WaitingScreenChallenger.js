@@ -25,35 +25,51 @@ class WaitingScreenChallenger extends React.Component {
     constructor() {
         super();
         this.state = {
+            gameId: null,
+            opponent: null,
             challengeType: null,
-            gameStatus: null
         };
     }
 
-    cancelChallenge() {
-        //TODO FIX BODY AND MAYBE DOMAIN
-        fetch(`${getDomain()}/users/${localStorage.getItem('id')}/games`, {
+    cancelChallenge() { //TODO Server request DELETE not supported? and is deleteGame() and stopGame() necessary?
+        fetch(`${getDomain()}/${this.state.gameId}/challenge?gameId=${this.state.gameId}`, { //TODO gameId given twice
             method: "DELETE",
             headers: {
                 "Content-Type": "application/json"
             },
             body: JSON.stringify({
-                userId: localStorage.getItem("id"),
-                token: localStorage.getItem("token"),
+                token: localStorage.getItem("token")
             })
         })
+            .then(response => {
+                if (response.status < 300) {
+                    this.props.history.push('/game');
+                }
+                else if (response.status === 401){ //TODO change to 401 but is 404 for testing
+                    //The game already got abandoned
+                    this.props.history.push('/game')
+                }
+                else {
+                    throw response
+                }
+            })
+            .catch(err => {
+                console.log(err);
+                err.json();
+                alert("Something went wrong when cancelling the challenge: " + err.message);
+            });
+    }
+
+    checkChallenges() { //TODO note had to change request body to request param
+        fetch(`${getDomain()}/users/${localStorage.getItem("id")}/games?token=${localStorage.getItem("token")}`, {
+            method: "GET",
+        })
         .then(response => {
-            if (response.status < 300) {
-                this.props.history.push('/game')
-            }
-            else {
-                throw response
+            if (response.status >= 400) {
+                alert("The challenge got declined.");
+                this.props.history.push('/game');
             }
         })
-        .catch(err => {
-            console.log(err);
-            alert("Something went wrong when cancelling the challenge: " + err);
-        });
     }
 
     /**
@@ -64,33 +80,7 @@ class WaitingScreenChallenger extends React.Component {
      * It will trigger an extra rendering, but it will happen before the browser updates the screen.
      */
     componentDidMount() {
-        //TODO FIX BODY AND MAYBE DOMAIN
-        //TODO CHECK WHEN AND HOW EXACTLY A CHALLENGE HAS BEEN ACCEPTED OR DENIED
-        fetch(`${getDomain()}/users/${localStorage.getItem('id')}/games`, {
-            method: "GET",
-            headers: {
-                "Content-Type": "application/json"
-            },
-            body: JSON.stringify({
-                userId: localStorage.getItem("id"),
-                token: localStorage.getItem("token"),
-            })
-        })
-            .then(response => response.json())
-            .then(async games => {
-                if (games !== null) {
-                    this.props.history.push('/game');
-                }
-                else if (games === 'denied') {
-                    this.props.history.push('/home'); //TODO NEEDS TO BE CHANGED
-                }
-            })
-            .catch(err => {
-                console.log(err);
-                alert("Something went wrong fetching the users: " + err);
-            });
-
-        this.interval = setInterval(() => this.CheckChallenges(), 1000); //to trigger reloading
+        this.interval = setInterval(() => this.checkChallenges(), 1000); //to trigger reloading
     }
 
     componentWillUnmount() { //to prevent errors when constantly reloading
@@ -103,7 +93,7 @@ class WaitingScreenChallenger extends React.Component {
                 <SantoriniLogo/>
                 <FormContainer>
                     <Form>
-                        <Title>Waiting for your opponent!</Title>
+                        <Title>Waiting for {this.state.opponent}!</Title>
                         You sent a {this.state.challengeType} challenge.
                         <Spinner />
                         <ButtonContainer>

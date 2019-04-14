@@ -27,22 +27,23 @@ class WaitingScreenOpponent extends React.Component {
         super();
         this.state = {
             opponent: 1,
-            gameType: 2
+            gameType: 2,
+            gameId: 0
         };
+        this.checkChallenges()
     }
 
     acceptChallenge() {
-        //TODO FIX BODY AND MAYBE DOMAIN AS WELL
-        fetch(`${getDomain()}/${localStorage.getItem('userId')}/challenge`, {
+        let userId = localStorage.getItem("id");
+        let opponentId = 1; //TODO implement API method to get opponent ID (in GET games preferably)
+        fetch(`${getDomain()}/${this.state.gameId}/challenge?userId={userId}?opponentId={opponentId}`, {
             method: "PUT",
             headers: {
                 "Content-Type": "application/json"
             },
             body: JSON.stringify({
-                userId: localStorage.getItem("id"),
                 ownerToken: localStorage.getItem("token"),
-                opponentToken: 1, //TODO fix opponent stuff once other requests work
-                opponentId: 1
+                opponentToken: this.state.opponent
             })
         })
             .then(response => response.json())
@@ -70,21 +71,23 @@ class WaitingScreenOpponent extends React.Component {
             });
     }
 
-    cancelChallenge() {
-        //TODO FIX BODY AND MAYBE DOMAIN
-        fetch(`${getDomain()}/users/${localStorage.getItem('id')}/games`, {
+    declineChallenge() { //TODO Server request DELETE not supported? and is deleteGame() and stopGame() necessary?
+        fetch(`${getDomain()}/${this.state.gameId}/challenge?gameId=${this.state.gameId}`, { //TODO gameId given twice
             method: "DELETE",
             headers: {
                 "Content-Type": "application/json"
             },
             body: JSON.stringify({
-                userId: localStorage.getItem("id"),
                 token: localStorage.getItem("token")
             })
         })
         .then(response => {
             if (response.status < 300) {
                 this.props.history.push('/game');
+            }
+            else if (response.status === 404){
+                //The game already got abandoned
+                this.props.history.push('/game')
             }
             else {
                 throw response
@@ -96,6 +99,54 @@ class WaitingScreenOpponent extends React.Component {
         });
     }
 
+    checkChallenges() { //TODO note had to change request body to request param
+        fetch(`${getDomain()}/users/${localStorage.getItem("id")}/games?token=${localStorage.getItem("token")}`, {
+            method: "GET",
+            /*headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                token: localStorage.getItem("token"),
+            })*/
+        })
+        /*
+        .then( game => {
+            console.log(game);
+            console.log(game.toString())
+            console.log(game.id)
+        })*/
+
+            .then(response => {
+                if (response.status < 300) {
+                    if(response.body) {
+                        response.json()
+                            .then(body => {
+                                    if (body !== null) {
+                                        this.setState({opponent: body.ownerToken}); //TODO api needs to add name support
+                                        this.setState({gameType: body.gameType});
+                                        this.setState({gameId: body.id})
+                                    }
+                                }
+                            );
+                    }
+                    else {
+                        this.setState({opponent: null});
+                        this.setState({gameType: null})
+                    }
+                }
+                else {
+                    throw response
+                }
+            })
+            .catch(err => {
+                if (err.message.match(/Failed to fetch/)) {
+                    alert("The server cannot be reached. Did you start it?");
+                } else {
+                    alert(`Something went wrong when checking if the user has been challenged: ${err.message}`);
+                }
+            });
+    }
+
     /**
      * componentDidMount() is invoked immediately after a component is mounted (inserted into the tree).
      * Initialization that requires DOM nodes should go here.
@@ -105,36 +156,7 @@ class WaitingScreenOpponent extends React.Component {
      */
 
     componentDidMount() {
-        //TODO FIX BODY AND MAYBE URL
-        fetch(`${getDomain()}/users/${localStorage.getItem("id")}/games`, {
-            method: "GET",
-            headers: {
-                "Content-Type": "application/json"
-            },
-            body: JSON.stringify({
-                userId: localStorage.getItem("id"),
-                token: localStorage.getItem("token"),
-            })
-        })
-            .then(response => response.json())
-            /*
-            .then( game => {
-                console.log(game);
-                console.log(game.toString())
-                console.log(game.id)
-            })*/
-
-            .then(response => {
-                if (response.status < 300) {
-                    this.setState({opponent: 1, gameType: 2}) //TODO ADD SUPPORT FOR THIS ONCE API WORKS
-                }
-
-                else {
-                    this.setState({opponent: null, gameType: null})
-                }
-            });
-
-        this.interval = setInterval(() => this.CheckChallenges(), 1000); //to trigger reloading
+        this.interval = setInterval(() => this.checkChallenges(), 1000); //to trigger reloading
     }
 
     componentWillUnmount() { //to prevent errors when constantly reloading
@@ -159,7 +181,7 @@ class WaitingScreenOpponent extends React.Component {
                             <Button color = "#76c56f" onClick={() => {this.acceptChallenge();}}>Accept</Button>
                         </ButtonContainer>
                         <ButtonContainer>
-                            <Button color = "#cc8579" onClick={() => {this.cancelChallenge();}}>Decline</Button>
+                            <Button color = "#cc8579" onClick={() => {this.declineChallenge();}}>Decline</Button>
                         </ButtonContainer>
                     </Form>
                 </FormContainer>
