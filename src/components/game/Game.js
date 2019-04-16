@@ -80,8 +80,10 @@ class Game extends React.Component {
         this.state = {
             users1: null,
             profileUser: null,
+
             challenged: null, //user got challenged by..
-            opponent: null, //chosen opponent
+
+            opponent: null, //chosen opponentName
             gameType: null //chosen game type
         };
         this.checkChallenges();
@@ -135,7 +137,7 @@ class Game extends React.Component {
 /*
                     alert(`Something went wrong when challenging the player: ${getDomain()}/games?userId=${localStorage.getItem('id')}`);
                     alert(`Something went wrong when challenging the player: ${localStorage.getItem("token")}`);
-                    alert(`Something went wrong when challenging the player: ${this.state.opponent}`);
+                    alert(`Something went wrong when challenging the player: ${this.state.opponentName}`);
                     alert(`Something went wrong when challenging the player: ${gameType}`);*/
                 }
             });
@@ -173,7 +175,7 @@ class Game extends React.Component {
                         response.json()
                             .then(body => {
                                     if (body !== null) {
-                                        this.setState({challenged: body.ownerToken}) //TODO api needs to return a name
+                                        this.setState({challenged: 1});
                                     }
                                 }
                             );

@@ -26,24 +26,27 @@ class WaitingScreenOpponent extends React.Component {
     constructor() {
         super();
         this.state = {
-            opponent: 1,
-            gameType: 2,
-            gameId: 0
+            opponentName: 0, //name
+            opponentId: 0, //TODO find a way to get opponent ID
+            opponentToken: "",
+            gameType: 0,
+            gameId: 0,
+            gameStatus: "PENDING"
         };
         this.checkChallenges()
     }
 
     acceptChallenge() {
-        let userId = localStorage.getItem("id");
-        let opponentId = 1; //TODO implement API method to get opponent ID (in GET games preferably)
-        fetch(`${getDomain()}/${this.state.gameId}/challenge?userId={userId}?opponentId={opponentId}`, {
+        let userId = localStorage.getItem("id"); //the one who got challenged aka the logged in user
+        let opponentId = this.state.opponentId; //the one who challenges
+        fetch(`${getDomain()}/games/${this.state.gameId}/challenge/${opponentId}/${userId}`, {
             method: "PUT",
             headers: {
                 "Content-Type": "application/json"
             },
             body: JSON.stringify({
-                ownerToken: localStorage.getItem("token"),
-                opponentToken: this.state.opponent
+                opponentToken: localStorage.getItem("token"), //the user who got challenged
+                ownerToken: this.state.opponentToken //the one who made the lobby => challenged
             })
         })
             .then(response => response.json())
@@ -56,7 +59,8 @@ class WaitingScreenOpponent extends React.Component {
 
             .then(response => {
                 if (response.status < 300) {
-                    this.props.history.push('/home') //TODO change location
+                    alert("let's go");
+                    this.checkChallenges() //to confirm it's running
                 }
                 else {
                     throw response
@@ -66,7 +70,7 @@ class WaitingScreenOpponent extends React.Component {
                 if (err.message.match(/Failed to fetch/)) {
                     alert("The server cannot be reached. Did you start it?");
                 } else {
-                    alert(`Something went wrong when accepting the challenge: ${err.message}`);
+                    alert(`Something went wrong when accepting the challenge: ${err.status}`);
                 }
             });
     }
@@ -122,16 +126,35 @@ class WaitingScreenOpponent extends React.Component {
                         response.json()
                             .then(body => {
                                     if (body !== null) {
-                                        this.setState({opponent: body.ownerToken}); //TODO api needs to add name support
-                                        this.setState({gameType: body.gameType});
-                                        this.setState({gameId: body.id})
+                                        this.setState({gameType: body.gameType, gameId: body.id,
+                                        opponentToken: body.ownerToken, gameStatus: body.status});
+
+                                        //TODO remove workaround and implement Name in Get games API
+                                        //Workaround: get the name via GET method since only ID and Token is provided in API
+                                        fetch(`${getDomain()}/users/token/${this.state.opponentToken}`, {
+                                            method: "GET",
+                                        })
+                                            .then(res => {
+                                                if(res.status < 300) {
+                                                    res.json()
+                                                        .then(bdy => {
+                                                            this.setState({opponentName: bdy.username,
+                                                            opponentId: bdy.id});
+                                                        })
+                                                }
+                                                else {
+                                                    alert("something went wrong with get/users/id (to get the name)")
+                                                }
+                                            })
+                                            .catch(err => {
+                                                alert(err.msg);
+                                        });
                                     }
                                 }
                             );
                     }
                     else {
-                        this.setState({opponent: null});
-                        this.setState({gameType: null})
+                        this.setState({opponentName: null, gameId: null, gameType: null});
                     }
                 }
                 else {
@@ -164,9 +187,13 @@ class WaitingScreenOpponent extends React.Component {
     }
 
     render() {
-        if (this.state.opponent === null) {
+        if (this.state.opponentName === null) {
             alert("The challenge has been abandoned.");
             this.props.history.push('/game');
+        }
+
+        if (this.state.gameStatus === 'RUNNING') {
+            this.props.history.push('/home'); //TODO CHANGE THIS
         }
 
         return (
@@ -174,7 +201,7 @@ class WaitingScreenOpponent extends React.Component {
                 <SantoriniLogo/>
                 <FormContainer>
                     <Form>
-                        <Title>You were challenged by: {this.state.opponent}</Title>
+                        <Title>You were challenged by: {this.state.opponentName}</Title>
                         for a {this.state.gameType} game!
                         <Spinner />
                         <ButtonContainer>

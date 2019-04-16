@@ -93,7 +93,7 @@ class WaitingScreenChallenger extends React.Component {
                 <SantoriniLogo/>
                 <FormContainer>
                     <Form>
-                        <Title>Waiting for {this.state.opponent}!</Title>
+                        <Title>Waiting for {this.state.opponentName}!</Title>
                         You sent a {this.state.challengeType} challenge.
                         <Spinner />
                         <ButtonContainer>
