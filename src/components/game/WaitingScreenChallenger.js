@@ -26,50 +26,57 @@ class WaitingScreenChallenger extends React.Component {
         super();
         this.state = {
             gameId: null,
-            opponent: null,
+            opponentName: null,
+            opponentToken: null,
+            opponentId: null,
             challengeType: null,
         };
     }
 
-    cancelChallenge() { //TODO Server request DELETE not supported? and is deleteGame() and stopGame() necessary?
-        fetch(`${getDomain()}/${this.state.gameId}/challenge?gameId=${this.state.gameId}`, { //TODO gameId given twice
+    cancelChallenge() {
+        let userId = localStorage.getItem("id"); //the one who got challenged aka the logged in user
+        let opponentId = this.state.opponentId; //the one who challenges
+        fetch(`${getDomain()}/games/${this.state.gameId}/challenge/${opponentId}/${userId}`, {
             method: "DELETE",
             headers: {
                 "Content-Type": "application/json"
             },
             body: JSON.stringify({
-                token: localStorage.getItem("token")
+                ownerToken: this.state.opponentToken
             })
         })
             .then(response => {
                 if (response.status < 300) {
                     this.props.history.push('/game');
                 }
-                else if (response.status === 401){ //TODO change to 401 but is 404 for testing
+                else if (response.status === 404){
                     //The game already got abandoned
                     this.props.history.push('/game')
                 }
                 else {
-                    throw response
+                    throw response;
                 }
             })
             .catch(err => {
                 console.log(err);
-                err.json();
-                alert("Something went wrong when cancelling the challenge: " + err.message);
+                alert("Something went wrong when cancelling the challenge: " + err);
             });
     }
 
-    checkChallenges() { //TODO note had to change request body to request param
+    checkChallenges() {
+        //todo api needs to send infos if the game has been accepted or not
         fetch(`${getDomain()}/users/${localStorage.getItem("id")}/games?token=${localStorage.getItem("token")}`, {
             method: "GET",
         })
         .then(response => {
-            if (response.status >= 400) {
+            if (!response.body) {
                 alert("The challenge got declined.");
                 this.props.history.push('/game');
             }
         })
+            .catch(err => {
+                alert("Something went wrong when seeing if you're still being challenged.")
+            })
     }
 
     /**

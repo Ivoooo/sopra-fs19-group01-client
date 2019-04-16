@@ -123,7 +123,6 @@ class Game extends React.Component {
             .then(response => {
                 if (response.status < 300) {
                     this.setState({gameType: gameType})
-                    //this.props.history.push('/game/challenge')
                 }
                 else {
                     throw response
@@ -269,7 +268,7 @@ class Game extends React.Component {
         }
 
         if (this.state.gameType !== null) {
-            return <WaitingScreenChallenger challengeType={this.state.gameType}/>; //TODO check if this works also give GameId+ChallengeType+opponentsName
+            return <WaitingScreenChallenger/>;
         }
 
 

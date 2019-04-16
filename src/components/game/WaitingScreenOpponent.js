@@ -75,14 +75,16 @@ class WaitingScreenOpponent extends React.Component {
             });
     }
 
-    declineChallenge() { //TODO Server request DELETE not supported? and is deleteGame() and stopGame() necessary?
-        fetch(`${getDomain()}/${this.state.gameId}/challenge?gameId=${this.state.gameId}`, { //TODO gameId given twice
+    declineChallenge() {
+        let userId = localStorage.getItem("id"); //the one who got challenged aka the logged in user
+        let opponentId = this.state.opponentId; //the one who challenges
+        fetch(`${getDomain()}/games/${this.state.gameId}/challenge/${opponentId}/${userId}`, {
             method: "DELETE",
             headers: {
                 "Content-Type": "application/json"
             },
             body: JSON.stringify({
-                token: localStorage.getItem("token")
+                ownerToken: this.state.opponentToken
             })
         })
         .then(response => {
@@ -94,7 +96,12 @@ class WaitingScreenOpponent extends React.Component {
                 this.props.history.push('/game')
             }
             else {
-                throw response
+                throw response;
+
+                //todo delete this after api has been fixed (not responding 500)
+                alert("You abandoned the challenge.");
+                this.props.history.push('/game');
+                this.setState({opponentName: null, gameId: null, gameType: null});
             }
         })
         .catch(err => {
@@ -149,6 +156,12 @@ class WaitingScreenOpponent extends React.Component {
                                             .catch(err => {
                                                 alert(err.msg);
                                         });
+                                    }
+                                    else {
+                                        //todo clean this up once 500 isn't the returned https status
+                                        alert("You abandoned the challenge.");
+                                        this.props.history.push('/game');
+                                        this.setState({opponentName: null, gameId: null, gameType: null});
                                     }
                                 }
                             );
