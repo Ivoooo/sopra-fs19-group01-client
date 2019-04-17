@@ -4,6 +4,8 @@ import { Redirect, Route } from "react-router-dom";
 import Game from "../../game/Game";
 import WaitingScreenChallenger from "../../game/WaitingScreenChallenger";
 import WaitingScreenOpponent from "../../game/WaitingScreenOpponent";
+import Ingame from "../../game/Ingame";
+import GodSelect from "../../game/GodSelect";
 
 const Container = styled.div`
   display: flex;
@@ -40,6 +42,18 @@ class GameRouter extends React.Component {
           path={`${this.props.base}`}
           render={() => <Redirect to={`${this.props.base}/dashboard`} />}
         />
+
+          <Route
+              exact
+              path={`${this.props.base}/ingame`}
+              render={() => <Ingame />}
+          />
+
+          <Route
+              exact
+              path={`${this.props.base}/godSelect`}
+              render={() => <GodSelect />}
+          />
       </div>
     );
   }

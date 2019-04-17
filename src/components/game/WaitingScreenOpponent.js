@@ -9,19 +9,8 @@ import { SantoriniLogo } from "../../views/SantoriniLogo"
 import {Title} from "../../views/design/Title";
 import {Spinner} from "../../views/design/Spinner";
 import {getDomain} from "../../helpers/getDomain";
-import WaitingScreenChallenger from "./Game";
 
 
-
-/**
- * Classes in React allow you to have an internal state within the class and to have the React life-cycle for your component.
- * You should have a class (instead of a functional component) when:
- * - You need an internal state that cannot be achieved via props from other parent components
- * - You fetch data from the server (e.g., in componentDidMount())
- * - You want to access the DOM via Refs
- * https://reactjs.org/docs/react-component.html
- * @Class
- */
 class WaitingScreenOpponent extends React.Component {
     constructor() {
         super();
@@ -151,14 +140,6 @@ class WaitingScreenOpponent extends React.Component {
             });
     }
 
-    /**
-     * componentDidMount() is invoked immediately after a component is mounted (inserted into the tree).
-     * Initialization that requires DOM nodes should go here.
-     * If you need to load data from a remote endpoint, this is a good place to instantiate the network request.
-     * You may call setState() immediately in componentDidMount().
-     * It will trigger an extra rendering, but it will happen before the browser updates the screen.
-     */
-
     componentDidMount() {
         this.interval = setInterval(() => this.checkChallenges(), 1000); //to trigger reloading
     }
@@ -169,7 +150,10 @@ class WaitingScreenOpponent extends React.Component {
 
     render() {
         if (this.state.gameStatus === 'RUNNING') {
-            this.props.history.push('/home'); //TODO CHANGE THIS
+            if (this.state.gameType === 'BASIC') {
+                this.props.history.push('/game/ingame');
+            }
+            this.props.history.push('/game/godSelect');
         }
         else if (this.state.gameStatus === 'DELETED') {
             this.props.history.push('/game');

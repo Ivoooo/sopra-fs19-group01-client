@@ -8,7 +8,6 @@ import { FormContainer } from "../../views/design/FormContainer"
 import { SantoriniLogo } from "../../views/SantoriniLogo"
 import {Title} from "../../views/design/Title";
 import {Spinner} from "../../views/design/Spinner";
-import Profile from "./Game";
 import {getDomain} from "../../helpers/getDomain";
 
 
