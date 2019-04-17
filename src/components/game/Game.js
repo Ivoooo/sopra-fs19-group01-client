@@ -133,11 +133,6 @@ class Game extends React.Component {
                     alert("The server cannot be reached. Did you start it?");
                 } else {
                     alert(`Something went wrong when challenging the player: ${err.message}`);
-/*
-                    alert(`Something went wrong when challenging the player: ${getDomain()}/games?userId=${localStorage.getItem('id')}`);
-                    alert(`Something went wrong when challenging the player: ${localStorage.getItem("token")}`);
-                    alert(`Something went wrong when challenging the player: ${this.state.opponentName}`);
-                    alert(`Something went wrong when challenging the player: ${gameType}`);*/
                 }
             });
     }
@@ -154,27 +149,16 @@ class Game extends React.Component {
     checkChallenges() { //TODO Note: had to change request body to request param
         fetch(`${getDomain()}/users/${localStorage.getItem("id")}/games?token=${localStorage.getItem("token")}`, {
             method: "GET",
-            /*headers: {
-                "Content-Type": "application/json"
-            },
-            body: JSON.stringify({
-                token: localStorage.getItem("token"),
-            })*/
         })
-            /*
-            .then( game => {
-                console.log(game);
-                console.log(game.toString())
-                console.log(game.id)
-            })*/
-
             .then(response => {
                 if (response.status < 300) {
                     if(response.body) {
                         response.json()
                             .then(body => {
                                     if (body !== null) {
-                                        this.setState({challenged: 1});
+                                        if (body.status !== 'DELETED') {
+                                            this.setState({challenged: true});
+                                        }
                                     }
                                 }
                             );

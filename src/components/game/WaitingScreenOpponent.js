@@ -26,8 +26,8 @@ class WaitingScreenOpponent extends React.Component {
     constructor() {
         super();
         this.state = {
-            opponentName: 0, //name
-            opponentId: 0, //TODO find a way to get opponent ID
+            opponentName: 0,
+            opponentId: 0,
             opponentToken: "",
             gameType: 0,
             gameId: 0,
@@ -50,16 +50,8 @@ class WaitingScreenOpponent extends React.Component {
             })
         })
             .then(response => response.json())
-            /*
-            .then( game => {
-                console.log(game);
-                console.log(game.toString())
-                console.log(game.id)
-            })*/
-
             .then(response => {
                 if (response.status < 300) {
-                    alert("let's go");
                     this.checkChallenges() //to confirm it's running
                 }
                 else {
@@ -78,96 +70,72 @@ class WaitingScreenOpponent extends React.Component {
     declineChallenge() {
         let userId = localStorage.getItem("id"); //the one who got challenged aka the logged in user
         let opponentId = this.state.opponentId; //the one who challenges
-        fetch(`${getDomain()}/games/${this.state.gameId}/challenge/${opponentId}/${userId}`, {
+        fetch(`${getDomain()}/games/${this.state.gameId}/challenge/${userId}/${opponentId}`, {
             method: "DELETE",
             headers: {
                 "Content-Type": "application/json"
             },
             body: JSON.stringify({
-                ownerToken: this.state.opponentToken
+                opponentToken: this.state.opponentToken
             })
         })
-        .then(response => {
-            if (response.status < 300) {
-                this.props.history.push('/game');
-            }
-            else if (response.status === 404){
-                //The game already got abandoned
-                this.props.history.push('/game')
-            }
-            else {
-                throw response;
+            .catch(err => {
+                console.log(err);
+                alert("Something went wrong when cancelling the challenge: " + err.msg);
+            });
 
-                //todo delete this after api has been fixed (not responding 500)
-                alert("You abandoned the challenge.");
-                this.props.history.push('/game');
-                this.setState({opponentName: null, gameId: null, gameType: null});
-            }
-        })
-        .catch(err => {
-            console.log(err);
-            alert("Something went wrong when cancelling the challenge: " + err);
-        });
+        this.checkChallenges()
     }
 
     checkChallenges() { //TODO note had to change request body to request param
         fetch(`${getDomain()}/users/${localStorage.getItem("id")}/games?token=${localStorage.getItem("token")}`, {
             method: "GET",
-            /*headers: {
-                "Content-Type": "application/json"
-            },
-            body: JSON.stringify({
-                token: localStorage.getItem("token"),
-            })*/
         })
-        /*
-        .then( game => {
-            console.log(game);
-            console.log(game.toString())
-            console.log(game.id)
-        })*/
-
             .then(response => {
                 if (response.status < 300) {
                     if(response.body) {
                         response.json()
                             .then(body => {
                                     if (body !== null) {
-                                        this.setState({gameType: body.gameType, gameId: body.id,
-                                        opponentToken: body.ownerToken, gameStatus: body.status});
+                                        if (body.status === "DELETED" || body.status === "RUNNING") {
+                                            //someone deleted the game
+                                            this.setState({gameStatus: body.status});
+                                        }
+                                        else {
+                                            this.setState({gameType: body.gameType, gameId: body.id,
+                                                opponentToken: body.ownerToken, gameStatus: body.status});
 
-                                        //TODO remove workaround and implement Name in Get games API
-                                        //Workaround: get the name via GET method since only ID and Token is provided in API
-                                        fetch(`${getDomain()}/users/token/${this.state.opponentToken}`, {
-                                            method: "GET",
-                                        })
-                                            .then(res => {
-                                                if(res.status < 300) {
-                                                    res.json()
-                                                        .then(bdy => {
-                                                            this.setState({opponentName: bdy.username,
-                                                            opponentId: bdy.id});
-                                                        })
-                                                }
-                                                else {
-                                                    alert("something went wrong with get/users/id (to get the name)")
-                                                }
+                                            //TODO remove workaround and implement Name in Get games API
+                                            //Workaround: get the name via GET method since only ID and Token is provided in API
+                                            fetch(`${getDomain()}/users/token/${this.state.opponentToken}`, {
+                                                method: "GET",
                                             })
-                                            .catch(err => {
-                                                alert(err.msg);
-                                        });
+                                                .then(res => {
+                                                    if(res.status < 300) {
+                                                        res.json()
+                                                            .then(bdy => {
+                                                                this.setState({opponentName: bdy.username,
+                                                                    opponentId: bdy.id});
+                                                            })
+                                                    }
+                                                    else {
+                                                        alert("something went wrong with get/users/id (to get the name)")
+                                                    }
+                                                })
+                                                .catch(err => {
+                                                    alert(err.msg);
+                                                });
+                                        }
                                     }
                                     else {
-                                        //todo clean this up once 500 isn't the returned https status
-                                        alert("You abandoned the challenge.");
-                                        this.props.history.push('/game');
-                                        this.setState({opponentName: null, gameId: null, gameType: null});
+                                        //a challenge was never issued
+                                        this.setState({gameStatus: 'DELETED'});
                                     }
                                 }
                             );
                     }
                     else {
-                        this.setState({opponentName: null, gameId: null, gameType: null});
+                        this.setState({gameStatus: 'DELETED'});
                     }
                 }
                 else {
@@ -200,13 +168,11 @@ class WaitingScreenOpponent extends React.Component {
     }
 
     render() {
-        if (this.state.opponentName === null) {
-            alert("The challenge has been abandoned.");
-            this.props.history.push('/game');
-        }
-
         if (this.state.gameStatus === 'RUNNING') {
             this.props.history.push('/home'); //TODO CHANGE THIS
+        }
+        else if (this.state.gameStatus === 'DELETED') {
+            this.props.history.push('/game');
         }
 
         return (
