@@ -157,7 +157,7 @@ class Game extends React.Component {
                             .then(body => {
                                     if (body !== null) {
                                         if (body.status !== 'DELETED') {
-                                            this.setState({challenged: 1});
+                                            this.setState({challenged: true});
                                         }
                                     }
                                 }

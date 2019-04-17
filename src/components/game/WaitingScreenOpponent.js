@@ -26,8 +26,8 @@ class WaitingScreenOpponent extends React.Component {
     constructor() {
         super();
         this.state = {
-            opponentName: 0, //name
-            opponentId: 0, //TODO find a way to get opponent ID
+            opponentName: 0,
+            opponentId: 0,
             opponentToken: "",
             gameType: 0,
             gameId: 0,
@@ -50,16 +50,8 @@ class WaitingScreenOpponent extends React.Component {
             })
         })
             .then(response => response.json())
-            /*
-            .then( game => {
-                console.log(game);
-                console.log(game.toString())
-                console.log(game.id)
-            })*/
-
             .then(response => {
                 if (response.status < 300) {
-                    alert("let's go");
                     this.checkChallenges() //to confirm it's running
                 }
                 else {
@@ -87,24 +79,12 @@ class WaitingScreenOpponent extends React.Component {
                 opponentToken: this.state.opponentToken
             })
         })
-        .then(response => {
-            if (response.status < 300) {
-                this.props.history.push('/game');
-            }
-            else if (response.status === 404){
-                //The game already got abandoned
-                this.props.history.push('/game')
-            }
-            else {
-                throw response;
-            }
-        })
-        .catch(err => {
-            console.log(err);
-            alert(`${getDomain()}/games/${this.state.gameId}/challenge/${opponentId}/${userId}`);
-            alert(this.state.opponentToken);
-            alert("Something went wrong when cancelling the challenge: " + err.status);
-        });
+            .catch(err => {
+                console.log(err);
+                alert("Something went wrong when cancelling the challenge: " + err.msg);
+            });
+
+        this.checkChallenges()
     }
 
     checkChallenges() { //TODO note had to change request body to request param
@@ -117,9 +97,9 @@ class WaitingScreenOpponent extends React.Component {
                         response.json()
                             .then(body => {
                                     if (body !== null) {
-                                        if (body.status === "DELETED") {
+                                        if (body.status === "DELETED" || body.status === "RUNNING") {
                                             //someone deleted the game
-                                            this.setState({opponentName: null, gameId: null, gameType: null});
+                                            this.setState({gameStatus: body.status});
                                         }
                                         else {
                                             this.setState({gameType: body.gameType, gameId: body.id,
@@ -149,10 +129,13 @@ class WaitingScreenOpponent extends React.Component {
                                     }
                                     else {
                                         //a challenge was never issued
-                                        this.setState({opponentName: null, gameId: null, gameType: null});
+                                        this.setState({gameStatus: 'DELETED'});
                                     }
                                 }
                             );
+                    }
+                    else {
+                        this.setState({gameStatus: 'DELETED'});
                     }
                 }
                 else {
@@ -185,13 +168,11 @@ class WaitingScreenOpponent extends React.Component {
     }
 
     render() {
-        if (this.state.opponentName === null) {
-            alert("The challenge has been abandoned.");
-            this.props.history.push('/game');
-        }
-
         if (this.state.gameStatus === 'RUNNING') {
             this.props.history.push('/home'); //TODO CHANGE THIS
+        }
+        else if (this.state.gameStatus === 'DELETED') {
+            this.props.history.push('/game');
         }
 
         return (
