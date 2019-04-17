@@ -56,7 +56,7 @@ class AppRouter extends React.Component {
                                 </LoginGuard>
                             )}
                         />
-                        <Route path="/" exact render={() => <Redirect to={"/login"} />} />
+                        <Route path="/" exact render={() => <Redirect to={"/home"} />} />
                         <Route
                             path ="/register"
                             exact
