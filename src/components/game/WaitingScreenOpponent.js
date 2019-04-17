@@ -218,10 +218,10 @@ class WaitingScreenOpponent extends React.Component {
                         for a {this.state.gameType} game!
                         <Spinner />
                         <ButtonContainer>
-                            <Button color = "#76c56f" onClick={() => {this.acceptChallenge();}}>Accept</Button>
+                            <Button background-color = "#76c56f" onClick={() => {this.acceptChallenge();}}>Accept</Button>
                         </ButtonContainer>
                         <ButtonContainer>
-                            <Button color = "#cc8579" onClick={() => {this.declineChallenge();}}>Decline</Button>
+                            <Button background-color = "#cc8579" onClick={() => {this.declineChallenge();}}>Decline</Button>
                         </ButtonContainer>
                     </Form>
                 </FormContainer>
