@@ -16,6 +16,44 @@ const TitleNew = styled(Title)`
 `;
 
 class GodSelect extends React.Component {
+    constructor() {
+        super();
+        this.state = {
+            gameId: null
+        };
+    }
+
+    //todo needs to be tested once backend is definietly implemented
+    selectHero(Hero) {
+        fetch(`${getDomain()}/games/${this.state.gameId}/god`, {
+            method: "PUT",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                userToken: localStorage.getItem("token"),
+                god: Hero
+            })
+        })
+
+            .then(response => {
+                if (response.status < 300) {
+                    this.state.history.push('/ingame') //todo change this once we decided what to do
+                }
+                else {
+                    throw response
+                }
+            })
+            .catch(err => {
+                if (err.message.match(/Failed to fetch/)) {
+                    alert("The server cannot be reached. Did you start it?");
+                } else {
+                    alert(`Something went wrong when challenging the player: ${err.message}`);
+                }
+            });
+    }
+
+
     logout(id) {
         fetch(`${getDomain()}/login/${id}`, {
             method: "POST"
