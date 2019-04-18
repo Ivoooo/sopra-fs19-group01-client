@@ -1,6 +1,5 @@
 import React from "react";
 import { BaseContainer } from "../../helpers/layout";
-import {ChallengeBaseGame, ChallengeGodGame} from "../../views/design/ChallengeButton"
 import { withRouter } from "react-router-dom";
 import UserOverview from "../../views/UserOverview";
 import { Button } from "../../views/design/Button";

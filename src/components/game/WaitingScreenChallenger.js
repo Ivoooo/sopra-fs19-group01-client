@@ -8,7 +8,6 @@ import { FormContainer } from "../../views/design/FormContainer"
 import { SantoriniLogo } from "../../views/SantoriniLogo"
 import {Title} from "../../views/design/Title";
 import {Spinner} from "../../views/design/Spinner";
-import Profile from "./Game";
 import {getDomain} from "../../helpers/getDomain";
 
 
@@ -21,6 +20,8 @@ import {getDomain} from "../../helpers/getDomain";
  * https://reactjs.org/docs/react-component.html
  * @Class
  */
+
+//todo will be reworked / fixed in some way after backend getGames() has been fixed for the challenger
 class WaitingScreenChallenger extends React.Component {
     constructor() {
         super();
@@ -46,7 +47,7 @@ class WaitingScreenChallenger extends React.Component {
             })
         })
             .then(response => {
-                if (response.status < 300) {
+                if (response.ok) {
                     this.props.history.push('/game');
                 }
                 else if (response.status === 404){
