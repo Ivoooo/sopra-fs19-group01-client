@@ -28,7 +28,7 @@ class WaitingScreenOpponent extends React.Component {
     acceptChallenge() {
         let userId = localStorage.getItem("id"); //the one who got challenged aka the logged in user
         let opponentId = this.state.opponentId; //the one who challenges
-        fetch(`${getDomain()}/games/${this.state.gameId}/challenge/${opponentId}/${userId}`, {
+        fetch(`${getDomain()}/games/${this.state.gameId}/challenges/${opponentId}/${userId}`, {
             method: "PUT",
             headers: {
                 "Content-Type": "application/json"
@@ -59,7 +59,7 @@ class WaitingScreenOpponent extends React.Component {
     declineChallenge() {
         let userId = localStorage.getItem("id"); //the one who got challenged aka the logged in user
         let opponentId = this.state.opponentId; //the one who challenges
-        fetch(`${getDomain()}/games/${this.state.gameId}/challenge/${userId}/${opponentId}`, {
+        fetch(`${getDomain()}/games/${this.state.gameId}/challenges/${userId}/${opponentId}`, {
             method: "DELETE",
             headers: {
                 "Content-Type": "application/json"
