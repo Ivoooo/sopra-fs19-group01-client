@@ -40,7 +40,7 @@ class WaitingScreenOpponent extends React.Component {
         })
             .then(response => response.json())
             .then(response => {
-                if (response.status < 300) {
+                if (response.ok) {
                     this.checkChallenges() //to confirm it's running
                 }
                 else {

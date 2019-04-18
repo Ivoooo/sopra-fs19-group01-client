@@ -47,7 +47,7 @@ class WaitingScreenChallenger extends React.Component {
             })
         })
             .then(response => {
-                if (response.status < 300) {
+                if (response.ok) {
                     this.props.history.push('/game');
                 }
                 else if (response.status === 404){

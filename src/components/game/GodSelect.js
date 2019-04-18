@@ -23,7 +23,7 @@ class GodSelect extends React.Component {
         };
     }
 
-    //todo needs to be tested once backend is definietly implemented
+    //todo needs to be tested once backend is definitely implemented
     selectHero(Hero) {
         fetch(`${getDomain()}/games/${this.state.gameId}/god`, {
             method: "PUT",
@@ -37,7 +37,7 @@ class GodSelect extends React.Component {
         })
 
             .then(response => {
-                if (response.status < 300) {
+                if (response.ok) {
                     this.state.history.push('/ingame') //todo change this once we decided what to do
                 }
                 else {

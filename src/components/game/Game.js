@@ -121,7 +121,7 @@ class Game extends React.Component {
             })*/
 
             .then(response => {
-                if (response.status < 300) {
+                if (response.ok) {
                     this.setState({gameType: gameType})
                 }
                 else {
@@ -151,7 +151,7 @@ class Game extends React.Component {
             method: "GET",
         })
             .then(response => {
-                if (response.status < 300) {
+                if (response.ok) {
                     if(response.body) {
                         response.json()
                             .then(body => {
