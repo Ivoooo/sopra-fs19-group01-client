@@ -180,9 +180,6 @@ class Game extends React.Component {
                             );
                     }
                 }
-                else {
-                    throw response
-                }
             })
             .catch(err => {
                 if (err.message.match(/Failed to fetch/)) {
