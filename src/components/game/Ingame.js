@@ -16,6 +16,17 @@ const TitleNew = styled(Title)`
 `;
 
 class Ingame extends React.Component {
+    constructor() {
+        super();
+        this.state ={
+            gameId: null,
+            opponentId: null,
+            opponentName: null,
+            opponentToken: null,
+            board: null
+        }
+    }
+
     logout(id) {
         fetch(`${getDomain()}/login/${id}`, {
             method: "POST"

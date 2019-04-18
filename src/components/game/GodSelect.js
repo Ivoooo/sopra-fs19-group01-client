@@ -23,6 +23,11 @@ class GodSelect extends React.Component {
         };
     }
 
+    //todo wait for backend to implement needed funktion
+    getGameStatus() {
+        this.setState({gameId:1})
+    }
+
     //todo needs to be tested once backend is definitely implemented
     selectHero(Hero) {
         fetch(`${getDomain()}/games/${this.state.gameId}/god`, {
