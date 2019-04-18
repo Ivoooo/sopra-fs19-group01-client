@@ -146,7 +146,7 @@ class Game extends React.Component {
     }
 
 
-    checkChallenges() { //TODO Note: had to change request body to request param
+    checkChallenges() {
         fetch(`${getDomain()}/users/${localStorage.getItem("id")}/games?token=${localStorage.getItem("token")}`, {
             method: "GET",
         })

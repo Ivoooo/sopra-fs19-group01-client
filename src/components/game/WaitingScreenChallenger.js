@@ -20,6 +20,8 @@ import {getDomain} from "../../helpers/getDomain";
  * https://reactjs.org/docs/react-component.html
  * @Class
  */
+
+//todo will be reworked / fixed in some way after backend getGames() has been fixed for the challenger
 class WaitingScreenChallenger extends React.Component {
     constructor() {
         super();

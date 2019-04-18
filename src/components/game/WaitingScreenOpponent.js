@@ -76,7 +76,7 @@ class WaitingScreenOpponent extends React.Component {
         this.checkChallenges()
     }
 
-    checkChallenges() { //TODO note had to change request body to request param
+    checkChallenges() {
         fetch(`${getDomain()}/users/${localStorage.getItem("id")}/games?token=${localStorage.getItem("token")}`, {
             method: "GET",
         })
@@ -94,7 +94,6 @@ class WaitingScreenOpponent extends React.Component {
                                             this.setState({gameType: body.gameType, gameId: body.id,
                                                 opponentToken: body.ownerToken, gameStatus: body.status});
 
-                                            //TODO remove workaround and implement Name in Get games API
                                             //Workaround: get the name via GET method since only ID and Token is provided in API
                                             fetch(`${getDomain()}/users/token/${this.state.opponentToken}`, {
                                                 method: "GET",
