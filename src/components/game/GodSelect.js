@@ -19,9 +19,9 @@ class GodSelect extends React.Component {
     constructor() {
         super();
         this.state = {
-            gameId: null,
+            gameId: 22,
             opponentGod: null,
-            currentGod: null
+            currentGod: null,
         };
     }
 
@@ -30,9 +30,9 @@ class GodSelect extends React.Component {
         this.setState({gameId:1})
     }
 
-    //todo needs to be tested once backend is definitely implemented
+    //todo this.state.gameId isn't updated (yet), works otherwise (getGameStatus is needed for that)
     selectHero(Hero) {
-        fetch(`${getDomain()}/games/${this.state.gameId}/god`, {
+        fetch(`${getDomain()}/games/${this.state.gameId}/gods?playerId=${localStorage.getItem('id')}`, {
             method: "PUT",
             headers: {
                 "Content-Type": "application/json"
@@ -44,19 +44,16 @@ class GodSelect extends React.Component {
         })
 
             .then(response => {
+                alert(response.status);
                 if (response.ok) {
-                    this.state.history.push('/ingame') //todo change this once we decided what to do
+                    this.props.history.push("/game/ingame"); //todo change this once we decided what to do
                 }
                 else {
                     throw response
                 }
             })
             .catch(err => {
-                if (err.message.match(/Failed to fetch/)) {
-                    alert("The server cannot be reached. Did you start it?");
-                } else {
-                    alert(`Something went wrong when challenging the player: ${err.message}`);
-                }
+                alert(`Something went wrong when challenging the player: ${err.message}`);
             });
     }
 
@@ -82,6 +79,14 @@ class GodSelect extends React.Component {
                     <Form>
                         <TitleNew>Here you will be able to select a god.</TitleNew>
                         <ButtonContainer>
+                            <Button
+                                width="50%"
+                                onClick={() => {
+                                    this.selectHero("APOLLO")
+                                }}
+                            >
+                                Test if choosing a god works (APOLLO)
+                            </Button>
                             <Button
                                 width="50%"
                                 onClick={() => {
