@@ -9,6 +9,10 @@ import { Title } from "../../views/design/Title"
 import { SantoriniLogo } from "../../views/SantoriniLogo"
 import styled from "styled-components";
 import {getDomain} from "../../helpers/getDomain";
+import AliceCarousel from 'react-alice-carousel';
+import "react-alice-carousel/lib/alice-carousel.css";
+import { GodCard } from "../../views/design/GodCard";
+import GodList from "../shared/models/GodList.js"
 
 
 const TitleNew = styled(Title)`
@@ -22,6 +26,7 @@ class GodSelect extends React.Component {
             gameId: 22,
             opponentGod: null,
             currentGod: null,
+            gods: GodList.map((god) => (<GodCard god={god}/>))
         };
     }
 
@@ -77,7 +82,14 @@ class GodSelect extends React.Component {
                 <SantoriniLogo/>
                 <FormContainer>
                     <Form>
-                        <TitleNew>Here you will be able to select a god.</TitleNew>
+                        <TitleNew>Select your god.</TitleNew>
+                        <AliceCarousel
+                            swipeDisabled
+                            items={this.state.gods}
+                            responsive={{
+                                0: { items: 1 },
+                                1024: { items: 3 }}}
+                        />
                         <ButtonContainer>
                             <Button
                                 width="50%"
@@ -93,7 +105,7 @@ class GodSelect extends React.Component {
                                     this.logout();
                                 }}
                             >
-                                Select
+                                Logout
                             </Button>
                         </ButtonContainer>
                     </Form>

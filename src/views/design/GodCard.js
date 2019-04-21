@@ -40,7 +40,7 @@ const Skill = styled.div`
 
 
 
-const GodCard = ({ god }) => {
+export const GodCard = ({ god }) => {
     return (
         <Container>
             <Title>{god.name}</Title>
