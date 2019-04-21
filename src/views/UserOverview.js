@@ -42,7 +42,7 @@ const UserOverview = ({ user }) => {
     return (
         <Container>
             <GeneralContainer><General>{user.name}</General></GeneralContainer>
-            <Avatar online={(user.gameStatus === "ONLINE")} />
+            <Avatar online={(user.status === "ONLINE")} />
             <GeneralContainer><General>{user.birthdayDate}</General></GeneralContainer>
         </Container>
     );

@@ -19,11 +19,13 @@ class GodSelect extends React.Component {
     constructor() {
         super();
         this.state = {
-            gameId: null
+            gameId: null,
+            opponentGod: null,
+            currentGod: null
         };
     }
 
-    //todo wait for backend to implement needed funktion
+    //todo wait for backend to implement needed function
     getGameStatus() {
         this.setState({gameId:1})
     }
@@ -86,7 +88,7 @@ class GodSelect extends React.Component {
                                     this.logout();
                                 }}
                             >
-                                Logout
+                                Select
                             </Button>
                         </ButtonContainer>
                     </Form>
