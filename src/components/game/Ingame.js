@@ -17,27 +17,59 @@ const GameForm = styled.div`
 `;
 
 
-
-
 class Ingame extends React.Component {
     constructor() {
         super();
-        this.state ={
+        this.state = {
             gameId: null,
-            opponentId: null,
+            gameStatus: 'RUNNING',
             opponentName: null,
-            opponentToken: null,
             board: null
-        }
+        };
+        this.getGames(); //ot get the gameId and gameStatus after that only checkGame should be called
     }
 
-    logout(id) {
-        fetch(`${getDomain()}/login/${id}`, {
-            method: "POST"
-        }).catch(err => {
-            console.log(err);
-            alert("Something went wrong logging out: " + err);
-        });
+    //fetch ALL games and find the first one where you challenged someone (running or pending)
+    //on success: update the this.state.gameId
+    //on failure: this.state.gameId = 0 and this.state.gameState = 'DELETED'
+    getGames() {
+        fetch(`${getDomain()}/games`, {
+            method: "GET",
+        })
+            .then(response => {
+                if (response.ok) {
+                    response.json()
+                        .then(async games => {
+                            console.log(games);
+                            for (let i in games) {
+                                if (games.hasOwnProperty(i)) {
+                                    if (games[i]['ownerToken'] === localStorage.getItem('token') || (String(games[i]['challengedUserId']) === localStorage.getItem('id'))) {
+                                        if(games[i]['status'] === 'RUNNING') {
+                                            this.setState({gameId: games[i]['id']});
+                                            break;
+                                        }
+                                    }
+                                }
+                            }
+                            // in case the game got  abandoned.
+                            this.setState({gameStatus: 'DELETED', gameId: 0});
+                        })
+                }
+                else {
+                    throw response
+                }
+            })
+            .catch(err => {
+                if (err.message.match(/Failed to fetch/)) {
+                    alert("The server cannot be reached. Did you start it?");
+                } else {
+                    alert(`Something went wrong when checking if the user has been challenged: ${err.message}`);
+                }
+            });
+    }
+
+    //todo delete this once game is properly implemented
+    logout() {
         localStorage.clear();
         this.props.history.push("/login");
     }
@@ -45,6 +77,10 @@ class Ingame extends React.Component {
     componentDidMount() {}
 
     render() {
+        if(this.state.gameStatus !== 'RUNNING') {
+            this.props.push.history('/game')
+        }
+
         return (
             <BaseContainer>
                 <GameForm>
