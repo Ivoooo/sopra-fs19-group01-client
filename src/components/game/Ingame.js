@@ -4,9 +4,10 @@ import { withRouter } from "react-router-dom";
 import { Button } from "../../views/design/Button";
 import { ButtonContainer } from "../../views/design/ButtonContainer"
 import {getDomain} from "../../helpers/getDomain";
-import { Engine, Scene, ArcRotateCamera, HemisphericLight, Sphere, Ground, Skybox } from 'react-babylonjs'
-import { Vector3 } from 'babylonjs';
+import { Engine, Scene, ArcRotateCamera, HemisphericLight, Sphere, Ground, Skybox} from 'react-babylonjs'
+import {Vector3} from 'babylonjs';
 import styled from "styled-components";
+import * as BABYLON from "babylonjs";
 
 const GameForm = styled.div`
   display: flex;
@@ -14,6 +15,7 @@ const GameForm = styled.div`
   justify-content: center;
   height: 80vh;
 `;
+
 
 
 
@@ -49,9 +51,12 @@ class Ingame extends React.Component {
                     <Engine canvasId="TheGame" canvasStyle={{width: "100%", height: "100%", borderRadius: "10px", border: "3px solid #633e1d"}}>
                         <Scene id="TheGame">
                             <ArcRotateCamera name="camera1"
-                                             alpha={Math.PI / -2} beta={Math.PI / 2}
-                                             radius={0.05} target={Vector3.Zero()} minZ={0.001} />
+                                             alpha={Math.PI / -2}
+                                             beta={Math.PI / 2}
+                                             radius={0.05} target={Vector3.Zero()} minZ={0.001}
+                            />
                             <HemisphericLight name="light1" intensity={0.7} direction={Vector3.Up()} />
+                            <Skybox rootUrl={"//www.babylonjs.com/assets/skybox/TropicalSunnyDay"} />
                             <Sphere name="sphere1" diameter={2} segments={16} position={new Vector3(0, 1, 0)} />
                             <Ground name="ground1" width={6} height={6} subdivisions={2}  />
                         </Scene>
