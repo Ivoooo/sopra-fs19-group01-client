@@ -50,10 +50,16 @@ class Ingame extends React.Component {
                 <GameForm>
                     <Engine canvasId="TheGame" canvasStyle={{width: "100%", height: "100%", borderRadius: "10px", border: "3px solid #633e1d"}}>
                         <Scene id="TheGame">
-                            <ArcRotateCamera name="camera1"
-                                             alpha={Math.PI / -2}
-                                             beta={Math.PI / 2}
-                                             radius={0.05} target={Vector3.Zero()} minZ={0.001}
+                            <ArcRotateCamera name="TheCamera"
+                                             alpha={-Math.PI / 2}
+                                             beta={1.1}
+                                             radius={20}
+                                             target={Vector3.Zero()}
+                                             lowerBetaLimit={0.5}
+                                             upperBetaLimit={(Math.PI / 2) * 0.9}
+                                             lowerRadiusLimit={15}
+                                             upperRadiusLimit={30}
+                                             zoomOnFactor={0}
                             />
                             <HemisphericLight name="light1" intensity={0.7} direction={Vector3.Up()} />
                             <Skybox rootUrl={"//www.babylonjs.com/assets/skybox/TropicalSunnyDay"} />
