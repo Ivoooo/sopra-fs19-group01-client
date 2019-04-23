@@ -17,6 +17,7 @@ import WaitingScreenChallenger from "./WaitingScreenChallenger";
 import WaitingScreenOpponent from "./WaitingScreenOpponent";
 import User from "../shared/models/User";
 import Game from "../shared/models/Game";
+import Ingame from "./Ingame";
 
 const Container = styled.div`
   margin: 6px 0;  
@@ -81,8 +82,7 @@ class Lobby extends React.Component {
         this.state = {
             users1: null,
             profileUser: null,
-            challenged: null, // 'opponent' or 'challenger' to redirect
-            opponentId: null, //chosen opponentId
+            gameStatus: null, // 'running, 'opponent' or 'challenger' to redirect
         };
         this.getGames();
         this.getUsers();
@@ -90,7 +90,7 @@ class Lobby extends React.Component {
 
     //input the needed changes and change the this.props.history.push
     //id, token and status have a default value!
-    edit(id = localStorage.getItem(id), token = localStorage.getItem('token'), status = 'ONLINE', name = null, username = null, birthday = null) {
+    editProfile(id = localStorage.getItem(id), token = localStorage.getItem('token'), status = 'ONLINE', name = null, username = null, birthday = null) {
         fetch(`${getDomain()}/users/${id}`, {
             method: "PUT",
             headers: {
@@ -173,24 +173,37 @@ class Lobby extends React.Component {
         this.ChallengeEnemy('GODPOWER', opponentId)
     }
 
-
     getGames() {
         fetch(`${getDomain()}/games`, {
             method: "GET",
         })
-            .then(response => response.json())
-            .then(async games => {
-                console.log(games);
-                for(let i in games) {
-                    if(games.hasOwnProperty(i)) {
-                        //alert(games[i]['id']);
-                        if(games[i]['ownerToken'] === localStorage.getItem('token')) {
-                            this.setState({challenged: 'challenger'});
-                        }
-                        if(String(games[i]['challengedUserId']) === localStorage.getItem('id')) {
-                            this.setState({challenged: 'opponent'});
-                        }
-                    }
+            .then(response => {
+                if (response.ok) {
+                    response.json()
+                        .then(async games => {
+                            console.log(games);
+                            for (let i in games) {
+                                if (games.hasOwnProperty(i)) {
+                                    //alert(games[i]['id']);
+                                    if (games[i]['ownerToken'] === localStorage.getItem('token')) {
+                                        if (games[i]['status'] === 'RUNNING') {
+                                            this.setState({gameStatus: 'running'}) //todo possibly needs to redirect to god select
+                                        } else if (games[i]['status'] === 'PENDING') {
+                                            this.setState({gameStatus: 'challenger'});
+                                        }
+                                    } else if (String(games[i]['challengedUserId']) === localStorage.getItem('id')) {
+                                        if (games[i]['status'] === 'RUNNING') {
+                                            this.setState({gameStatus: 'running'}) //todo possibly needs to redirect to god select
+                                        } else if (games[i]['status'] === 'PENDING') {
+                                            this.setState({gameStatus: 'opponent'});
+                                        }
+                                    }
+                                }
+                            }
+                        })
+                }
+                else {
+                    throw response
                 }
             })
             .catch(err => {
@@ -270,10 +283,13 @@ class Lobby extends React.Component {
             return <Profile user={this.state.profileUser}/>;
         }
 
-        if (this.state.challenged === 'opponent') {
+        if (this.state.gameStatus === 'running') {
+            return <Ingame/>;
+        }
+        else if (this.state.gameStatus === 'opponent') {
             return <WaitingScreenOpponent/>;
         }
-        else if (this.state.challenged === 'challenger') {
+        else if (this.state.gameStatus === 'challenger') {
             return <WaitingScreenChallenger/>;
         }
 
@@ -308,7 +324,7 @@ class Lobby extends React.Component {
                             <Button
                                 width="100%"
                                 onClick={() => {
-                                    this.edit(localStorage.getItem('id'),localStorage.getItem('token'), 'OFFLINE');
+                                    this.editProfile(localStorage.getItem('id'),localStorage.getItem('token'), 'OFFLINE');
                                 }}
                             >
                                 Logout

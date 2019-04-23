@@ -41,7 +41,7 @@ class Edit extends React.Component {
 
     //input the needed changes and change the this.props.history.push
     //id, token and status have a default value!
-    edit(id = localStorage.getItem(id), token = localStorage.getItem('token'), status = 'ONLINE', name = null, username = null, birthday = null) {
+    editProfile(id = localStorage.getItem(id), token = localStorage.getItem('token'), status = 'ONLINE', name = null, username = null, birthday = null) {
         fetch(`${getDomain()}/users/${id}`, {
             method: "PUT",
             headers: {
@@ -134,7 +134,7 @@ class Edit extends React.Component {
                             <Button
                                 width="50%"
                                 onClick={() => {
-                                    this.edit(localStorage.getItem('id'), localStorage.getItem('token'), 'ONLINE', this.state.name, this.state.username, this.state.birthday);
+                                    this.editProfile(localStorage.getItem('id'), localStorage.getItem('token'), 'ONLINE', this.state.name, this.state.username, this.state.birthday);
                                 }}
                             >
                                 Change data
