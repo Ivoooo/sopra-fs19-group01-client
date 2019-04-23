@@ -16,9 +16,10 @@ import Popup from 'reactjs-popup'
 import WaitingScreenChallenger from "./WaitingScreenChallenger";
 import WaitingScreenOpponent from "./WaitingScreenOpponent";
 import User from "../shared/models/User";
+import Game from "../shared/models/Game";
 
 const Container = styled.div`
-  margin: 6px 0;
+  margin: 6px 0;  
   width: 100%;
   padding: 10px;  
   display: flex;
@@ -74,7 +75,7 @@ const Users = styled.ul`
   padding-left: 0;
 `;
 
-class Game extends React.Component {
+class Lobby extends React.Component {
     constructor() {
         super();
         this.state = {
@@ -177,6 +178,13 @@ class Game extends React.Component {
         fetch(`${getDomain()}/games`, {
             method: "GET",
         })
+            .then(response => response.json())
+            .then(async games => {
+                console.log(games);
+                //const gameList1 = games._embedded.gameList;
+
+               // this.setState({ gameList1: gameList1 });
+            })
             //todo this part needs to be fixed
             /*.then(response => {
                 if (response.ok) {
@@ -321,4 +329,4 @@ class Game extends React.Component {
     }
 }
 
-export default withRouter(Game);
+export default withRouter(Lobby);

@@ -1,7 +1,7 @@
 import React from "react";
 import styled from "styled-components";
 import { Redirect, Route } from "react-router-dom";
-import Game from "../../game/Game";
+import Lobby from "../../game/Lobby";
 import WaitingScreenChallenger from "../../game/WaitingScreenChallenger";
 import WaitingScreenOpponent from "../../game/WaitingScreenOpponent";
 import Ingame from "../../game/Ingame";
@@ -22,7 +22,7 @@ class GameRouter extends React.Component {
         <Route
           exact
           path={`${this.props.base}/dashboard`}
-          render={() => <Game />}
+          render={() => <Lobby />}
         />
 
         <Route
