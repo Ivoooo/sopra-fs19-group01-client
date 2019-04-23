@@ -66,11 +66,11 @@ class WaitingScreenOpponent extends React.Component {
                 console.log(err);
                 alert("Something went wrong when cancelling the challenge: " + err.msg);
             });
-
-        this.getGameStatus()
     }
 
-    //get ALL games and returns the game id. Change status to 'DELETED' & return 0 if there couldn't be found one
+    //fetch ALL games and find the first one where you've been challenged
+    //on success: update the this.state.gameXX
+    //on failure: this.state.gameId = 0 and this.state.gameState = 'DELETED'
     findGame() {
         fetch(`${getDomain()}/games`, {
             method: "GET",

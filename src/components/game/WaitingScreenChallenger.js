@@ -26,57 +26,94 @@ class WaitingScreenChallenger extends React.Component {
     constructor() {
         super();
         this.state = {
+            opponentName: null, //todo change from Token to actual Name
+            gameType: null,
             gameId: null,
-            opponentName: null,
-            opponentToken: null,
-            opponentId: null,
-            challengeType: null,
+            gameStatus: "PENDING"
         };
+        this.findGame();
     }
 
+    //todo check if this is even still possible. Maybe with a workaround?
     cancelChallenge() {
-        let userId = localStorage.getItem("id"); //the one who got challenged aka the logged in user
-        let opponentId = this.state.opponentId; //the one who challenges
-        fetch(`${getDomain()}/games/${this.state.gameId}/challenge/${opponentId}/${userId}`, {
+        fetch(`${getDomain()}/games/${this.state.gameId}?userId=${localStorage.getItem('id')}&userToken=${localStorage.getItem('token')}`, {
             method: "DELETE",
             headers: {
                 "Content-Type": "application/json"
             },
-            body: JSON.stringify({
-                ownerToken: this.state.opponentToken
-            })
         })
             .then(response => {
-                if (response.ok) {
-                    this.props.history.push('/game');
-                }
-                else if (response.status === 404){
-                    //The game already got abandoned
-                    this.props.history.push('/game')
+                if(response.ok) {
+                    this.getGameStatus();
                 }
                 else {
-                    throw response;
+                    throw response
                 }
             })
             .catch(err => {
                 console.log(err);
-                alert("Something went wrong when cancelling the challenge: " + err);
+                alert("Something went wrong when cancelling the challenge: " + err.msg);
             });
     }
 
-    getGames() {
-        //todo api needs to send infos if the game has been accepted or not
-        fetch(`${getDomain()}/users/${localStorage.getItem("id")}/games?token=${localStorage.getItem("token")}`, {
+    //fetch ALL games and find the first one where you challenged someone
+    //on success: update the this.state.gameXX
+    //on failure: this.state.gameId = 0 and this.state.gameState = 'DELETED'
+    findGame() {
+        fetch(`${getDomain()}/games`, {
             method: "GET",
         })
-        .then(response => {
-            if (!response.body) {
-                alert("The challenge got declined.");
-                this.props.history.push('/game');
-            }
-        })
+            .then(response => {
+                if (response.ok) {
+                    response.json()
+                        .then(async games => {
+                            console.log(games);
+                            for (let i in games) {
+                                if (games.hasOwnProperty(i)) {
+                                    if (String(games[i]['ownerToken']) === localStorage.getItem('token')) {
+                                        if (games[i]['status'] === 'PENDING') {
+                                            let game = games[i];
+                                            this.setState({gameType: game.gameType, gameStatus: game.status, opponentName: game.ownerToken, gameId: game.id}); //todo change from token to name
+                                            return;
+                                        }
+                                    }
+                                }
+                            }
+                            // in case the game got instantly abandoned.
+                            this.setState({gameStatus: 'DELETED', gameId: 0});
+                        })
+                }
+                else {
+                    throw response
+                }
+            })
             .catch(err => {
-                alert("Something went wrong when seeing if you're still being challenged.")
+                if (err.message.match(/Failed to fetch/)) {
+                    alert("The server cannot be reached. Did you start it?");
+                } else {
+                    alert(`Something went wrong when checking if the user has been challenged: ${err.message}`);
+                }
+            });
+    }
+
+    getGameStatus() {
+        fetch(`${getDomain()}/games/${this.state.gameId}`, {
+            method: "GET",
+        })
+            .then(response => {
+                if(response.ok) {
+                    response.json()
+                        .then(game => {
+                            this.setState({gameStatus: game.status})
+                        })
+                }
+                else {
+                    throw response
+                }
+            })
+            .catch(err => {
+                console.log(err);
+                alert("Something went wrong when cancelling the challenge: " + err.msg);
             })
     }
 
@@ -88,7 +125,7 @@ class WaitingScreenChallenger extends React.Component {
      * It will trigger an extra rendering, but it will happen before the browser updates the screen.
      */
     componentDidMount() {
-        this.interval = setInterval(() => this.getGames(), 1000); //to trigger reloading
+        this.interval = setInterval(() => this.getGameStatus(), 1000); //to trigger reloading
     }
 
     componentWillUnmount() { //to prevent errors when constantly reloading
@@ -96,13 +133,25 @@ class WaitingScreenChallenger extends React.Component {
     }
 
     render() {
+        if(this.state.gameStatus === 'RUNNING') {
+            if(this.state.gameType === 'GODPOWER') {
+                this.props.history.push('/game/godSelect');
+            }
+            else {
+                this.props.history.push('/game/ingame');
+            }
+        }
+        else if(this.state.gameStatus === 'DELETED') {
+            this.props.history.push('/game')
+        }
+
         return (
             <BaseContainer>
                 <SantoriniLogo/>
                 <FormContainer>
                     <Form>
                         <Title>Waiting for {this.state.opponentName}!</Title>
-                        You sent a {this.state.challengeType} challenge.
+                        You sent a {this.state.gameType} challenge.
                         <Spinner />
                         <ButtonContainer>
                             <Button onClick={() => {this.cancelChallenge();}}>Cancel</Button>
