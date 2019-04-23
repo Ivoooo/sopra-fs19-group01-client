@@ -38,21 +38,21 @@ class Edit extends React.Component {
             token: localStorage.getItem("token")
         };
     }
-    /**
-     * HTTP PUT request is sent to the backend.
-     * If the request is successful, the credentials of the user are changed.
-     */
-    edit(id) {
+
+    //input the needed changes and change the this.props.history.push
+    //id, token and status have a default value!
+    edit(id = localStorage.getItem(id), token = localStorage.getItem('token'), status = 'ONLINE', name = null, username = null, birthday = null) {
         fetch(`${getDomain()}/users/${id}`, {
             method: "PUT",
             headers: {
                 "Content-Type": "application/json"
             },
             body: JSON.stringify({
-                name: this.state.name,
-                username: this.state.username,
-                birthdayDate: this.state.birthday,
-                token: this.state.token,
+                name: name,
+                username: username,
+                birthdayDate: birthday,
+                token: token,
+                status: status
             })
         })
             .then(response => {
@@ -68,8 +68,7 @@ class Edit extends React.Component {
                     this.props.history.push(`/edit`);
                 }
                 else {
-                    alert("Successfully changed your credentials");
-                    this.props.history.push(`/game`)
+                    this.props.history.push(`/game`) //this needs to be changed on depending on situation
                 }
             })
             .catch(err => {
@@ -135,7 +134,7 @@ class Edit extends React.Component {
                             <Button
                                 width="50%"
                                 onClick={() => {
-                                    this.edit(localStorage.getItem("id"));
+                                    this.edit(localStorage.getItem('id'), localStorage.getItem('token'), 'ONLINE', this.state.name, this.state.username, this.state.birthday);
                                 }}
                             >
                                 Change data

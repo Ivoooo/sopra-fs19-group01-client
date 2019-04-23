@@ -90,15 +90,46 @@ class Game extends React.Component {
         this.getUsers();
     }
 
-    logout(id) {
-        fetch(`${getDomain()}/login/${id}`, {
-            method: "POST"
-        }).catch(err => {
-            console.log(err);
-            alert("Something went wrong logging out: " + err);
-        });
-        localStorage.clear();
-        this.props.history.push("/login");
+    //input the needed changes and change the this.props.history.push
+    //id, token and status have a default value!
+    edit(id = localStorage.getItem(id), token = localStorage.getItem('token'), status = 'ONLINE', name = null, username = null, birthday = null) {
+        fetch(`${getDomain()}/users/${id}`, {
+            method: "PUT",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                name: name,
+                username: username,
+                birthdayDate: birthday,
+                token: token,
+                status: status
+            })
+        })
+            .then(response => {
+                if (response.status === 404) {
+                    alert("This user does not exist");
+                    this.props.history.push(`/register`);
+                }
+                else if(response.status === 403) {
+                    alert("You can only edit your own user information")
+                }
+                else if (response.status === 409) {
+                    alert("This username already exists");
+                    this.props.history.push(`/edit`);
+                }
+                else {
+                    localStorage.clear();
+                    this.props.history.push(`/login`) //this needs to be changed on depending on situation
+                }
+            })
+            .catch(err => {
+                if (err.message.match(/Failed to fetch/)) {
+                    alert("The server cannot be reached. Did you start it?");
+                } else {
+                    alert(`Something went wrong when editing your profile: ${err.message}`);
+                }
+            });
     }
 
     ChallengeEnemy(gameType) {
@@ -283,7 +314,7 @@ class Game extends React.Component {
                             <Button
                                 width="100%"
                                 onClick={() => {
-                                    this.logout(localStorage.getItem("id"));
+                                    this.edit(localStorage.getItem('id'),localStorage.getItem('token'), 'OFFLINE');
                                 }}
                             >
                                 Logout
