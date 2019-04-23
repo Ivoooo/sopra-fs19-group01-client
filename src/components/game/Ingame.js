@@ -152,6 +152,29 @@ class Ingame extends React.Component {
             })
     }
 
+    //todo is it a good idea that the workerId is needed? Can you build with the wrong one?
+    //todo should work but not thoroughly tested.
+    getBuilds(workerId) {
+        fetch(`${getDomain()}/games/${this.state.gameId}/buildings?playerId=${localStorage.getItem('id')}`, {
+            method: "GET",
+            body: JSON.stringify({
+                selectedWorker: workerId
+            })
+        })
+            .then(response => {
+                if(response.ok) {
+                    return response.json()
+                }
+                else {
+                    throw response
+                }
+            })
+            .catch(err => {
+                console.log(err);
+                alert("Something went wrong when cancelling the challenge: " + err.msg);
+            })
+    }
+
     //todo delete this once game is properly implemented
     logout() {
         localStorage.clear();
