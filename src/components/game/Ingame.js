@@ -24,12 +24,12 @@ class Ingame extends React.Component {
             gameId: null,
             gameType: 'BASIC',
             gameStatus: 'RUNNING',
-            Player1: null, //you
-            Player2: null, //opponent
+            Player1: null,
+            Player2: null,
             currentPlayer: null,
             actionHistory: null,
             fieldId: null,
-            field: null
+            field: null,
         };
         this.findGame(); //ot get the gameId and gameStatus after that only checkGame should be called
     }
@@ -104,6 +104,29 @@ class Ingame extends React.Component {
             })
     }
 
+    //todo corner case of not having a worker planted at all currently doesn't work
+    //todo should work but not thoroughly tested.
+    getMoves(workerId) {
+        fetch(`${getDomain()}/games/${this.state.gameId}/workers?playerId=${localStorage.getItem('id')}`, {
+            method: "GET",
+            body: JSON.stringify({
+                selectedWorker: workerId
+            })
+        })
+            .then(response => {
+                if(response.ok) {
+                    return response.json()
+                }
+                else {
+                    throw response
+                }
+            })
+            .catch(err => {
+                console.log(err);
+                alert("Something went wrong when cancelling the challenge: " + err.msg);
+            })
+    }
+
     //todo delete this once game is properly implemented
     logout() {
         localStorage.clear();
@@ -119,6 +142,7 @@ class Ingame extends React.Component {
     }
 
     render() {
+        //todo implement god support?
         if(this.state.gameStatus !== 'RUNNING') {
             this.props.history.push('/game');
         }

@@ -109,8 +109,8 @@ class WaitingScreenOpponent extends React.Component {
             });
     }
 
-    getGameStatus() { //todo with return <XXX> checking at both places is unneccessary!
-        return;
+    getGameStatus() {
+        //return; //todo: with return <WaitingScreen> checking at Lobby and here isn't necessary!
         fetch(`${getDomain()}/games/${this.state.gameId}`, {
             method: "GET",
         })
