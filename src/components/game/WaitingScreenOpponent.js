@@ -15,16 +15,18 @@ class WaitingScreenOpponent extends React.Component {
     constructor() {
         super();
         this.state = {
-            opponentName: 0,
-            opponentId: 0,
-            opponentToken: "",
-            gameType: 0,
-            gameId: 0,
+            opponentName: null, //todo change from Token to actual Name
+            gameType: null,
+            gameId: null,
             gameStatus: "PENDING"
         };
-        this.checkChallenges()
+        this.findGame();
+        if(this.state.gameId !== 0) {
+            this.getGameStatus();
+        }
     }
 
+    //todo needs to be reworked
     acceptChallenge() {
         let userId = localStorage.getItem("id"); //the one who got challenged aka the logged in user
         let opponentId = this.state.opponentId; //the one who challenges
@@ -56,6 +58,7 @@ class WaitingScreenOpponent extends React.Component {
             });
     }
 
+    //todo needs to be reworked
     declineChallenge() {
         let userId = localStorage.getItem("id"); //the one who got challenged aka the logged in user
         let opponentId = this.state.opponentId; //the one who challenges
@@ -76,55 +79,30 @@ class WaitingScreenOpponent extends React.Component {
         this.checkChallenges()
     }
 
-    checkChallenges() {
-        fetch(`${getDomain()}/users/${localStorage.getItem("id")}/games?token=${localStorage.getItem("token")}`, {
+    //get ALL games and returns the game id. Change status to 'DELETED' & return 0 if there couldn't be found one
+    findGame() {
+        fetch(`${getDomain()}/games`, {
             method: "GET",
         })
             .then(response => {
-                if (response.status < 300) {
-                    if(response.body) {
-                        response.json()
-                            .then(body => {
-                                    if (body !== null) {
-                                        if (body.status === "DELETED" || body.status === "RUNNING") {
-                                            //someone deleted the game
-                                            this.setState({gameStatus: body.status});
+                if (response.ok) {
+                    response.json()
+                        .then(async games => {
+                            console.log(games);
+                            for (let i in games) {
+                                if (games.hasOwnProperty(i)) {
+                                    if (String(games[i]['challengedUserId']) === localStorage.getItem('id')) {
+                                        if (games[i]['status'] === 'PENDING') {
+                                            let game = games[i];
+                                            this.setState({gameType: game.gameType, gameStatus: game.status, opponentName: game.ownerToken, gameId: game.id}); //todo change from token to name
+                                            return;
                                         }
-                                        else {
-                                            this.setState({gameType: body.gameType, gameId: body.id,
-                                                opponentToken: body.ownerToken, gameStatus: body.status});
-
-                                            //Workaround: get the name via GET method since only ID and Token is provided in API
-                                            fetch(`${getDomain()}/users/token/${this.state.opponentToken}`, {
-                                                method: "GET",
-                                            })
-                                                .then(res => {
-                                                    if(res.status < 300) {
-                                                        res.json()
-                                                            .then(bdy => {
-                                                                this.setState({opponentName: bdy.username,
-                                                                    opponentId: bdy.id});
-                                                            })
-                                                    }
-                                                    else {
-                                                        alert("something went wrong with get/users/id (to get the name)")
-                                                    }
-                                                })
-                                                .catch(err => {
-                                                    alert(err.msg);
-                                                });
-                                        }
-                                    }
-                                    else {
-                                        //a challenge was never issued
-                                        this.setState({gameStatus: 'DELETED'});
                                     }
                                 }
-                            );
-                    }
-                    else {
-                        this.setState({gameStatus: 'DELETED'});
-                    }
+                            }
+                            // in case the game got instantly abandoned.
+                            this.setState({gameStatus: 'DELETED', gameId: 0});
+                        })
                 }
                 else {
                     throw response
@@ -139,24 +117,39 @@ class WaitingScreenOpponent extends React.Component {
             });
     }
 
+    getGameStatus() {
+        fetch(`${getDomain()}/game/${this.state.gameId}`, {
+            method: "GET",
+        })
+            .then(response => {
+                if(response.ok) {
+                    response.json()
+                        .then(game => {
+                            this.setState({gameStatus: game.status})
+                        })
+                }
+            })
+    }
+
     componentDidMount() {
-        this.interval = setInterval(() => this.checkChallenges(), 1000); //to trigger reloading
+        this.interval = setInterval(() => this.getGameStatus(), 1000); //to trigger reloading
     }
 
     componentWillUnmount() { //to prevent errors when constantly reloading
         clearInterval(this.interval);
     }
 
-    render() {/*
+    render() {
         if (this.state.gameStatus === 'RUNNING') {
             if (this.state.gameType === 'BASIC') {
                 this.props.history.push('/game/ingame');
+            } else {
+                this.props.history.push('/game/godSelect');
             }
-            this.props.history.push('/game/godSelect');
         }
         else if (this.state.gameStatus === 'DELETED') {
             this.props.history.push('/game');
-        }*/
+        }
 
         return (
             <BaseContainer>

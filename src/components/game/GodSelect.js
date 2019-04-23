@@ -43,6 +43,7 @@ const SubDiv = styled.div`
   width: 80%
 `;
 
+//todo requests need to be reworked
 class GodSelect extends React.Component {
     constructor() {
         super();

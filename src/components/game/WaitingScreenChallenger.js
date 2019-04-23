@@ -21,7 +21,7 @@ import {getDomain} from "../../helpers/getDomain";
  * @Class
  */
 
-//todo will be reworked / fixed in some way after backend getGames() has been fixed for the challenger
+//todo all these requests need to be reworked
 class WaitingScreenChallenger extends React.Component {
     constructor() {
         super();
