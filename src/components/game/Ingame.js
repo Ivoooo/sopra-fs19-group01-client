@@ -46,7 +46,7 @@ class Ingame extends React.Component {
                                     if (games[i]['ownerToken'] === localStorage.getItem('token') || (String(games[i]['challengedUserId']) === localStorage.getItem('id'))) {
                                         if(games[i]['status'] === 'RUNNING') {
                                             this.setState({gameId: games[i]['id']});
-                                            break;
+                                            return;
                                         }
                                     }
                                 }
@@ -78,7 +78,7 @@ class Ingame extends React.Component {
 
     render() {
         if(this.state.gameStatus !== 'RUNNING') {
-            this.props.push.history('/game')
+            this.props.history.push('/game');
         }
 
         return (
