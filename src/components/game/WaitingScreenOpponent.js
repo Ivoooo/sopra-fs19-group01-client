@@ -21,32 +21,21 @@ class WaitingScreenOpponent extends React.Component {
             gameStatus: "PENDING"
         };
         this.findGame();
-        if(this.state.gameId !== 0) {
-            this.getGameStatus();
-        }
     }
 
-    //todo needs to be reworked
     acceptChallenge() {
-        let userId = localStorage.getItem("id"); //the one who got challenged aka the logged in user
-        let opponentId = this.state.opponentId; //the one who challenges
-        fetch(`${getDomain()}/games/${this.state.gameId}/challenges/${opponentId}/${userId}`, {
-            method: "PUT",
+        fetch(`${getDomain()}/games/${this.state.gameId}?opponentId=${localStorage.getItem('id')}`, {
+            method: "POST",
             headers: {
                 "Content-Type": "application/json"
             },
-            body: JSON.stringify({
-                opponentToken: localStorage.getItem("token"), //the user who got challenged
-                ownerToken: this.state.opponentToken //the one who made the lobby => challenged
-            })
         })
-            .then(response => response.json())
             .then(response => {
-                if (response.ok) {
-                    this.checkChallenges() //to confirm it's running
+                if(response.ok) {
+                    this.getGameStatus();
                 }
                 else {
-                    throw response
+                    throw response;
                 }
             })
             .catch(err => {
@@ -58,25 +47,27 @@ class WaitingScreenOpponent extends React.Component {
             });
     }
 
-    //todo needs to be reworked
     declineChallenge() {
-        let userId = localStorage.getItem("id"); //the one who got challenged aka the logged in user
-        let opponentId = this.state.opponentId; //the one who challenges
-        fetch(`${getDomain()}/games/${this.state.gameId}/challenges/${userId}/${opponentId}`, {
+        fetch(`${getDomain()}/games/${this.state.gameId}?userId=${localStorage.getItem('id')}&userToken=${localStorage.getItem('token')}`, {
             method: "DELETE",
             headers: {
                 "Content-Type": "application/json"
             },
-            body: JSON.stringify({
-                opponentToken: this.state.opponentToken
-            })
         })
+            .then(response => {
+                if(response.ok) {
+                    this.getGameStatus();
+                }
+                else {
+                    throw response
+                }
+            })
             .catch(err => {
                 console.log(err);
                 alert("Something went wrong when cancelling the challenge: " + err.msg);
             });
 
-        this.checkChallenges()
+        this.getGameStatus()
     }
 
     //get ALL games and returns the game id. Change status to 'DELETED' & return 0 if there couldn't be found one
@@ -118,7 +109,7 @@ class WaitingScreenOpponent extends React.Component {
     }
 
     getGameStatus() {
-        fetch(`${getDomain()}/game/${this.state.gameId}`, {
+        fetch(`${getDomain()}/games/${this.state.gameId}`, {
             method: "GET",
         })
             .then(response => {
@@ -128,6 +119,13 @@ class WaitingScreenOpponent extends React.Component {
                             this.setState({gameStatus: game.status})
                         })
                 }
+                else {
+                    throw response
+                }
+            })
+            .catch(err => {
+                console.log(err);
+                alert("Something went wrong when cancelling the challenge: " + err.msg);
             })
     }
 
@@ -148,6 +146,7 @@ class WaitingScreenOpponent extends React.Component {
             }
         }
         else if (this.state.gameStatus === 'DELETED') {
+            alert('You or your opponent abandoned the game.'); //todo make this pretty
             this.props.history.push('/game');
         }
 
