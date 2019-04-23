@@ -3,17 +3,21 @@ import { BaseContainer } from "../../helpers/layout";
 import { withRouter } from "react-router-dom";
 import { Button } from "../../views/design/Button";
 import { ButtonContainer } from "../../views/design/ButtonContainer"
-import { Form } from "../../views/design/Form"
-import { FormContainer } from "../../views/design/FormContainer"
-import { Title } from "../../views/design/Title"
-import { SantoriniLogo } from "../../views/SantoriniLogo"
-import styled from "styled-components";
 import {getDomain} from "../../helpers/getDomain";
+import { Engine, Scene, ArcRotateCamera, HemisphericLight, Sphere, Ground, Skybox} from 'react-babylonjs'
+import {Vector3} from 'babylonjs';
+import styled from "styled-components";
+import * as BABYLON from "babylonjs";
 
-
-const TitleNew = styled(Title)`
-  text-transform: unset;
+const GameForm = styled.div`
+  display: flex;
+  flex-direction: row;
+  justify-content: center;
+  height: 80vh;
 `;
+
+
+
 
 class Ingame extends React.Component {
     constructor() {
@@ -43,22 +47,31 @@ class Ingame extends React.Component {
     render() {
         return (
             <BaseContainer>
-                <SantoriniLogo/>
-                <FormContainer>
-                    <Form>
-                        <TitleNew>You're in the game</TitleNew>
-                        <ButtonContainer>
-                            <Button
-                                width="50%"
-                                onClick={() => {
-                                    this.logout();
-                                }}
-                            >
-                                Logout
-                            </Button>
-                        </ButtonContainer>
-                    </Form>
-                </FormContainer>
+                <GameForm>
+                    <Engine canvasId="TheGame" canvasStyle={{width: "100%", height: "100%", borderRadius: "10px", border: "3px solid #633e1d"}}>
+                        <Scene id="TheGame">
+                            <ArcRotateCamera name="camera1"
+                                             alpha={Math.PI / -2}
+                                             beta={Math.PI / 2}
+                                             radius={0.05} target={Vector3.Zero()} minZ={0.001}
+                            />
+                            <HemisphericLight name="light1" intensity={0.7} direction={Vector3.Up()} />
+                            <Skybox rootUrl={"//www.babylonjs.com/assets/skybox/TropicalSunnyDay"} />
+                            <Sphere name="sphere1" diameter={2} segments={16} position={new Vector3(0, 1, 0)} />
+                            <Ground name="ground1" width={6} height={6} subdivisions={2}  />
+                        </Scene>
+                    </Engine>
+                </GameForm>
+                <ButtonContainer>
+                    <Button
+                        width="50%"
+                        onClick={() => {
+                            this.logout();
+                        }}
+                    >
+                        Logout
+                    </Button>
+                </ButtonContainer>
             </BaseContainer>
         );
     }

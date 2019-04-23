@@ -12,17 +12,21 @@ const Container = styled.div`
   height: 320px;
   display: flex;
   flex-direction: column;
-  justify-content: center;
   font-size: 14px;
   font-weight: 300;
-  padding-bottom: 20px;
   border-radius: 13px;
   border: 2px solid #633e1d;
   background-color: rgb(247, 234, 224, 0.8);
+  cursor: pointer;
 `;
 
 const LabelNew = styled(Label)`
     text-align: center;
+`;
+
+const TitleNew = styled(Title)`
+  padding-bottom: unset;
+  margin-bottom: 5px;
 `;
 
 const Avatar = styled.div`
@@ -33,6 +37,7 @@ const Avatar = styled.div`
   border-radius: 100px;
   border: #633e1d 1px solid;
   background-image: url("${props => (props.godPortrait)}");
+  margin-bottom: 10px;
 `;
 
 const Skill = styled.div`
@@ -46,11 +51,10 @@ const Skill = styled.div`
 export const GodCard = ({ god }) => {
     return (
         <Container>
-            <Title>{god.name}</Title>
+            <TitleNew>{god.name}</TitleNew>
             <Avatar godPortrait = {god.portrait} />
             <LabelNew>{god.skills}</LabelNew>
             <Skill skillImage = {god.skillImage} />
         </Container>
-
     );
 };

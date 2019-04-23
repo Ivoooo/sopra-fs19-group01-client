@@ -42,6 +42,12 @@ const SubDiv = styled.div`
   justify-content: center;
   width: 80%
 `;
+const ItemDiv = styled.div`
+  display: flex;
+  flex-direction: row;
+  justify-content: center;
+  width: 100%
+`;
 
 //todo requests need to be reworked
 class GodSelect extends React.Component {
@@ -50,10 +56,22 @@ class GodSelect extends React.Component {
         this.state = {
             gameId: 22,
             opponentGod: null,
-            currentGod: null,
-            gods: GodList.map((God) => (<GodCard god={God}  />))
+            gods: this.getGods(),
         };
     }
+
+    getGods() {
+        return GodList.map((God) => (
+            <ItemDiv>
+                <GodCard
+                    god={God}
+                    //TODO remove this comment as soon as getGods works: onClick={this.selectHero(God.name)}
+                />
+            </ItemDiv>
+            ))
+    }
+
+
 
     //todo wait for backend to implement needed function
     getGameStatus() {
@@ -95,7 +113,7 @@ class GodSelect extends React.Component {
                 <SantoriniLogo/>
                 <FormContainer>
                     <Form>
-                        <TitleNew>Select your god.</TitleNew>
+                        <TitleNew>Select your god!</TitleNew>
                         <CarouselDiv>
                             <ButtonNew onClick={() => this.Carousel._slidePrev()}>L</ButtonNew>
                             <SubDiv>
@@ -105,9 +123,8 @@ class GodSelect extends React.Component {
                                     buttonsDisabled={true}
                                     stagePadding={{
                                         paddingLeft: 10,
-                                        paddingRight: 10
+                                        paddingRight: 10,
                                     }}
-
                                     ref={(el) => (this.Carousel = el)}
                                 />
                             </SubDiv>
