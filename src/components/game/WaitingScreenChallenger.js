@@ -73,7 +73,8 @@ class WaitingScreenChallenger extends React.Component {
                                     if (String(games[i]['ownerToken']) === localStorage.getItem('token')) {
                                         if (games[i]['status'] === 'PENDING') {
                                             let game = games[i];
-                                            this.setState({gameType: game.gameType, gameStatus: game.status, opponentName: game.ownerToken, gameId: game.id}); //todo change from token to name
+                                            this.setState({gameType: game.gameType, gameStatus: game.status,
+                                                opponentName: game.ownerToken, gameId: game.id}); //todo change from token to name
                                             return;
                                         }
                                     }
@@ -142,7 +143,7 @@ class WaitingScreenChallenger extends React.Component {
             }
         }
         else if(this.state.gameStatus === 'DELETED') {
-            this.props.history.push('/game')
+            this.props.history.push('/game');
         }
 
         return (
