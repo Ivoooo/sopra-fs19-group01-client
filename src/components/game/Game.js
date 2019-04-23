@@ -80,13 +80,10 @@ class Game extends React.Component {
         this.state = {
             users1: null,
             profileUser: null,
-
-            challenged: null, //user got challenged by..
-
-            opponent: null, //chosen opponentName
-            gameType: null //chosen game type
+            challenged: null, // 'opponent' or 'challenger' to redirect
+            opponentId: null, //chosen opponentId
         };
-        this.checkChallenges();
+        this.getGames();
         this.getUsers();
     }
 
@@ -132,15 +129,14 @@ class Game extends React.Component {
             });
     }
 
-    ChallengeEnemy(gameType) {
-        fetch(`${getDomain()}/games?userId=${localStorage.getItem('id')}`, {
+    ChallengeEnemy(gameType, opponentId) {
+        fetch(`${getDomain()}/games?ownerId=${localStorage.getItem('id')}&opponentId=${opponentId}`, {
             method: "POST",
             headers: {
                 "Content-Type": "application/json"
             },
             body: JSON.stringify({
                 ownerToken: localStorage.getItem("token"),
-                opponentToken: this.state.opponent,
                 gameType: gameType
             })
         })
@@ -153,7 +149,7 @@ class Game extends React.Component {
 
             .then(response => {
                 if (response.ok) {
-                    this.setState({gameType: gameType})
+                    this.getGames()
                 }
                 else {
                     throw response
@@ -168,20 +164,21 @@ class Game extends React.Component {
             });
     }
 
-    challengeToBasicGame () {
-        this.ChallengeEnemy('BASIC')
+    challengeToBasicGame (opponentId) {
+        this.ChallengeEnemy('BASIC', opponentId)
     }
 
-    challengeToGodGame () {
-        this.ChallengeEnemy('GODPOWER')
+    challengeToGodGame (opponentId) {
+        this.ChallengeEnemy('GODPOWER', opponentId)
     }
 
 
-    checkChallenges() {
-        fetch(`${getDomain()}/users/${localStorage.getItem("id")}/games?token=${localStorage.getItem("token")}`, {
+    getGames() {
+        fetch(`${getDomain()}/games`, {
             method: "GET",
         })
-            .then(response => {
+            //todo this part needs to be fixed
+            /*.then(response => {
                 if (response.ok) {
                     if(response.body) {
                         response.json()
@@ -195,7 +192,7 @@ class Game extends React.Component {
                             );
                     }
                 }
-            })
+            })*/
             .catch(err => {
                 if (err.message.match(/Failed to fetch/)) {
                     alert("The server cannot be reached. Did you start it?");
@@ -241,16 +238,14 @@ class Game extends React.Component {
                         <PopupForm>
                             <ButtonContainer>
                                 <Button onClick={() => {
-                                    this.setState({opponent: user.token});
-                                    this.challengeToBasicGame();
+                                    this.challengeToBasicGame(user.id);
                                 }}>
                                     Basic Game
                                 </Button>
                             </ButtonContainer>
                             <ButtonContainer>
                                 <Button onClick={() => {
-                                    this.setState({opponent: user.token});
-                                    this.challengeToGodGame();
+                                    this.challengeToGodGame(user.id);
                                 }}>
                                     God Game
                                 </Button>
@@ -263,7 +258,7 @@ class Game extends React.Component {
     }
 
     componentDidMount() {
-        this.interval = setInterval(() => {this.checkChallenges(); this.getUsers()}, 1000); //to trigger reloading
+        this.interval = setInterval(() => {this.getGames(); this.getUsers()}, 1000); //to trigger reloading
     }
 
     componentWillUnmount() { //to prevent errors when constantly reloading
@@ -275,11 +270,10 @@ class Game extends React.Component {
             return <Profile user={this.state.profileUser}/>;
         }
 
-        if (this.state.challenged !== null) {
+        if (this.state.challenged === 'opponent') {
             return <WaitingScreenOpponent/>;
         }
-
-        if (this.state.gameType !== null) {
+        else if (this.state.challenged === 'challenger') {
             return <WaitingScreenChallenger/>;
         }
 
