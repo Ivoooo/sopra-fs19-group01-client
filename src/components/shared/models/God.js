@@ -2,13 +2,11 @@
  * God model
  */
 class God {
-    constructor(data = {}) {
-        this.name = null;
-        this.skills = null;
-        this.portrait = null;
-        this.skillImage = null;
-
-        Object.assign(this, data);
+    constructor(name, skills, portrait, skillImage) {
+        this.name = name;
+        this.skills = skills;
+        this.portrait = portrait;
+        this.skillImage = skillImage;
     }
 }
 export default God;

@@ -9,10 +9,38 @@ import { Title } from "../../views/design/Title"
 import { SantoriniLogo } from "../../views/SantoriniLogo"
 import styled from "styled-components";
 import {getDomain} from "../../helpers/getDomain";
+import AliceCarousel from 'react-alice-carousel';
+import "react-alice-carousel/lib/alice-carousel.css";
+import { GodCard } from "../../views/design/GodCard";
+import GodList from "../shared/models/GodList.js"
 
 
 const TitleNew = styled(Title)`
   text-transform: unset;
+`;
+
+const ButtonNew = styled(Button)`
+  min-width: unset;
+  width: 35px;
+  height: 35px;
+  margin-left: 5px;
+  margin-right: 5px;
+`;
+
+const CarouselDiv = styled.div`
+  display: flex;
+  flex-direction: row;
+  justify-content: center;
+  vertical-align: middle;
+  align-items: center;
+`;
+
+const SubDiv = styled.div`
+  padding-top: 10px;
+  display: flex;
+  flex-direction: row;
+  justify-content: center;
+  width: 80%
 `;
 
 class GodSelect extends React.Component {
@@ -22,6 +50,7 @@ class GodSelect extends React.Component {
             gameId: 22,
             opponentGod: null,
             currentGod: null,
+            gods: GodList.map((God) => (<GodCard god={God}  />))
         };
     }
 
@@ -31,7 +60,7 @@ class GodSelect extends React.Component {
     }
 
     //todo this.state.gameId isn't updated (yet), works otherwise (getGameStatus is needed for that)
-    selectHero(Hero) {
+    selectHero(God) {
         fetch(`${getDomain()}/games/${this.state.gameId}/gods?playerId=${localStorage.getItem('id')}`, {
             method: "PUT",
             headers: {
@@ -39,7 +68,7 @@ class GodSelect extends React.Component {
             },
             body: JSON.stringify({
                 userToken: localStorage.getItem("token"),
-                god: Hero
+                god: God.name
             })
         })
 
@@ -57,18 +86,6 @@ class GodSelect extends React.Component {
             });
     }
 
-
-    logout(id) {
-        fetch(`${getDomain()}/login/${id}`, {
-            method: "POST"
-        }).catch(err => {
-            console.log(err);
-            alert("Something went wrong logging out: " + err);
-        });
-        localStorage.clear();
-        this.props.history.push("/login");
-    }
-
     componentDidMount() {}
 
     render() {
@@ -77,27 +94,36 @@ class GodSelect extends React.Component {
                 <SantoriniLogo/>
                 <FormContainer>
                     <Form>
-                        <TitleNew>Here you will be able to select a god.</TitleNew>
-                        <ButtonContainer>
-                            <Button
-                                width="50%"
-                                onClick={() => {
-                                    this.selectHero("APOLLO")
-                                }}
-                            >
-                                Test if choosing a god works (APOLLO)
-                            </Button>
-                            <Button
-                                width="50%"
-                                onClick={() => {
-                                    this.logout();
-                                }}
-                            >
-                                Select
-                            </Button>
-                        </ButtonContainer>
+                        <TitleNew>Select your god.</TitleNew>
+                        <CarouselDiv>
+                            <ButtonNew onClick={() => this.Carousel._slidePrev()}>L</ButtonNew>
+                            <SubDiv>
+                                <AliceCarousel
+                                    swipeDisabled
+                                    items={this.state.gods}
+                                    buttonsDisabled={true}
+                                    stagePadding={{
+                                        paddingLeft: 10,
+                                        paddingRight: 10
+                                    }}
+
+                                    ref={(el) => (this.Carousel = el)}
+                                />
+                            </SubDiv>
+                            <ButtonNew onClick={() => this.Carousel._slideNext()}>R</ButtonNew>
+                        </CarouselDiv>
                     </Form>
                 </FormContainer>
+                <ButtonContainer>
+                    <Button
+                        width="50%"
+                        onClick={() => {
+                            this.selectHero("APOLLO")
+                        }}
+                    >
+                        Test if choosing a god works (APOLLO)
+                    </Button>
+                </ButtonContainer>
             </BaseContainer>
         );
     }
