@@ -131,6 +131,7 @@ class Lobby extends React.Component {
             });
     }
 
+    //todo check if it is possible to challenge opponent (or he's ingame / challenged)
     ChallengeEnemy(gameType, opponentId) {
         fetch(`${getDomain()}/games?ownerId=${localStorage.getItem('id')}&opponentId=${opponentId}`, {
             method: "POST",
