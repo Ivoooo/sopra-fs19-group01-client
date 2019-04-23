@@ -147,7 +147,7 @@ class WaitingScreenOpponent extends React.Component {
         clearInterval(this.interval);
     }
 
-    render() {
+    render() {/*
         if (this.state.gameStatus === 'RUNNING') {
             if (this.state.gameType === 'BASIC') {
                 this.props.history.push('/game/ingame');
@@ -156,7 +156,7 @@ class WaitingScreenOpponent extends React.Component {
         }
         else if (this.state.gameStatus === 'DELETED') {
             this.props.history.push('/game');
-        }
+        }*/
 
         return (
             <BaseContainer>

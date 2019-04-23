@@ -64,7 +64,7 @@ class WaitingScreenChallenger extends React.Component {
             });
     }
 
-    checkChallenges() {
+    getGames() {
         //todo api needs to send infos if the game has been accepted or not
         fetch(`${getDomain()}/users/${localStorage.getItem("id")}/games?token=${localStorage.getItem("token")}`, {
             method: "GET",
@@ -88,7 +88,7 @@ class WaitingScreenChallenger extends React.Component {
      * It will trigger an extra rendering, but it will happen before the browser updates the screen.
      */
     componentDidMount() {
-        this.interval = setInterval(() => this.checkChallenges(), 1000); //to trigger reloading
+        this.interval = setInterval(() => this.getGames(), 1000); //to trigger reloading
     }
 
     componentWillUnmount() { //to prevent errors when constantly reloading

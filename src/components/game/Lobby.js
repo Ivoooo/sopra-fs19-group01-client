@@ -181,26 +181,18 @@ class Lobby extends React.Component {
             .then(response => response.json())
             .then(async games => {
                 console.log(games);
-                //const gameList1 = games._embedded.gameList;
-
-               // this.setState({ gameList1: gameList1 });
-            })
-            //todo this part needs to be fixed
-            /*.then(response => {
-                if (response.ok) {
-                    if(response.body) {
-                        response.json()
-                            .then(body => {
-                                    if (body !== null) {
-                                        if (body.status !== 'DELETED') {
-                                            this.setState({challenged: true});
-                                        }
-                                    }
-                                }
-                            );
+                for(let i in games) {
+                    if(games.hasOwnProperty(i)) {
+                        //alert(games[i]['id']);
+                        if(games[i]['ownerToken'] === localStorage.getItem('token')) {
+                            this.setState({challenged: 'challenger'});
+                        }
+                        if(String(games[i]['challengedUserId']) === localStorage.getItem('id')) {
+                            this.setState({challenged: 'opponent'});
+                        }
                     }
                 }
-            })*/
+            })
             .catch(err => {
                 if (err.message.match(/Failed to fetch/)) {
                     alert("The server cannot be reached. Did you start it?");
