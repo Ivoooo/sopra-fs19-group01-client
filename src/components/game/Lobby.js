@@ -186,7 +186,6 @@ class Lobby extends React.Component {
                             console.log(games);
                             for (let i in games) {
                                 if (games.hasOwnProperty(i)) {
-                                    //alert(games[i]['id']);
                                     if (games[i]['ownerToken'] === localStorage.getItem('token')) {
                                         if (games[i]['status'] === 'RUNNING') {
                                             this.setState({gameStatus: 'running'}) //todo possibly needs to redirect to god select

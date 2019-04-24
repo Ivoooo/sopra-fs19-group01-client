@@ -17,6 +17,7 @@ const GameForm = styled.div`
 `;
 
 class Ingame extends React.Component {
+    //todo change Player1 to player1 ect.
     constructor() {
         super();
         this.state = {
@@ -56,11 +57,11 @@ class Ingame extends React.Component {
                             console.log(games);
                             for (let i in games) {
                                 if (games.hasOwnProperty(i)) {
+                                    //if challenger or being challenged
                                     if ((String(games[i]['challengedUserId']) === localStorage.getItem('id')) ||
                                             games[i]['ownerToken'] === localStorage.getItem('token')) {
                                         if(games[i]['status'] === 'RUNNING') {
                                             this.gameJSONtoState(games[i]);
-                                            //this.setState({gameId: games[i]['id'], gameType: games[i]['gameType']});
                                             return;
                                         }
                                     }
@@ -104,17 +105,24 @@ class Ingame extends React.Component {
             })
     }
 
+    //todo this request says that you're done with your turn.
+    nextPlayer() {
+
+    }
+
     //todo make this one
     //check what's possible to do next. A mini 'ruleEngine'
     getNextMove() {
         this.getGame();
         if(this.state.currentPlayer === localStorage.getItem('id')) {
             if(this.state.Player1.god == null) {
-                this.props.history.push('/godSelect'); //todo think about if this is the best way
+                this.props.history.push('/game/godSelect'); //todo think about if this is the best way
             }
             if(this.state.actionHistory === 'build') {
                 //will be done after GodSelect
             }
+
+            this.nextPlayer();
         }
     }
 
