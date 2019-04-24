@@ -40,7 +40,18 @@ class Register extends React.Component {
      * HTTP POST request is sent to the backend.
      * If the request is successful, a new user is returned to the front-end and its token is stored in the localStorage.
      */
+
+    //returns True if the string only contains letters and numbers.
+    static onlyLetters(str) {
+        return str.match("^[A-z0-9]+$");
+    }
+
     register() {
+        if(this.state.username === null || this.state.password === null
+            || !Register.onlyLetters(this.state.username) || !Register.onlyLetters(this.state.password)) {
+            alert('You need to fill out both fields. Also you can only use letters & numbers.');
+            return;
+        }
         fetch(`${getDomain()}/users`, {
             method: "POST",
             headers: {
@@ -52,7 +63,8 @@ class Register extends React.Component {
             })
         })
             .then(response => {
-                if (response.status === 409) {
+                console.log(response);
+                if (!response.ok) {
                     alert("This username is already taken!");
                     this.props.history.push(`/register`);
                 }
@@ -93,6 +105,13 @@ class Register extends React.Component {
         this.setState({ [key]: value });
     }
 
+    handleKeyPress = (event) => {
+        if(event.key === 'Enter'){
+            console.log('Enter pressed here!');
+            this.register()
+        }
+    };
+
     /**
      * componentDidMount() is invoked immediately after a component is mounted (inserted into the tree).
      * Initialization that requires DOM nodes should go here.
@@ -115,6 +134,9 @@ class Register extends React.Component {
                             onChange={e => {
                                 this.handleInputChange("username", e.target.value);
                             }}
+                            onKeyPress={e => {
+                                this.handleKeyPress(e);
+                            }}
                         />
                         <Label>Password</Label>
                         <InputField
@@ -123,6 +145,9 @@ class Register extends React.Component {
                             onChange={e => {
                                 this.handleInputChange("password", e.target.value);
                             }}
+                           onKeyPress={e => {
+                               this.handleKeyPress(e);
+                           }}
                         />
                         <ButtonContainer>
                             <Button

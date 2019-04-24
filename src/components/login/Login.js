@@ -43,6 +43,8 @@ class Login extends React.Component {
    * HTTP POST request is sent to the backend.
    * If the request is successful, a new user is returned to the front-end and its token is stored in the localStorage.
    */
+
+  //todo rework once backend has been updated. Also look at /register for null and number&letters check. Also 'enter'
   login() {
     fetch(`${getDomain()}/login`, {
       method: "POST",
@@ -62,6 +64,9 @@ class Login extends React.Component {
           else if (response.status === 400) {
               alert("Wrong password, try again!");
               this.props.history.push(`/login`);
+          }
+          else if(!response.ok) {
+              alert('an unexpected error occurred.')
           }
           else {
             response.json()
@@ -97,6 +102,13 @@ class Login extends React.Component {
     this.setState({ [key]: value });
   }
 
+  handleKeyPress = (event) => {
+      if(event.key === 'ENTER'){
+          console.log('enter pressed here!');
+          this.login()
+      }
+  };
+
   /**
    * componentDidMount() is invoked immediately after a component is mounted (inserted into the tree).
    * Initialization that requires DOM nodes should go here.
@@ -127,6 +139,7 @@ class Login extends React.Component {
               onChange={e => {
                 this.handleInputChange("password", e.target.value);
               }}
+              onKeyPress={e => {this.handleKeyPress(e)}}
             />
             <ButtonContainer>
               <Button

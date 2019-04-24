@@ -126,7 +126,6 @@ class Ingame extends React.Component {
     }
 
     //todo check if it is even possible to move there or your turn or does that the backend?
-    //todo x and y are request param. should they not rather be in the body?
     //todo should work but not thoroughly tested.
     move(workerId, x, y) {
         fetch(`${getDomain()}/games/${this.state.gameId}/workers?playerId=${localStorage.getItem('id')}&x=${x}&y=${y}`, {
@@ -158,6 +157,25 @@ class Ingame extends React.Component {
             body: JSON.stringify({
                 selectedWorker: workerId
             })
+        })
+            .then(response => {
+                if(response.ok) {
+                    return response.json()
+                }
+                else {
+                    throw response
+                }
+            })
+            .catch(err => {
+                console.log(err);
+                alert("Something went wrong when cancelling the challenge: " + err.msg);
+            })
+    }
+
+    //todo should work but not thoroughly tested.
+    build(x, y) {
+        fetch(`${getDomain()}/games/${this.state.gameId}/buildings?playerId=${localStorage.getItem('id')}&x=${x}&y=${y}`, {
+            method: "PUT",
         })
             .then(response => {
                 if(response.ok) {
