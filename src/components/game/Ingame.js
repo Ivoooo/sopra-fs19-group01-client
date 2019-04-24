@@ -18,22 +18,163 @@ const GameForm = styled.div`
 class Ingame extends React.Component {
     constructor() {
         super();
-        this.state ={
+        this.state = {
             gameId: null,
-            opponentId: null,
-            opponentName: null,
-            opponentToken: null,
-            board: null
-        }
+            gameType: 'BASIC',
+            gameStatus: 'RUNNING',
+            Player1: null,
+            Player2: null,
+            currentPlayer: null,
+            actionHistory: null,
+            fieldId: null,
+            field: null,
+        };
+        this.findGame(); //ot get the gameId and gameStatus after that only checkGame should be called
     }
 
-    logout(id) {
-        fetch(`${getDomain()}/login/${id}`, {
-            method: "POST"
-        }).catch(err => {
-            console.log(err);
-            alert("Something went wrong logging out: " + err);
-        });
+    //converts the game JSON response of the API into the state.
+    gameJSONtoState(game) {
+        console.log(game);
+        this.setState({gameId: game['id'], gameType: game['gameType'], gameStatus: game['status'],
+            Player1: game['players'][0], Player2: game['players'][1], currentPlayer: game['currentPlayer'],
+            actionHistory: game['actionHistory'], fieldId: game['field']['ide'], field: game['field']['field']});
+    }
+
+    //fetch ALL games and find the first one where you challenged someone (running or pending)
+    //on success: update the this.state.gameId
+    //on failure: this.state.gameId = 0 and this.state.gameState = 'DELETED'
+    findGame() {
+        fetch(`${getDomain()}/games`, {
+            method: "GET",
+        })
+            .then(response => {
+                if (response.ok) {
+                    response.json()
+                        .then(async games => {
+                            console.log(games);
+                            for (let i in games) {
+                                if (games.hasOwnProperty(i)) {
+                                    if ((String(games[i]['challengedUserId']) === localStorage.getItem('id')) ||
+                                            games[i]['ownerToken'] === localStorage.getItem('token')) {
+                                        if(games[i]['status'] === 'RUNNING') {
+                                            this.gameJSONtoState(games[i]);
+                                            //this.setState({gameId: games[i]['id'], gameType: games[i]['gameType']});
+                                            return;
+                                        }
+                                    }
+                                }
+                            }
+                            // in case the game got  abandoned.
+                            this.setState({gameStatus: 'DELETED', gameId: 0});
+                        })
+                }
+                else {
+                    throw response
+                }
+            })
+            .catch(err => {
+                if (err.message.match(/Failed to fetch/)) {
+                    alert("The server cannot be reached. Did you start it?");
+                } else {
+                    alert(`Something went wrong when checking if the user has been challenged: ${err.message}`);
+                }
+            });
+    }
+
+    //use this to continuously update the local gameState
+    //needs the game ID and then finds the rest.
+    getGame() {
+        fetch(`${getDomain()}/games/${this.state.gameId}`, {
+            method: "GET",
+        })
+            .then(response => {
+                if(response.ok) {
+                    response.json()
+                        .then(game => this.gameJSONtoState(game))
+                }
+                else {
+                    throw response
+                }
+            })
+            .catch(err => {
+                console.log(err);
+                alert("Something went wrong when cancelling the challenge: " + err.msg);
+            })
+    }
+
+    //todo corner case of not having a worker planted at all currently doesn't work
+    //todo should work but not thoroughly tested.
+    getMoves(workerId) {
+        fetch(`${getDomain()}/games/${this.state.gameId}/workers?playerId=${localStorage.getItem('id')}`, {
+            method: "GET",
+            body: JSON.stringify({
+                selectedWorker: workerId
+            })
+        })
+            .then(response => {
+                if(response.ok) {
+                    return response.json()
+                }
+                else {
+                    throw response
+                }
+            })
+            .catch(err => {
+                console.log(err);
+                alert("Something went wrong when cancelling the challenge: " + err.msg);
+            })
+    }
+
+    //todo check if it is even possible to move there or your turn or does that the backend?
+    //todo x and y are request param. should they not rather be in the body?
+    //todo should work but not thoroughly tested.
+    move(workerId, x, y) {
+        fetch(`${getDomain()}/games/${this.state.gameId}/workers?playerId=${localStorage.getItem('id')}&x=${x}&y=${y}`, {
+            method: "PUT",
+            body: JSON.stringify({
+                selectedWorker: workerId
+            })
+        })
+            .then(response => {
+                if(response.ok) {
+                    response.json()
+                        .then(game => this.gameJSONtoState(game))
+                }
+                else {
+                    throw response
+                }
+            })
+            .catch(err => {
+                console.log(err);
+                alert("Something went wrong when cancelling the challenge: " + err.msg);
+            })
+    }
+
+    //todo is it a good idea that the workerId is needed? Can you build with the wrong one?
+    //todo should work but not thoroughly tested.
+    getBuilds(workerId) {
+        fetch(`${getDomain()}/games/${this.state.gameId}/buildings?playerId=${localStorage.getItem('id')}`, {
+            method: "GET",
+            body: JSON.stringify({
+                selectedWorker: workerId
+            })
+        })
+            .then(response => {
+                if(response.ok) {
+                    return response.json()
+                }
+                else {
+                    throw response
+                }
+            })
+            .catch(err => {
+                console.log(err);
+                alert("Something went wrong when cancelling the challenge: " + err.msg);
+            })
+    }
+
+    //todo delete this once game is properly implemented
+    logout() {
         localStorage.clear();
         this.props.history.push("/login");
     }
@@ -45,9 +186,22 @@ class Ingame extends React.Component {
     renderBoard(board) {
         //TODO write this function
     }
-    componentDidMount() {}
+
+
+    componentDidMount() {
+        this.interval = setInterval(() => this.getGame(), 1000); //to trigger reloading
+    }
+
+    componentWillUnmount() { //to prevent errors when constantly reloading
+        clearInterval(this.interval);
+    }
 
     render() {
+        //todo implement god support?
+        if(this.state.gameStatus !== 'RUNNING') {
+            this.props.history.push('/game');
+        }
+
         return (
             <BaseContainer>
                 <GameForm>

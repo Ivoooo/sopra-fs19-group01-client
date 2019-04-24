@@ -84,13 +84,14 @@ class Lobby extends React.Component {
             profileUser: null,
             gameStatus: null, // 'running, 'opponent' or 'challenger' to redirect
         };
-        this.getGames();
+        this.findGame();
         this.getUsers();
     }
 
     //input the needed changes and change the this.props.history.push
     //id, token and status have a default value!
-    editProfile(id = localStorage.getItem(id), token = localStorage.getItem('token'), status = 'ONLINE', name = null, username = null, birthday = null) {
+    editProfile(id = localStorage.getItem(id), token = localStorage.getItem('token'), status = 'ONLINE',
+                name = null, username = null, birthday = null) {
         fetch(`${getDomain()}/users/${id}`, {
             method: "PUT",
             headers: {
@@ -130,6 +131,7 @@ class Lobby extends React.Component {
             });
     }
 
+    //todo check if it is possible to challenge opponent (or he's ingame / challenged)
     ChallengeEnemy(gameType, opponentId) {
         fetch(`${getDomain()}/games?ownerId=${localStorage.getItem('id')}&opponentId=${opponentId}`, {
             method: "POST",
@@ -150,7 +152,7 @@ class Lobby extends React.Component {
 
             .then(response => {
                 if (response.ok) {
-                    this.getGames()
+                    this.findGame()
                 }
                 else {
                     throw response
@@ -173,7 +175,7 @@ class Lobby extends React.Component {
         this.ChallengeEnemy('GODPOWER', opponentId)
     }
 
-    getGames() {
+    findGame() {
         fetch(`${getDomain()}/games`, {
             method: "GET",
         })
@@ -271,7 +273,7 @@ class Lobby extends React.Component {
     }
 
     componentDidMount() {
-        this.interval = setInterval(() => {this.getGames(); this.getUsers()}, 1000); //to trigger reloading
+        this.interval = setInterval(() => {this.findGame(); this.getUsers()}, 1000); //to trigger reloading
     }
 
     componentWillUnmount() { //to prevent errors when constantly reloading
@@ -284,7 +286,7 @@ class Lobby extends React.Component {
         }
 
         if (this.state.gameStatus === 'running') {
-            return <Ingame/>;
+            this.props.history.push('/game/ingame');
         }
         else if (this.state.gameStatus === 'opponent') {
             return <WaitingScreenOpponent/>;

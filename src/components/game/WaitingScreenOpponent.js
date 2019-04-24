@@ -85,7 +85,8 @@ class WaitingScreenOpponent extends React.Component {
                                     if (String(games[i]['challengedUserId']) === localStorage.getItem('id')) {
                                         if (games[i]['status'] === 'PENDING') {
                                             let game = games[i];
-                                            this.setState({gameType: game.gameType, gameStatus: game.status, opponentName: game.ownerToken, gameId: game.id}); //todo change from token to name
+                                            this.setState({gameType: game.gameType, gameStatus: game.status,
+                                                opponentName: game.ownerToken, gameId: game.id}); //todo change from token to name
                                             return;
                                         }
                                     }
@@ -109,6 +110,7 @@ class WaitingScreenOpponent extends React.Component {
     }
 
     getGameStatus() {
+        //return; //todo: with return <WaitingScreen> checking at Lobby and here isn't necessary!
         fetch(`${getDomain()}/games/${this.state.gameId}`, {
             method: "GET",
         })

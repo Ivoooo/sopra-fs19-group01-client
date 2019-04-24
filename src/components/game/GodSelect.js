@@ -72,13 +72,12 @@ class GodSelect extends React.Component {
     }
 
 
-
-    //todo wait for backend to implement needed function
+    //todo needs the be updated for the new API
     getGameStatus() {
         this.setState({gameId:1})
     }
 
-    //todo this.state.gameId isn't updated (yet), works otherwise (getGameStatus is needed for that)
+    //todo implement once backend support is there
     selectHero(God) {
         fetch(`${getDomain()}/games/${this.state.gameId}/gods?playerId=${localStorage.getItem('id')}`, {
             method: "PUT",
