@@ -4,9 +4,13 @@ import { withRouter } from "react-router-dom";
 import { Button } from "../../views/design/Button";
 import { ButtonContainer } from "../../views/design/ButtonContainer"
 import {getDomain} from "../../helpers/getDomain";
-import { Engine, Scene, ArcRotateCamera, HemisphericLight, Ground, Skybox, Box, StandardMaterial} from 'react-babylonjs'
+import {Engine, Scene, ArcRotateCamera, HemisphericLight, Sphere, StandardMaterial} from 'react-babylonjs'
 import styled from "styled-components";
 import * as BABYLON from "babylonjs";
+import { ThreeBuilding } from "../../views/design3d/ThreeBuilding";
+import { ThreePlayingField } from "../../views/design3d/ThreePlayingField";
+import { ThreeWorker } from "../../views/design3d/ThreeWorker";
+import Building from "../shared/models/Building";
 
 const GameForm = styled.div`
   display: flex;
@@ -14,6 +18,7 @@ const GameForm = styled.div`
   justify-content: center;
   height: 80vh;
 `;
+
 
 class Ingame extends React.Component {
     constructor() {
@@ -27,9 +32,160 @@ class Ingame extends React.Component {
             currentPlayer: null,
             actionHistory: null,
             fieldId: null,
-            field: null,
+            field: [
+                {
+                    "level": 0,
+                    "blocked": false,
+                    "x": 0,
+                    "y": 0
+                },
+                {
+                    "level": 3,
+                    "blocked": false,
+                    "x": 0,
+                    "y": 1
+                },
+                {
+                    "level": 2,
+                    "blocked": false,
+                    "x": 0,
+                    "y": 2
+                },
+                {
+                    "level": 1,
+                    "blocked": true,
+                    "x": 0,
+                    "y": 3
+                },
+                {
+                    "level": 3,
+                    "blocked": true,
+                    "x": 0,
+                    "y": 4
+                },
+                {
+                    "level": 2,
+                    "blocked": false,
+                    "x": 1,
+                    "y": 0
+                },
+                {
+                    "level": 4,
+                    "blocked": true,
+                    "x": 1,
+                    "y": 1
+                },
+                {
+                    "level": 1,
+                    "blocked": false,
+                    "x": 1,
+                    "y": 2
+                },
+                {
+                    "level": 1,
+                    "blocked": false,
+                    "x": 1,
+                    "y": 3
+                },
+                {
+                    "level": 4,
+                    "blocked": true,
+                    "x": 1,
+                    "y": 4
+                },
+                {
+                    "level": 3,
+                    "blocked": false,
+                    "x": 2,
+                    "y": 0
+                },
+                {
+                    "level": 1,
+                    "blocked": false,
+                    "x": 2,
+                    "y": 1
+                },
+                {
+                    "level": 3,
+                    "blocked": false,
+                    "x": 2,
+                    "y": 2
+                },
+                {
+                    "level": 3,
+                    "blocked": true,
+                    "x": 2,
+                    "y": 3
+                },
+                {
+                    "level": 2,
+                    "blocked": false,
+                    "x": 2,
+                    "y": 4
+                },
+                {
+                    "level": 1,
+                    "blocked": false,
+                    "x": 3,
+                    "y": 0
+                },
+                {
+                    "level": 0,
+                    "blocked": false,
+                    "x": 3,
+                    "y": 1
+                },
+                {
+                    "level": 0,
+                    "blocked": false,
+                    "x": 3,
+                    "y": 2
+                },
+                {
+                    "level": 2,
+                    "blocked": false,
+                    "x": 3,
+                    "y": 3
+                },
+                {
+                    "level": 4,
+                    "blocked": true,
+                    "x": 3,
+                    "y": 4
+                },
+                {
+                    "level": 1,
+                    "blocked": false,
+                    "x": 4,
+                    "y": 0
+                },
+                {
+                    "level": 0,
+                    "blocked": false,
+                    "x": 4,
+                    "y": 1
+                },
+                {
+                    "level": 3,
+                    "blocked": false,
+                    "x": 4,
+                    "y": 2
+                },
+                {
+                    "level": 3,
+                    "blocked": false,
+                    "x": 4,
+                    "y": 3
+                },
+                {
+                    "level": 0,
+                    "blocked": false,
+                    "x": 4,
+                    "y": 4
+                }
+            ],
         };
-        this.findGame(); //ot get the gameId and gameStatus after that only checkGame should be called
+        //this.findGame(); //ot get the gameId and gameStatus after that only checkGame should be called
     }
 
     //converts the game JSON response of the API into the state.
@@ -179,17 +335,14 @@ class Ingame extends React.Component {
         this.props.history.push("/login");
     }
 
-    renderBuilding(x, y, height, blocked) {
-        //TODO write this function
-    }
+    //TODO impolement function that gets the level of a building at a certain x, z (y in backend) location
+    GetLevelAtCord(x, z) {
 
-    renderBoard(board) {
-        //TODO write this function
     }
 
 
     componentDidMount() {
-        this.interval = setInterval(() => this.getGame(), 1000); //to trigger reloading
+        //this.interval = setInterval(() => this.getGame(), 1000); //to trigger reloading
     }
 
     componentWillUnmount() { //to prevent errors when constantly reloading
@@ -198,6 +351,7 @@ class Ingame extends React.Component {
 
     render() {
         //todo implement god support?
+
         if(this.state.gameStatus !== 'RUNNING') {
             this.props.history.push('/game');
         }
@@ -209,9 +363,15 @@ class Ingame extends React.Component {
                             canvasStyle={{width: "100%", height: "100%", borderRadius: "10px", border: "3px solid #633e1d"}}>
                         <Scene
                             id="TheGame"
+                            ambientColor={new BABYLON.Color3.FromHexString("#a1dfe5")}
+                            clearColor={new BABYLON.Color3.FromHexString("#fefdfb")}
+                            fogMode={3}
+                            fogStart={40}
+                            fogEnd={100}
+                            fogColor={new BABYLON.Color3.FromHexString("#fefdfb")}
                         >
                             <ArcRotateCamera name="TheCamera"
-                                             alpha={-Math.PI / 2}
+                                             alpha={-Math.PI/4}
                                              beta={1.1}
                                              radius={30}
                                              target={new BABYLON.Vector3(10, 3, 10)}
@@ -219,17 +379,17 @@ class Ingame extends React.Component {
                                              upperBetaLimit={(Math.PI / 2) * 0.9}
                                              lowerRadiusLimit={20}
                                              upperRadiusLimit={40}
-                                             zoomOnFactor={0}
+                                             maxZ={500}
                             />
-                            <HemisphericLight name="light1" intensity={0.7} direction={BABYLON.Vector3.Up()} />
-                            <Skybox rootUrl={"//www.babylonjs.com/assets/skybox/TropicalSunnyDay"} />
-                            <Box name="00" height={1} width={5} depth={5} position={new BABYLON.Vector3(0, 0, 0)} >
-                                <StandardMaterial diffuseColor={new BABYLON.Color3.FromHexString("#91c474")}/>
-                            </Box>
-                            <Box name="00" height={1} width={5} depth={5} position={new BABYLON.Vector3(0, 0, 0)} >
-                                <StandardMaterial diffuseColor={new BABYLON.Color3.FromHexString("#91c474")}/>
-                            </Box>
-                            <Ground name="ground1" width={25} height={25} subdivisions={5} position ={new BABYLON.Vector3(10,0,10)}  />
+                            <HemisphericLight name="light1" intensity={1} direction={BABYLON.Vector3.Up()} />
+                            {ThreePlayingField()}
+                            {this.state.field.map(building => {
+                                let build = new Building(building);
+                                return (
+                                    ThreeBuilding(build)
+                                )})}
+                            {ThreeWorker(2, 2, 3, "#a1dfe5", "5")}
+                            {ThreeWorker(1, 0, 2, "#ba8479", "6")}
                         </Scene>
                     </Engine>
                 </GameForm>
