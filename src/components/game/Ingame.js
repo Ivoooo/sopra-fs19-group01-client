@@ -7,6 +7,7 @@ import {getDomain} from "../../helpers/getDomain";
 import { Engine, Scene, ArcRotateCamera, HemisphericLight, Ground, Skybox, Box, StandardMaterial} from 'react-babylonjs'
 import styled from "styled-components";
 import * as BABYLON from "babylonjs";
+import GodSelect from "./GodSelect";
 
 const GameForm = styled.div`
   display: flex;
@@ -22,8 +23,8 @@ class Ingame extends React.Component {
             gameId: null,
             gameType: 'BASIC',
             gameStatus: 'RUNNING',
-            Player1: null,
-            Player2: null,
+            Player1: null, //always me
+            Player2: null, //always the opponent
             currentPlayer: null,
             actionHistory: null,
             fieldId: null,
@@ -35,6 +36,7 @@ class Ingame extends React.Component {
     //converts the game JSON response of the API into the state.
     gameJSONtoState(game) {
         console.log(game);
+        //todo if clause to set player1 as me
         this.setState({gameId: game['id'], gameType: game['gameType'], gameStatus: game['status'],
             Player1: game['players'][0], Player2: game['players'][1], currentPlayer: game['currentPlayer'],
             actionHistory: game['actionHistory'], fieldId: game['field']['ide'], field: game['field']['field']});
@@ -102,9 +104,18 @@ class Ingame extends React.Component {
             })
     }
 
+    //todo make this one
     //check what's possible to do next. A mini 'ruleEngine'
     getNextMove() {
-        //todo NEXT
+        this.getGame();
+        if(this.state.currentPlayer === localStorage.getItem('id')) {
+            if(this.state.Player1.god == null) {
+                this.props.history.push('/godSelect'); //todo think about if this is the best way
+            }
+            if(this.state.actionHistory === 'build') {
+                //will be done after GodSelect
+            }
+        }
     }
 
     //todo corner case of not having a worker planted at all currently doesn't work

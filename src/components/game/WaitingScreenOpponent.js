@@ -90,7 +90,7 @@ class WaitingScreenOpponent extends React.Component {
                                         if (games[i]['status'] === 'PENDING') {
                                             let game = games[i];
                                             this.setState({gameType: game.gameType, gameStatus: game.status,
-                                                opponentName: game.ownerToken, gameId: game.id}); //todo change from token to name
+                                                opponentName: game.ownerToken, gameId: game.id});
                                             return;
                                         }
                                     }

@@ -21,7 +21,6 @@ import {getDomain} from "../../helpers/getDomain";
  * @Class
  */
 
-//todo all these requests need to be reworked
 class WaitingScreenChallenger extends React.Component {
     constructor() {
         super();
@@ -34,7 +33,6 @@ class WaitingScreenChallenger extends React.Component {
         this.findGame();
     }
 
-    //todo check if this is even still possible. Maybe with a workaround?
     cancelChallenge() {
         fetch(`${getDomain()}/games/${this.state.gameId}?userId=${localStorage.getItem('id')}`, {
             method: "DELETE",
@@ -78,7 +76,7 @@ class WaitingScreenChallenger extends React.Component {
                                         if (games[i]['status'] === 'PENDING') {
                                             let game = games[i];
                                             this.setState({gameType: game.gameType, gameStatus: game.status,
-                                                opponentName: game.ownerToken, gameId: game.id}); //todo change from token to name
+                                                opponentName: game.ownerToken, gameId: game.id});
                                             return;
                                         }
                                     }
