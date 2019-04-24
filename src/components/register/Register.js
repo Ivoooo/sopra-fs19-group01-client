@@ -40,7 +40,18 @@ class Register extends React.Component {
      * HTTP POST request is sent to the backend.
      * If the request is successful, a new user is returned to the front-end and its token is stored in the localStorage.
      */
+
+    //returns True if the string only contains letters and numbers.
+    static onlyLetters(str) {
+        return str.match("^[A-z0-9]+$");
+    }
+
     register() {
+        if(this.state.username === null || this.state.password === null
+            || !Register.onlyLetters(this.state.username) || !Register.onlyLetters(this.state.password)) {
+            alert('You need to fill out both fields. Also you can only use letters & numbers.');
+            return;
+        }
         fetch(`${getDomain()}/users`, {
             method: "POST",
             headers: {
@@ -52,11 +63,13 @@ class Register extends React.Component {
             })
         })
             .then(response => {
-                if (response.status === 409) {
+                console.log(response);
+                if (!response.ok) {
                     alert("This username is already taken!");
                     this.props.history.push(`/register`);
                 }
                 else {
+                    console.log(response);
                 response.json()
                     .then(returnedUser => {
                     const user = new User(returnedUser);
@@ -65,7 +78,7 @@ class Register extends React.Component {
                     // store the id into the local storage
                             localStorage.setItem("id", user.id);
                     // user registration successfully worked --> navigate to the route /login in the GameRouter
-                    this.props.history.push(`/login`);}
+                    this.props.history.push(`/game`);}
                     )}
             })
             .catch(err => {
@@ -73,7 +86,7 @@ class Register extends React.Component {
                     alert("The server cannot be reached. Did you start it?");
                 }
                 else {
-                    alert(`Something went wrong during the login: ${err.message}`);
+                    alert(`Something went wrong during the register: ${err.message}`);
                 }
             });
     }
@@ -92,6 +105,13 @@ class Register extends React.Component {
         // this.setState({'username': value});
         this.setState({ [key]: value });
     }
+
+    handleKeyPress = (event) => {
+        if(event.key === 'Enter'){
+            console.log('Enter pressed here!');
+            this.register()
+        }
+    };
 
     /**
      * componentDidMount() is invoked immediately after a component is mounted (inserted into the tree).
@@ -115,6 +135,9 @@ class Register extends React.Component {
                             onChange={e => {
                                 this.handleInputChange("username", e.target.value);
                             }}
+                            onKeyPress={e => {
+                                this.handleKeyPress(e);
+                            }}
                         />
                         <Label>Password</Label>
                         <InputField
@@ -123,6 +146,9 @@ class Register extends React.Component {
                             onChange={e => {
                                 this.handleInputChange("password", e.target.value);
                             }}
+                           onKeyPress={e => {
+                               this.handleKeyPress(e);
+                           }}
                         />
                         <ButtonContainer>
                             <Button

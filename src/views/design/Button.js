@@ -16,6 +16,6 @@ export const Button = styled.button`
   border: 1px solid #633e1d;
   border-radius: 20px;
   cursor: ${props => (props.disabled ? "default" : "pointer")};
-  background-color: ${props => (props.disabled ? "#cc8579" : "#00b3e3") || props.color};
+  background-color: ${props => (props.disabled ? "#cc8579" : "#00b3e3")};
   transition: all 0.3s ease;
 `;

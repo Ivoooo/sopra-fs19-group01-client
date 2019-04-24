@@ -16,9 +16,11 @@ import Popup from 'reactjs-popup'
 import WaitingScreenChallenger from "./WaitingScreenChallenger";
 import WaitingScreenOpponent from "./WaitingScreenOpponent";
 import User from "../shared/models/User";
+import Game from "../shared/models/Game";
+import Ingame from "./Ingame";
 
 const Container = styled.div`
-  margin: 6px 0;
+  margin: 6px 0;  
   width: 100%;
   padding: 10px;  
   display: flex;
@@ -74,42 +76,70 @@ const Users = styled.ul`
   padding-left: 0;
 `;
 
-class Game extends React.Component {
+class Lobby extends React.Component {
     constructor() {
         super();
         this.state = {
             users1: null,
             profileUser: null,
-
-            challenged: null, //user got challenged by..
-
-            opponent: null, //chosen opponentName
-            gameType: null //chosen game type
+            gameStatus: null, // 'running, 'opponent' or 'challenger' to redirect
         };
-        this.checkChallenges();
+        this.findGame();
         this.getUsers();
     }
 
-    logout(id) {
-        fetch(`${getDomain()}/login/${id}`, {
-            method: "POST"
-        }).catch(err => {
-            console.log(err);
-            alert("Something went wrong logging out: " + err);
-        });
-        localStorage.clear();
-        this.props.history.push("/login");
+    //input the needed changes and change the this.props.history.push
+    //id, token and status have a default value!
+    editProfile(id = localStorage.getItem(id), token = localStorage.getItem('token'), status = 'ONLINE',
+                name = null, username = null, birthday = null) {
+        fetch(`${getDomain()}/users/${id}`, {
+            method: "PUT",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                name: name,
+                username: username,
+                birthdayDate: birthday,
+                token: token,
+                status: status
+            })
+        })
+            .then(response => {
+                if (response.status === 404) {
+                    alert("This user does not exist");
+                    this.props.history.push(`/register`);
+                }
+                else if(response.status === 403) {
+                    alert("You can only edit your own user information")
+                }
+                else if (response.status === 409) {
+                    alert("This username already exists");
+                    this.props.history.push(`/edit`);
+                }
+                else {
+                    localStorage.clear();
+                    this.props.history.push(`/login`) //this needs to be changed on depending on situation
+                }
+            })
+            .catch(err => {
+                if (err.message.match(/Failed to fetch/)) {
+                    alert("The server cannot be reached. Did you start it?");
+                } else {
+                    alert(`Something went wrong when editing your profile: ${err.message}`);
+                }
+            });
     }
 
-    ChallengeEnemy(gameType) {
-        fetch(`${getDomain()}/games?userId=${localStorage.getItem('id')}`, {
+    //todo check if it is possible to challenge opponent (or he's ingame / challenged)
+    ChallengeEnemy(gameType, opponentId) {
+        fetch(`${getDomain()}/games?ownerId=${localStorage.getItem('id')}&opponentId=${opponentId}`, {
             method: "POST",
             headers: {
                 "Content-Type": "application/json"
             },
             body: JSON.stringify({
                 ownerToken: localStorage.getItem("token"),
-                opponentToken: this.state.opponent,
                 gameType: gameType
             })
         })
@@ -121,8 +151,8 @@ class Game extends React.Component {
             })*/
 
             .then(response => {
-                if (response.status < 300) {
-                    this.setState({gameType: gameType})
+                if (response.ok) {
+                    this.findGame()
                 }
                 else {
                     throw response
@@ -133,52 +163,46 @@ class Game extends React.Component {
                     alert("The server cannot be reached. Did you start it?");
                 } else {
                     alert(`Something went wrong when challenging the player: ${err.message}`);
-/*
-                    alert(`Something went wrong when challenging the player: ${getDomain()}/games?userId=${localStorage.getItem('id')}`);
-                    alert(`Something went wrong when challenging the player: ${localStorage.getItem("token")}`);
-                    alert(`Something went wrong when challenging the player: ${this.state.opponentName}`);
-                    alert(`Something went wrong when challenging the player: ${gameType}`);*/
                 }
             });
     }
 
-    challengeToBasicGame () {
-        this.ChallengeEnemy('BASIC')
+    challengeToBasicGame (opponentId) {
+        this.ChallengeEnemy('BASIC', opponentId)
     }
 
-    challengeToGodGame () {
-        this.ChallengeEnemy('GODPOWER')
+    challengeToGodGame (opponentId) {
+        this.ChallengeEnemy('GODPOWER', opponentId)
     }
 
-
-    checkChallenges() { //TODO Note: had to change request body to request param
-        fetch(`${getDomain()}/users/${localStorage.getItem("id")}/games?token=${localStorage.getItem("token")}`, {
+    findGame() {
+        fetch(`${getDomain()}/games`, {
             method: "GET",
-            /*headers: {
-                "Content-Type": "application/json"
-            },
-            body: JSON.stringify({
-                token: localStorage.getItem("token"),
-            })*/
         })
-            /*
-            .then( game => {
-                console.log(game);
-                console.log(game.toString())
-                console.log(game.id)
-            })*/
-
             .then(response => {
-                if (response.status < 300) {
-                    if(response.body) {
-                        response.json()
-                            .then(body => {
-                                    if (body !== null) {
-                                        this.setState({challenged: 1});
+                if (response.ok) {
+                    response.json()
+                        .then(async games => {
+                            console.log(games);
+                            for (let i in games) {
+                                if (games.hasOwnProperty(i)) {
+                                    //alert(games[i]['id']);
+                                    if (games[i]['ownerToken'] === localStorage.getItem('token')) {
+                                        if (games[i]['status'] === 'RUNNING') {
+                                            this.setState({gameStatus: 'running'}) //todo possibly needs to redirect to god select
+                                        } else if (games[i]['status'] === 'PENDING') {
+                                            this.setState({gameStatus: 'challenger'});
+                                        }
+                                    } else if (String(games[i]['challengedUserId']) === localStorage.getItem('id')) {
+                                        if (games[i]['status'] === 'RUNNING') {
+                                            this.setState({gameStatus: 'running'}) //todo possibly needs to redirect to god select
+                                        } else if (games[i]['status'] === 'PENDING') {
+                                            this.setState({gameStatus: 'opponent'});
+                                        }
                                     }
                                 }
-                            );
-                    }
+                            }
+                        })
                 }
                 else {
                     throw response
@@ -229,16 +253,14 @@ class Game extends React.Component {
                         <PopupForm>
                             <ButtonContainer>
                                 <Button onClick={() => {
-                                    this.setState({opponent: user.token});
-                                    this.challengeToBasicGame();
+                                    this.challengeToBasicGame(user.id);
                                 }}>
                                     Basic Game
                                 </Button>
                             </ButtonContainer>
                             <ButtonContainer>
                                 <Button onClick={() => {
-                                    this.setState({opponent: user.token});
-                                    this.challengeToGodGame();
+                                    this.challengeToGodGame(user.id);
                                 }}>
                                     God Game
                                 </Button>
@@ -251,7 +273,7 @@ class Game extends React.Component {
     }
 
     componentDidMount() {
-        this.interval = setInterval(() => {this.checkChallenges(); this.getUsers()}, 1000); //to trigger reloading
+        this.interval = setInterval(() => {this.findGame(); this.getUsers()}, 1000); //to trigger reloading
     }
 
     componentWillUnmount() { //to prevent errors when constantly reloading
@@ -263,11 +285,13 @@ class Game extends React.Component {
             return <Profile user={this.state.profileUser}/>;
         }
 
-        if (this.state.challenged !== null) {
+        if (this.state.gameStatus === 'running') {
+            this.props.history.push('/game/ingame');
+        }
+        else if (this.state.gameStatus === 'opponent') {
             return <WaitingScreenOpponent/>;
         }
-
-        if (this.state.gameType !== null) {
+        else if (this.state.gameStatus === 'challenger') {
             return <WaitingScreenChallenger/>;
         }
 
@@ -302,7 +326,7 @@ class Game extends React.Component {
                             <Button
                                 width="100%"
                                 onClick={() => {
-                                    this.logout(localStorage.getItem("id"));
+                                    this.editProfile(localStorage.getItem('id'),localStorage.getItem('token'), 'OFFLINE');
                                 }}
                             >
                                 Logout
@@ -315,4 +339,4 @@ class Game extends React.Component {
     }
 }
 
-export default withRouter(Game);
+export default withRouter(Lobby);

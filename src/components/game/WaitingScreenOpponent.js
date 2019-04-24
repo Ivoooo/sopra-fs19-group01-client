@@ -9,61 +9,33 @@ import { SantoriniLogo } from "../../views/SantoriniLogo"
 import {Title} from "../../views/design/Title";
 import {Spinner} from "../../views/design/Spinner";
 import {getDomain} from "../../helpers/getDomain";
-import WaitingScreenChallenger from "./Game";
 
 
-
-/**
- * Classes in React allow you to have an internal state within the class and to have the React life-cycle for your component.
- * You should have a class (instead of a functional component) when:
- * - You need an internal state that cannot be achieved via props from other parent components
- * - You fetch data from the server (e.g., in componentDidMount())
- * - You want to access the DOM via Refs
- * https://reactjs.org/docs/react-component.html
- * @Class
- */
 class WaitingScreenOpponent extends React.Component {
     constructor() {
         super();
         this.state = {
-            opponentName: 0, //name
-            opponentId: 0, //TODO find a way to get opponent ID
-            opponentToken: "",
-            gameType: 0,
-            gameId: 0,
+            opponentName: null, //todo change from Token to actual Name
+            gameType: null,
+            gameId: null,
             gameStatus: "PENDING"
         };
-        this.checkChallenges()
+        this.findGame();
     }
 
     acceptChallenge() {
-        let userId = localStorage.getItem("id"); //the one who got challenged aka the logged in user
-        let opponentId = this.state.opponentId; //the one who challenges
-        fetch(`${getDomain()}/games/${this.state.gameId}/challenge/${opponentId}/${userId}`, {
-            method: "PUT",
+        fetch(`${getDomain()}/games/${this.state.gameId}?opponentId=${localStorage.getItem('id')}`, {
+            method: "POST",
             headers: {
                 "Content-Type": "application/json"
             },
-            body: JSON.stringify({
-                opponentToken: localStorage.getItem("token"), //the user who got challenged
-                ownerToken: this.state.opponentToken //the one who made the lobby => challenged
-            })
         })
-            .then(response => response.json())
-            /*
-            .then( game => {
-                console.log(game);
-                console.log(game.toString())
-                console.log(game.id)
-            })*/
-
             .then(response => {
-                if (response.status < 300) {
-                    alert("let's go");
-                    this.checkChallenges() //to confirm it's running
+                if(response.ok) {
+                    this.getGameStatus();
                 }
                 else {
-                    throw response
+                    throw response;
                 }
             })
             .catch(err => {
@@ -76,99 +48,57 @@ class WaitingScreenOpponent extends React.Component {
     }
 
     declineChallenge() {
-        let userId = localStorage.getItem("id"); //the one who got challenged aka the logged in user
-        let opponentId = this.state.opponentId; //the one who challenges
-        fetch(`${getDomain()}/games/${this.state.gameId}/challenge/${opponentId}/${userId}`, {
+        fetch(`${getDomain()}/games/${this.state.gameId}?userId=${localStorage.getItem('id')}`, {
             method: "DELETE",
             headers: {
                 "Content-Type": "application/json"
             },
             body: JSON.stringify({
-                ownerToken: this.state.opponentToken
+                userToken: localStorage.getItem("token"),
             })
         })
-        .then(response => {
-            if (response.status < 300) {
-                this.props.history.push('/game');
-            }
-            else if (response.status === 404){
-                //The game already got abandoned
-                this.props.history.push('/game')
-            }
-            else {
-                throw response;
-
-                //todo delete this after api has been fixed (not responding 500)
-                alert("You abandoned the challenge.");
-                this.props.history.push('/game');
-                this.setState({opponentName: null, gameId: null, gameType: null});
-            }
-        })
-        .catch(err => {
-            console.log(err);
-            alert("Something went wrong when cancelling the challenge: " + err);
-        });
+            .then(response => {
+                console.log(response);
+                if(response.ok) {
+                    this.getGameStatus();
+                }
+                else {
+                    throw response
+                }
+            })
+            .catch(err => {
+                console.log(err);
+                alert("Something went wrong when cancelling the challenge: " + err.msg);
+            });
     }
 
-    checkChallenges() { //TODO note had to change request body to request param
-        fetch(`${getDomain()}/users/${localStorage.getItem("id")}/games?token=${localStorage.getItem("token")}`, {
+    //fetch ALL games and find the first one where you've been challenged
+    //on success: update the this.state.gameXX
+    //on failure: this.state.gameId = 0 and this.state.gameState = 'DELETED'
+    findGame() {
+        fetch(`${getDomain()}/games`, {
             method: "GET",
-            /*headers: {
-                "Content-Type": "application/json"
-            },
-            body: JSON.stringify({
-                token: localStorage.getItem("token"),
-            })*/
         })
-        /*
-        .then( game => {
-            console.log(game);
-            console.log(game.toString())
-            console.log(game.id)
-        })*/
-
             .then(response => {
-                if (response.status < 300) {
-                    if(response.body) {
-                        response.json()
-                            .then(body => {
-                                    if (body !== null) {
-                                        this.setState({gameType: body.gameType, gameId: body.id,
-                                        opponentToken: body.ownerToken, gameStatus: body.status});
-
-                                        //TODO remove workaround and implement Name in Get games API
-                                        //Workaround: get the name via GET method since only ID and Token is provided in API
-                                        fetch(`${getDomain()}/users/token/${this.state.opponentToken}`, {
-                                            method: "GET",
-                                        })
-                                            .then(res => {
-                                                if(res.status < 300) {
-                                                    res.json()
-                                                        .then(bdy => {
-                                                            this.setState({opponentName: bdy.username,
-                                                            opponentId: bdy.id});
-                                                        })
-                                                }
-                                                else {
-                                                    alert("something went wrong with get/users/id (to get the name)")
-                                                }
-                                            })
-                                            .catch(err => {
-                                                alert(err.msg);
-                                        });
-                                    }
-                                    else {
-                                        //todo clean this up once 500 isn't the returned https status
-                                        alert("You abandoned the challenge.");
-                                        this.props.history.push('/game');
-                                        this.setState({opponentName: null, gameId: null, gameType: null});
+                if (response.ok) {
+                    response.json()
+                        .then(async games => {
+                            console.log(games);
+                            for (let i in games) {
+                                if (games.hasOwnProperty(i)) {
+                                    if (String(games[i]['challengedUserId']) === localStorage.getItem('id')) {
+                                        if (games[i]['status'] === 'PENDING') {
+                                            let game = games[i];
+                                            this.setState({gameType: game.gameType, gameStatus: game.status,
+                                                opponentName: game.ownerToken, gameId: game.id}); //todo change from token to name
+                                            return;
+                                        }
                                     }
                                 }
-                            );
-                    }
-                    else {
-                        this.setState({opponentName: null, gameId: null, gameType: null});
-                    }
+                            }
+                            // in case the game got instantly abandoned.
+                            this.setState({gameStatus: 'DELETED', gameId: 0});
+                        })
                 }
                 else {
                     throw response
@@ -183,16 +113,30 @@ class WaitingScreenOpponent extends React.Component {
             });
     }
 
-    /**
-     * componentDidMount() is invoked immediately after a component is mounted (inserted into the tree).
-     * Initialization that requires DOM nodes should go here.
-     * If you need to load data from a remote endpoint, this is a good place to instantiate the network request.
-     * You may call setState() immediately in componentDidMount().
-     * It will trigger an extra rendering, but it will happen before the browser updates the screen.
-     */
+    getGameStatus() {
+        //return; //todo: with return <WaitingScreen> checking at Lobby and here isn't necessary!
+        fetch(`${getDomain()}/games/${this.state.gameId}`, {
+            method: "GET",
+        })
+            .then(response => {
+                if(response.ok) {
+                    response.json()
+                        .then(game => {
+                            this.setState({gameStatus: game.status})
+                        })
+                }
+                else {
+                    throw response
+                }
+            })
+            .catch(err => {
+                console.log(err);
+                alert("Something went wrong when cancelling the challenge: " + err.msg);
+            })
+    }
 
     componentDidMount() {
-        this.interval = setInterval(() => this.checkChallenges(), 1000); //to trigger reloading
+        this.interval = setInterval(() => this.getGameStatus(), 1000); //to trigger reloading
     }
 
     componentWillUnmount() { //to prevent errors when constantly reloading
@@ -200,13 +144,16 @@ class WaitingScreenOpponent extends React.Component {
     }
 
     render() {
-        if (this.state.opponentName === null) {
-            alert("The challenge has been abandoned.");
-            this.props.history.push('/game');
-        }
-
         if (this.state.gameStatus === 'RUNNING') {
-            this.props.history.push('/home'); //TODO CHANGE THIS
+            if (this.state.gameType === 'BASIC') {
+                this.props.history.push('/game/ingame');
+            } else {
+                this.props.history.push('/game/godSelect');
+            }
+        }
+        else if (this.state.gameStatus === 'DELETED') {
+            alert('You or your opponent abandoned the game.'); //todo make this pretty
+            this.props.history.push('/game');
         }
 
         return (
@@ -218,10 +165,10 @@ class WaitingScreenOpponent extends React.Component {
                         for a {this.state.gameType} game!
                         <Spinner />
                         <ButtonContainer>
-                            <Button color = "#76c56f" onClick={() => {this.acceptChallenge();}}>Accept</Button>
+                            <Button background-color = "#76c56f" onClick={() => {this.acceptChallenge();}}>Accept</Button>
                         </ButtonContainer>
                         <ButtonContainer>
-                            <Button color = "#cc8579" onClick={() => {this.declineChallenge();}}>Decline</Button>
+                            <Button background-color = "#cc8579" onClick={() => {this.declineChallenge();}}>Decline</Button>
                         </ButtonContainer>
                     </Form>
                 </FormContainer>
