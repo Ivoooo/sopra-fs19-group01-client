@@ -69,6 +69,7 @@ class Register extends React.Component {
                     this.props.history.push(`/register`);
                 }
                 else {
+                    console.log(response);
                 response.json()
                     .then(returnedUser => {
                     const user = new User(returnedUser);
@@ -77,7 +78,7 @@ class Register extends React.Component {
                     // store the id into the local storage
                             localStorage.setItem("id", user.id);
                     // user registration successfully worked --> navigate to the route /login in the GameRouter
-                    this.props.history.push(`/login`);}
+                    this.props.history.push(`/game`);}
                     )}
             })
             .catch(err => {
@@ -85,7 +86,7 @@ class Register extends React.Component {
                     alert("The server cannot be reached. Did you start it?");
                 }
                 else {
-                    alert(`Something went wrong during the login: ${err.message}`);
+                    alert(`Something went wrong during the register: ${err.message}`);
                 }
             });
     }

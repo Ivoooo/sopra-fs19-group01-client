@@ -44,52 +44,55 @@ class Login extends React.Component {
    * If the request is successful, a new user is returned to the front-end and its token is stored in the localStorage.
    */
 
-  //todo rework once backend has been updated. Also look at /register for null and number&letters check. Also 'enter'
-  login() {
-    fetch(`${getDomain()}/login`, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json"
-      },
-      body: JSON.stringify({
-        username: this.state.username,
-        password: this.state.password
-      })
-    })
-        .then(response => {
-          if (response.status === 404) {
-            alert("This username does not exist");
-            this.props.history.push(`/register`);
-          }
-          else if (response.status === 400) {
-              alert("Wrong password, try again!");
-              this.props.history.push(`/login`);
-          }
-          else if(!response.ok) {
-              alert('an unexpected error occurred.')
-          }
-          else {
-            response.json()
-                .then(returnedUser => {
-                      const user = new User(returnedUser);
-                      // store the token into the local storage
-                      localStorage.setItem("token", user.token);
-                      // store the id into the local storage
-                      localStorage.setItem("id", user.id);
-                      // login successfully worked --> navigate to the route /game in the GameRouter
-                      this.props.history.push(`/game`);
-                    }
-                )
-          }
-        })
-      .catch(err => {
-        if (err.message.match(/Failed to fetch/)) {
-          alert("The server cannot be reached. Did you start it?");
-        } else {
-          alert(`Something went wrong during the login: ${err.message}`);
-        }
-      });
+  //returns True if the string only contains letters and numbers.
+  static onlyLetters(str) {
+      return str.match("^[A-z0-9]+$");
   }
+
+    login() { //changeStatus
+        if(this.state.username === null || this.state.password === null
+            || !Login.onlyLetters(this.state.username) || !Login.onlyLetters(this.state.password)) {
+            alert('You need to fill out both fields. Also you can only use letters & numbers.');
+            return;
+        }
+        fetch(`${getDomain()}/users/status`, {
+            method: "PUT",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                username: this.state.username,
+                password: this.state.password
+            })
+        })
+            .then(response => {
+                console.log(response);
+                if (!response.ok) {
+                    alert("The username and/or password is wrong!");
+                    this.props.history.push(`/login`);
+                }
+                else {
+                    console.log(response);
+                    response.json()
+                        .then(returnedUser => {
+                            const user = new User(returnedUser);
+                            // store the token into the local storage
+                            localStorage.setItem("token", user.token);
+                            // store the id into the local storage
+                            localStorage.setItem("id", user.id);
+                            // user registration successfully worked --> navigate to the route /login in the GameRouter
+                            this.props.history.push(`/game`);}
+                        )}
+            })
+            .catch(err => {
+                if (err.message.match("Failed to fetch")) {
+                    alert("The server cannot be reached. Did you start it?");
+                }
+                else {
+                    alert(`Something went wrong during the login: ${err.message}`);
+                }
+            });
+    }
 
   /**
    *  Every time the user enters something in the input field, the state gets updated.
@@ -102,12 +105,12 @@ class Login extends React.Component {
     this.setState({ [key]: value });
   }
 
-  handleKeyPress = (event) => {
-      if(event.key === 'ENTER'){
-          console.log('enter pressed here!');
-          this.login()
-      }
-  };
+    handleKeyPress = (event) => {
+        if(event.key === 'Enter'){
+            console.log('Enter pressed here!');
+            this.login()
+        }
+    };
 
   /**
    * componentDidMount() is invoked immediately after a component is mounted (inserted into the tree).
@@ -131,6 +134,9 @@ class Login extends React.Component {
               onChange={e => {
                 this.handleInputChange("username", e.target.value);
               }}
+              onKeyPress={e => {
+                  this.handleKeyPress(e);
+              }}
             />
             <Label>Password</Label>
             <InputField
@@ -139,7 +145,9 @@ class Login extends React.Component {
               onChange={e => {
                 this.handleInputChange("password", e.target.value);
               }}
-              onKeyPress={e => {this.handleKeyPress(e)}}
+              onKeyPress={e => {
+                  this.handleKeyPress(e);
+              }}
             />
             <ButtonContainer>
               <Button
