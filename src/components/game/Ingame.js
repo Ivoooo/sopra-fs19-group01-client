@@ -102,6 +102,11 @@ class Ingame extends React.Component {
             })
     }
 
+    //check what's possible to do next. A mini 'ruleEngine'
+    getNextMove() {
+        //todo NEXT
+    }
+
     //todo corner case of not having a worker planted at all currently doesn't work
     //todo should work but not thoroughly tested.
     getMoves(workerId) {
@@ -207,7 +212,7 @@ class Ingame extends React.Component {
 
 
     componentDidMount() {
-        this.interval = setInterval(() => this.getGame(), 1000); //to trigger reloading
+        this.interval = setInterval(() => this.getGame() , 1000); //to trigger reloading
     }
 
     componentWillUnmount() { //to prevent errors when constantly reloading

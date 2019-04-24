@@ -48,13 +48,17 @@ class WaitingScreenOpponent extends React.Component {
     }
 
     declineChallenge() {
-        fetch(`${getDomain()}/games/${this.state.gameId}?userId=${localStorage.getItem('id')}&userToken=${localStorage.getItem('token')}`, {
+        fetch(`${getDomain()}/games/${this.state.gameId}?userId=${localStorage.getItem('id')}`, {
             method: "DELETE",
             headers: {
                 "Content-Type": "application/json"
             },
+            body: JSON.stringify({
+                userToken: localStorage.getItem("token"),
+            })
         })
             .then(response => {
+                console.log(response);
                 if(response.ok) {
                     this.getGameStatus();
                 }
