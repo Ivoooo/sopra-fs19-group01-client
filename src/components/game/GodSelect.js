@@ -54,14 +54,14 @@ class GodSelect extends React.Component {
     constructor() {
         super();
         this.state = {
-            gods: this.getGods(),
+            //gods: this.getGods(), //todo...
             opponentName: null, //todo change from Token to actual Name
-            gameId: null,
+            gameId: 0,
             gameStatus: "RUNNING",
             gameType: 'GODPOWER',
-            player1: {god: null},
-            player2: {god: null},
-            currentPlayer: null,
+            player1: {god: null}, //me
+            player2: {god: null}, //opponent
+            currentPlayer: 0,
         };
         this.findGame();
     }
@@ -81,10 +81,14 @@ class GodSelect extends React.Component {
     //note not the same as in Ingame. (most are a bit different to be honest)
     gameJSONtoState(game) {
         console.log(game);
-        this.setState({
-            gameId: game['id'], gameType: game['gameType'], gameStatus: game['status'],
-            player1: game['players'][0], player2: game['players'][1], currentPlayer: game['currentPlayer']
-        });
+        this.setState({gameId: game['id'], gameType: game['gameType'], gameStatus: game['status'],
+            currentPlayer: game['currentPlayer']});
+        if(game['players'][0]['id'] === localStorage.getItem('id')) {
+            this.setState({player1: game['players'][0], player2: game['players'][1]});
+        }
+        else {
+            this.setState({player1: game['players'][1], player2: game['players'][0]});
+        }
     }
 
     //fetch ALL games and find the first one where you challenged someone (running or pending)
@@ -164,7 +168,7 @@ class GodSelect extends React.Component {
             .then(response => {
                 console.log(response);
                 if(response.ok) {
-                    this.getGameStatus();
+                    this.getGame();
                 }
                 else {
                     throw response
@@ -178,6 +182,7 @@ class GodSelect extends React.Component {
 
     //todo implement once backend support is there
     selectHero(god) {
+        alert('hi');
         return;
         fetch(`${getDomain()}/games/${this.state.gameId}/gods?playerId=${localStorage.getItem('id')}`, {
             method: "PUT",
@@ -216,15 +221,14 @@ class GodSelect extends React.Component {
         if(this.state.gameStatus === 'DELETED' || this.state.gameStatus === 'FINISHED') { //todo is 'FINISHED' right?
             this.props.history.push('/game');
         }
-        else if(this.state.gameType === 'BASICGOD' && this.state.gameStatus === 'RUNNING')  { //todo check if this is written right
-            this.props.history.push('/game')
+        else if(this.state.gameType === 'BASICGOD' && this.state.gameStatus === 'RUNNING')  { //todo is this necessary?
+            this.props.history.push('/game/inGame')
         }
-        alert(this.state.player1.god); //todo this.state.player1.god doesn't work.
-        if(this.state.player1.god !== null && this.state.player2.god !== null) {
+        else if(this.state.player1.god !== null && this.state.player2.god !== null) {
             this.props.history.push('/game/inGame')
         }
         //the opponent is picking
-        else if(this.state.currentPlayer.toString() !== localStorage.getItem('id').toString()) { //todo both times toString needed?
+        if(this.state.currentPlayer.toString() !== localStorage.getItem('id').toString()) { //todo both times toString needed?
             //opponent is picking
             //todo display what you've chosen if you have chosen anything.
             return (

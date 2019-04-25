@@ -24,7 +24,6 @@ const GameForm = styled.div`
 
 
 class Ingame extends React.Component {
-    //todo change Player1 to player1 ect.
     constructor() {
         super();
         this.state = {
@@ -37,9 +36,9 @@ class Ingame extends React.Component {
             gameId: null,
             gameType: 'BASIC',
             gameStatus: 'RUNNING',
-            Player1: null, //always me
-            Player2: null, //always the opponent
-            currentPlayer: null,
+            player1: {god: null}, //always me
+            player2: {god: null}, //always the opponent
+            currentPlayer: 0,
             actionHistory: null,
             fieldId: null,
             field: [
@@ -196,16 +195,21 @@ class Ingame extends React.Component {
             ],
         };
         this.meshPicked = this.meshPicked.bind(this);
-        //this.findGame(); //ot get the gameId and gameStatus after that only checkGame should be called
+        this.findGame(); //to get the gameId and gameStatus after that only checkGame should be called
     }
 
     //converts the game JSON response of the API into the state.
     gameJSONtoState(game) {
         console.log(game);
-        //todo if clause to set player1 as me
         this.setState({gameId: game['id'], gameType: game['gameType'], gameStatus: game['status'],
-            Player1: game['players'][0], Player2: game['players'][1], currentPlayer: game['currentPlayer'],
-            actionHistory: game['actionHistory'], fieldId: game['field']['ide'], field: game['field']['field']});
+            currentPlayer: game['currentPlayer'], actionHistory: game['actionHistory'], fieldId: game['field']['ide'],
+            field: game['field']['field']});
+        if(game['players'][0]['id'] === localStorage.getItem('id')) {
+            this.setState({player1: game['players'][0], player2: game['players'][1]});
+        }
+        else {
+            this.setState({player1: game['players'][1], player2: game['players'][0]});
+        }
     }
 
     //fetch ALL games and find the first one where you challenged someone (running or pending)
@@ -280,7 +284,8 @@ class Ingame extends React.Component {
     getNextMove() {
         this.getGame();
         if(this.state.currentPlayer === localStorage.getItem('id')) {
-            if(this.state.Player1.god == null) {
+            //console.log(game['players'][0]['god']['name']); proper way to get to gods
+            if(this.state.player1.god == null) {
                 this.props.history.push('/game/godSelect'); //todo think about if this is the best way
             }
             if(this.state.actionHistory === 'build') {
@@ -421,6 +426,7 @@ class Ingame extends React.Component {
     render() {
         //todo implement god support?
 
+        //todo implement 'FINISHED' support
         if(this.state.gameStatus !== 'RUNNING') {
             this.props.history.push('/game');
         }
@@ -462,7 +468,6 @@ class Ingame extends React.Component {
                             }
                             {ThreeWorker(2, 2, 3, "#a1dfe5", "5")}
                             {ThreeWorker(1, 0, 2, "#ba8479", "6")}
-                            {this.renderRedCircle()}
                         </Scene>
                     </Engine>
                 </GameForm>

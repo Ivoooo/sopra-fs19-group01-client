@@ -189,13 +189,15 @@ class Lobby extends React.Component {
                                     if (games[i]['ownerToken'] === localStorage.getItem('token')) {
                                         if (games[i]['status'] === 'RUNNING') {
                                             this.setState({gameStatus: 'running'}) //todo possibly needs to redirect to god select
-                                        } else if (games[i]['status'] === 'PENDING') {
+                                        }
+                                        else if (games[i]['status'] === 'PENDING') {
                                             this.setState({gameStatus: 'challenger'});
                                         }
                                     } else if (String(games[i]['challengedUserId']) === localStorage.getItem('id')) {
                                         if (games[i]['status'] === 'RUNNING') {
                                             this.setState({gameStatus: 'running'}) //todo possibly needs to redirect to god select
-                                        } else if (games[i]['status'] === 'PENDING') {
+                                        }
+                                        else if (games[i]['status'] === 'PENDING') {
                                             this.setState({gameStatus: 'opponent'});
                                         }
                                     }
@@ -233,6 +235,7 @@ class Lobby extends React.Component {
             });
     }
 
+    //todo check if user is busy (server sends a new attribute now.)
     ChallengeButton(user) {
         if (localStorage.getItem("token") !== user.token) {
             return (
