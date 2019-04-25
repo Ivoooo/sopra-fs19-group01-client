@@ -193,6 +193,7 @@ class Ingame extends React.Component {
                     "y": 4
                 }
             ],
+            godSelected: false,
         };
         this.meshPicked = this.meshPicked.bind(this);
         this.findGame(); //to get the gameId and gameStatus after that only checkGame should be called
@@ -270,7 +271,7 @@ class Ingame extends React.Component {
             })
             .catch(err => {
                 console.log(err);
-                alert("Something went wrong when cancelling the challenge: " + err.msg);
+                alert("Something went wrong when getting the game: " + err.msg);
             })
     }
 
@@ -283,29 +284,33 @@ class Ingame extends React.Component {
     //check what's possible to do next. A mini 'ruleEngine'
     getNextMove() {
         this.getGame();
-        if(this.state.currentPlayer === localStorage.getItem('id')) {
-            //console.log(game['players'][0]['god']['name']); proper way to get to gods
-            if(this.state.player1.god == null) {
-                this.props.history.push('/game/godSelect'); //todo think about if this is the best way
-            }
-            if(this.state.actionHistory === 'build') {
-                //will be done after GodSelect
-            }
+        if(this.state.godSelected) {
+            if(this.state.currentPlayer === localStorage.getItem('id')) {
 
-            this.nextPlayer();
+                //console.log(game['players'][0]['god']['name']); proper way to get to gods
+
+                //in the end...
+                this.nextPlayer();
+            }
+        }
+
+        else if(this.state.player1.god === null || this.state.player2.god === null) {
+            this.props.history.push('/game/godSelect')
+        }
+        else {
+            this.setState({godSelected: true});
+            this.getNextMove();
         }
     }
 
     //todo corner case of not having a worker planted at all currently doesn't work
     //todo should work but not thoroughly tested.
-    getMoves(workerId) {
-        fetch(`${getDomain()}/games/${this.state.gameId}/workers?playerId=${localStorage.getItem('id')}`, {
+    getMoves(workerId) { //this.state.player1['workerList'][0]['id']
+        fetch(`${getDomain()}/games/${this.state.gameId}/workers?playerId=${localStorage.getItem('id')}&workerId=${workerId}`, {
             method: "GET",
-            body: JSON.stringify({
-                selectedWorker: workerId
-            })
         })
             .then(response => {
+                console.log(response);
                 if(response.ok) {
                     return response.json()
                 }
@@ -315,7 +320,7 @@ class Ingame extends React.Component {
             })
             .catch(err => {
                 console.log(err);
-                alert("Something went wrong when cancelling the challenge: " + err.msg);
+                alert("Something went wrong when getting all possible moves: " + err.msg);
             })
     }
 
@@ -346,11 +351,8 @@ class Ingame extends React.Component {
     //todo is it a good idea that the workerId is needed? Can you build with the wrong one?
     //todo should work but not thoroughly tested.
     getBuilds(workerId) {
-        fetch(`${getDomain()}/games/${this.state.gameId}/buildings?playerId=${localStorage.getItem('id')}`, {
+        fetch(`${getDomain()}/games/${this.state.gameId}/buildings?playerId=${localStorage.getItem('id')}&workerId=${workerId}`, {
             method: "GET",
-            body: JSON.stringify({
-                selectedWorker: workerId
-            })
         })
             .then(response => {
                 if(response.ok) {
@@ -479,6 +481,14 @@ class Ingame extends React.Component {
                         }}
                     >
                         Logout
+                    </Button>
+                    <Button
+                        width="50%"
+                        onClick={() => {
+                            this.getMoves(8);
+                        }}
+                    >
+                        Move
                     </Button>
                 </ButtonContainer>
             </BaseContainer>

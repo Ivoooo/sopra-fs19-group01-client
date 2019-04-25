@@ -194,11 +194,10 @@ class GodSelect extends React.Component {
             })
         })
 
-            //todo
             .then(response => {
                 alert(response.status);
                 if (response.ok) {
-                    this.props.history.push("/game/ingame"); //todo change this once we decided what to do
+                    this.props.history.push("/game/inGame"); //change state?
                 }
                 else {
                     throw response
