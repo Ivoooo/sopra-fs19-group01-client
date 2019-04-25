@@ -1,5 +1,5 @@
 import React from "react";
-import {Cylinder, StandardMaterial} from "react-babylonjs";
+import {Cylinder, Sphere, StandardMaterial} from "react-babylonjs";
 import * as BABYLON from "babylonjs";
 
 const getHeight = (level) => {
@@ -17,6 +17,7 @@ const getHeight = (level) => {
     }
 };
 
+
 export const ThreeWorker = (xCord, yCord, level, color, id) => {
     let x = xCord*5;
     let z = yCord*5;
@@ -29,7 +30,8 @@ export const ThreeWorker = (xCord, yCord, level, color, id) => {
                   diameterTop={1}
                   position={new BABYLON.Vector3(x, y, z)}
         >
-            <StandardMaterial diffuseColor={new BABYLON.Color3.FromHexString(color)}/>
+            <StandardMaterial   name={"coat"}
+                                diffuseColor={new BABYLON.Color3.FromHexString(color)}/>
         </Cylinder>
     )
 };

@@ -4,7 +4,7 @@ import * as BABYLON from "babylonjs";
 
 export const ThreePlayingField = () => {
     return(
-        <Container3D>
+        <Container3D nmae = "PlayingField">
             <Cylinder name="Water"
                       height={0.1}
                       diameterBottom={500}
@@ -12,7 +12,8 @@ export const ThreePlayingField = () => {
                       position={new BABYLON.Vector3(10, -5, 10)}
 
             >
-                <StandardMaterial diffuseColor={new BABYLON.Color3.FromHexString("#54b2e0")}/>
+                <StandardMaterial   name={"water"}
+                                    diffuseColor={new BABYLON.Color3.FromHexString("#54b2e0")}/>
             </Cylinder>
             <Box name="Base"
                  height={0.2}
@@ -20,7 +21,8 @@ export const ThreePlayingField = () => {
                  depth={25.5}
                  position={new BABYLON.Vector3(10, 0.3, 10)}
             >
-                <StandardMaterial diffuseColor={new BABYLON.Color3.FromHexString("#fefdfb")}/>
+                <StandardMaterial   name={"base"}
+                                    diffuseColor={new BABYLON.Color3.FromHexString("#fefdfb")}/>
             </Box>
             <Box name="Grass"
                  height={0.1}
@@ -28,7 +30,8 @@ export const ThreePlayingField = () => {
                  depth={30}
                  position={new BABYLON.Vector3(10, 0.2, 10)}
             >
-                <StandardMaterial diffuseColor={new BABYLON.Color3.FromHexString("#416d33")}/>
+                <StandardMaterial   name={"grass"}
+                                    diffuseColor={new BABYLON.Color3.FromHexString("#416d33")}/>
             </Box>
             <Box name="Rock"
                  height={10}
@@ -36,7 +39,8 @@ export const ThreePlayingField = () => {
                  depth={30}
                  position={new BABYLON.Vector3(10, -4.8, 10)}
             >
-                <StandardMaterial diffuseColor={new BABYLON.Color3.FromHexString("#633e1d")}/>
+                <StandardMaterial   name={"rock"}
+                                    diffuseColor={new BABYLON.Color3.FromHexString("#633e1d")}/>
             </Box>
         </Container3D>
     )

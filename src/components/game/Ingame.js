@@ -12,6 +12,7 @@ import { ThreePlayingField } from "../../views/design3d/ThreePlayingField";
 import { ThreeWorker } from "../../views/design3d/ThreeWorker";
 import Building from "../shared/models/Building";
 
+
 const GameForm = styled.div`
   display: flex;
   flex-direction: row;
@@ -24,6 +25,12 @@ class Ingame extends React.Component {
     constructor() {
         super();
         this.state = {
+            showCircle: false,
+            //List with the Meshes that are reactive to a click by the user
+            allowedMeshes: [
+                '5',
+                '6'
+            ],
             gameId: null,
             gameType: 'BASIC',
             gameStatus: 'RUNNING',
@@ -185,6 +192,7 @@ class Ingame extends React.Component {
                 }
             ],
         };
+        this.meshPicked = this.meshPicked.bind(this);
         //this.findGame(); //ot get the gameId and gameStatus after that only checkGame should be called
     }
 
@@ -335,9 +343,27 @@ class Ingame extends React.Component {
         this.props.history.push("/login");
     }
 
-    //TODO impolement function that gets the level of a building at a certain x, z (y in backend) location
-    GetLevelAtCord(x, z) {
+    //TODO impolement function that gets the level of a building at a certain x, y location
+    GetLevelAtCord(x, y) {
+        let building;
+        for (building in this.state.field) {
+            if (building.x === x && building.y === y) {
+                return building.level
+            }
+        }
+    }
 
+    //This is the function that manages the whole behavior of the interactive part of our front end
+    meshPicked(mesh) {
+        if (this.state.allowedMeshes.indexOf(mesh.name) !== -1) {
+            this.setState((state) => ({
+                ...state,
+                showCircle: true,
+            }))
+        }
+        else {
+            console.log('ignoring clicks on:', mesh.name, this.state)
+        }
     }
 
 
@@ -360,7 +386,9 @@ class Ingame extends React.Component {
             <BaseContainer>
                 <GameForm>
                     <Engine canvasId="TheGame"
-                            canvasStyle={{width: "100%", height: "100%", borderRadius: "10px", border: "3px solid #633e1d"}}>
+                            canvasStyle={{width: "100%", height: "100%", borderRadius: "10px", border: "3px solid #633e1d"}}
+                            antialias={true}
+                    >
                         <Scene
                             id="TheGame"
                             ambientColor={new BABYLON.Color3.FromHexString("#a1dfe5")}
@@ -369,6 +397,7 @@ class Ingame extends React.Component {
                             fogStart={40}
                             fogEnd={100}
                             fogColor={new BABYLON.Color3.FromHexString("#fefdfb")}
+                            onMeshPicked={this.meshPicked}
                         >
                             <ArcRotateCamera name="TheCamera"
                                              alpha={-Math.PI/4}
@@ -386,10 +415,11 @@ class Ingame extends React.Component {
                             {this.state.field.map(building => {
                                 let build = new Building(building);
                                 return (
-                                    ThreeBuilding(build)
-                                )})}
+                                    ThreeBuilding(build))})
+                            }
                             {ThreeWorker(2, 2, 3, "#a1dfe5", "5")}
                             {ThreeWorker(1, 0, 2, "#ba8479", "6")}
+                            {this.renderRedCircle()}
                         </Scene>
                     </Engine>
                 </GameForm>
