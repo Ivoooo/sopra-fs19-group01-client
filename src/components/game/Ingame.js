@@ -487,15 +487,7 @@ class Ingame extends React.Component {
     componentWillUnmount() { //to prevent errors when constantly reloading
         clearInterval(this.interval);
     }
-
-    onSceneMount(e) {
-        // Scene to build your environment, Canvas you need to attach your camera.
-        const {canvas, scene} = e;
-
-        // setup your scene here
-        let hl = new BABYLON.HighlightLayer("hover", scene);
-        hl.addMesh(scene.meshUnderPointer, BABYLON.Color3.FromHexString("#ba8479"));
-    }
+    
 
     render() {
         //todo implement god support?
