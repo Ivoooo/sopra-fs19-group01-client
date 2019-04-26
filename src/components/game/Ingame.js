@@ -18,7 +18,7 @@ import { ThreePlayingField } from "../../views/design3d/ThreePlayingField";
 import { ThreeWorker } from "../../views/design3d/ThreeWorker";
 import { ThreeFieldButton } from "../../views/design3d/ThreeFieldButton";
 import Building from "../shared/models/Building";
-
+import Coordinate from "../shared/models/Coordinate";
 
 
 const GameForm = styled.div`
@@ -40,6 +40,7 @@ class Ingame extends React.Component {
                 '4/3l3button'
             ],
             currentMesh: null,
+
             hover: null,
             gameId: null,
             gameType: 'BASIC',
@@ -49,6 +50,7 @@ class Ingame extends React.Component {
             currentPlayer: 0,
             actionHistory: null,
             fieldId: null,
+            possibleMoves: [{"x": 1, "y": 0}, {"x": 0, "y": 1}, {"x": 2, "y": 0}],
             field: [
                 {
                     "level": 0,
@@ -407,9 +409,12 @@ class Ingame extends React.Component {
 
     }
 
+
+    //Function that gets the level of a building in the field (to render things on top of the building)
     GetLevelAtCord(x, y) {
-        let building;
-        for (building in this.state.field) {
+        let buildings = this.state.field.map( building => { return new Building(building)});
+        for (let i = 0, l = buildings.length; i < l; i++) {
+            let building = buildings[i];
             if (building.x === x && building.y === y) {
                 return building.level
             }
@@ -540,8 +545,17 @@ class Ingame extends React.Component {
                                 )
                             })}
                             <ThreeWorker x={3} y={3} level={2} color={"#a1dfe5"} id={"5"}/>
-                            <ThreeFieldButton x={3} y={3} level={2}/>
-                            <ThreeFieldButton x={4} y={3} level={3}/>
+                            {this.state.possibleMoves.map(move => {
+                                let cord = new Coordinate(move);
+                                let level = this.GetLevelAtCord(cord.x, cord.y);
+                                return (
+                                    <ThreeFieldButton key={cord.x.toString()+cord.y.toString()+"b"}
+                                                      x={cord.x}
+                                                      y={cord.y}
+                                                      level={level}
+                                    />
+                                    )
+                            })}
                         </Scene>
                     </Engine>
                 </GameForm>

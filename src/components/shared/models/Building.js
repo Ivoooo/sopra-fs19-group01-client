@@ -1,5 +1,5 @@
 /**
- * User model
+ * Building model
  */
 class Building {
     constructor(data = {}) {
