@@ -33,7 +33,12 @@ const threeBaseLevel = (x, z, color) => {
     let name = x.toString() +"/"+ z.toString() + "l0";
 
     return (
-        <Box name={name} height={1} width={5} depth={5} position={new BABYLON.Vector3(xCord, 0, zCord)} >
+        <Box name={name}
+             key={name}
+             height={1}
+             width={5} depth={5}
+             position={new BABYLON.Vector3(xCord, 0, zCord)}
+        >
             <StandardMaterial   name={"grass"}
                                 diffuseColor={new BABYLON.Color3.FromHexString(color)}/>
         </Box>
@@ -47,6 +52,7 @@ const threeFirstLevel = (x, z) => {
 
     return (
         <Cylinder name={name}
+                  key={name}
                   height={2.3}
                   diameterBottom={6}
                   diameterTop={5.25}
@@ -67,6 +73,7 @@ const threeSecondLevel = (x, z) => {
 
     return (
         <Box name={name}
+             key={name}
              height={2.3}
              width={3.5}
              depth={3.5}
@@ -85,6 +92,7 @@ const threeThirdLevel = (x, z) => {
 
     return (
         <Cylinder name={name}
+                  key={name}
                   height={1.8}
                   diameterTop={3.5}
                   diameterBottom={3.5}
@@ -102,6 +110,7 @@ const threeBlocked = (x, y, z) => {
 
     return (
         <Sphere name={name}
+                key={name}
                 position={new BABYLON.Vector3(xCord, y, zCord)}
                 diameter={3.5}
         >
@@ -112,18 +121,22 @@ const threeBlocked = (x, y, z) => {
 };
 
 const threeBuildingBase = (x, z, level, color) => {
-    let cords = x.toString() + z.toString() + level.toString();
+    let cords = x.toString() + z.toString() + level.toString() + "base";
 
     if(level === 0) {
         return (
-            <Container3D name={cords}>
+            <Container3D name={cords}
+                         key={cords}
+            >
                 {threeBaseLevel(x, z, color)}
             </Container3D>
         )
     }
     else if(level === 1) {
         return (
-            <Container3D name={cords}>
+            <Container3D name={cords}
+                         key={cords}
+            >
                 {threeBaseLevel(x, z, color)}
                 {threeFirstLevel(x, z)}
             </Container3D>
@@ -131,7 +144,9 @@ const threeBuildingBase = (x, z, level, color) => {
     }
     else if(level === 2) {
         return (
-            <Container3D name={cords}>
+            <Container3D name={cords}
+                         key={cords}
+            >
                 {threeBaseLevel(x, z, color)}
                 {threeFirstLevel(x, z)}
                 {threeSecondLevel(x, z)}
@@ -140,7 +155,9 @@ const threeBuildingBase = (x, z, level, color) => {
     }
     else {
         return (
-            <Container3D name={cords}>
+            <Container3D name={cords}
+                         key={cords}
+            >
                 {threeBaseLevel(x, z, color)}
                 {threeFirstLevel(x, z)}
                 {threeSecondLevel(x, z)}
@@ -152,9 +169,9 @@ const threeBuildingBase = (x, z, level, color) => {
 
 
 
-export const ThreeBuilding = (building) => {
-    let input = new Building(building);
-    let cords = input.x.toString() + input.y.toString() + input.level.toString() + "f";
+export const ThreeBuilding = props => {
+    let input = new Building(props.building);
+    let cords = input.x.toString() + input.y.toString() + input.level.toString() + "full";
     let color = "#416d33";
     let height = getHeight(input.level);
 
@@ -168,7 +185,9 @@ export const ThreeBuilding = (building) => {
     }
     else {
         return (
-            <Container3D name={cords}>
+            <Container3D name={cords}
+                         key={cords}
+            >
                 {threeBuildingBase(input.x, input.y, input.level, color)}
                 {threeBlocked(input.x, height, input.y)}
             </Container3D>

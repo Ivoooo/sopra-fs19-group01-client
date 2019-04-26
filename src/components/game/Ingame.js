@@ -4,13 +4,19 @@ import { withRouter } from "react-router-dom";
 import { Button } from "../../views/design/Button";
 import { ButtonContainer } from "../../views/design/ButtonContainer"
 import {getDomain} from "../../helpers/getDomain";
-import {Engine, Scene, ArcRotateCamera, HemisphericLight, Sphere, StandardMaterial} from 'react-babylonjs'
+import {
+    Engine,
+    Scene,
+    ArcRotateCamera,
+    HemisphericLight,
+} from 'react-babylonjs'
 import styled from "styled-components";
 import * as BABYLON from "babylonjs";
 import GodSelect from "./GodSelect";
 import { ThreeBuilding } from "../../views/design3d/ThreeBuilding";
 import { ThreePlayingField } from "../../views/design3d/ThreePlayingField";
 import { ThreeWorker } from "../../views/design3d/ThreeWorker";
+import { ThreeFieldButton } from "../../views/design3d/ThreeFieldButton";
 import Building from "../shared/models/Building";
 
 
@@ -31,9 +37,11 @@ class Ingame extends React.Component {
             showCircle: false,
             //List with the Meshes that are reactive to a click by the user
             allowedMeshes: [
-                '5',
-                '6'
+                '3/3l2id5',
+                '4/3l3button'
             ],
+            currentMesh: null,
+            hover: null,
             gameId: null,
             gameType: 'BASIC',
             gameStatus: 'RUNNING',
@@ -196,6 +204,7 @@ class Ingame extends React.Component {
             ],
         };
         this.meshPicked = this.meshPicked.bind(this);
+        this.onScenePointerMove = this.onScenePointerMove.bind(this);
         //this.findGame(); //ot get the gameId and gameStatus after that only checkGame should be called
     }
 
@@ -386,7 +395,11 @@ class Ingame extends React.Component {
         this.props.history.push("/login");
     }
 
-    //TODO impolement function that gets the level of a building at a certain x, y location
+    //TODO Write function that defines which meshes can be clicked -> Maybe we need a function that creates mesh names from different object infos
+    updateAllowedMeshes() {
+
+    }
+
     GetLevelAtCord(x, y) {
         let building;
         for (building in this.state.field) {
@@ -396,13 +409,32 @@ class Ingame extends React.Component {
         }
     }
 
+    // Translates the name of a building into position and level
+    buildingParser(mesh) {
+        let xCord = parseInt(mesh.name.charAt(0), 10);
+        let yCord = parseInt(mesh.name.charAt(2), 10);
+        let level = parseInt(mesh.name.charAt(4), 10);
+
+        return [xCord, yCord, level]
+    }
+
+    // Translates the name of a worker into position, level and id
+    workerParser(mesh) {
+        let xCord = parseInt(mesh.name.charAt(0), 10);
+        let yCord = parseInt(mesh.name.charAt(2), 10);
+        let level = parseInt(mesh.name.charAt(4), 10);
+        let id = parseInt(mesh.name.substr(7), 10);
+
+        return [xCord, yCord, level, id]
+    }
+
     //This is the function that manages the whole behavior of the interactive part of our front end
     meshPicked(mesh) {
         if (this.state.allowedMeshes.indexOf(mesh.name) !== -1) {
             this.setState((state) => ({
                 ...state,
                 showCircle: true,
-            }))
+            }));
         }
         else {
             console.log('ignoring clicks on:', mesh.name, this.state)
@@ -410,16 +442,52 @@ class Ingame extends React.Component {
     }
 
 
+    //Function to highlight all objects with possible interaction on hover
+    onScenePointerMove(pointerInfo, scene) {
+        let mesh = pointerInfo.pickInfo.pickedMesh;
+        let hl = new BABYLON.HighlightLayer("hover", scene);
+
+        if (this.state.hover === null) {
+            this.setState({hover: hl});
+        }
+        if (mesh !== null) {
+            if (this.state.currentMesh === null) {
+                this.setState({currentMesh: mesh});
+            }
+            if (mesh.name !== this.state.currentMesh.name) {
+                if (this.state.hover.hasMesh(this.state.currentMesh)) {
+                    this.state.hover.removeMesh(this.state.currentMesh);
+                }
+                this.setState({currentMesh: mesh});
+                if (this.state.allowedMeshes.indexOf(mesh.name) !== -1) {
+                    this.state.hover.addMesh(this.state.currentMesh, BABYLON.Color3.FromHexString("#f8e2be"));
+                }
+            }
+        }
+    }
+
+
+
     componentDidMount() {
-        this.interval = setInterval(() => this.getGame() , 1000); //to trigger reloading
+        //this.interval = setInterval(() => this.getGame() , 1000); //to trigger reloading
     }
 
     componentWillUnmount() { //to prevent errors when constantly reloading
         clearInterval(this.interval);
     }
 
+    onSceneMount(e) {
+        // Scene to build your environment, Canvas you need to attach your camera.
+        const {canvas, scene} = e;
+
+        // setup your scene here
+        let hl = new BABYLON.HighlightLayer("hover", scene);
+        hl.addMesh(scene.meshUnderPointer, BABYLON.Color3.FromHexString("#ba8479"));
+    }
+
     render() {
         //todo implement god support?
+
 
         if(this.state.gameStatus !== 'RUNNING') {
             this.props.history.push('/game');
@@ -433,7 +501,7 @@ class Ingame extends React.Component {
                             antialias={true}
                     >
                         <Scene
-                            id="TheGame"
+                            id={"InGame"}
                             ambientColor={new BABYLON.Color3.FromHexString("#a1dfe5")}
                             clearColor={new BABYLON.Color3.FromHexString("#fefdfb")}
                             fogMode={3}
@@ -441,7 +509,10 @@ class Ingame extends React.Component {
                             fogEnd={100}
                             fogColor={new BABYLON.Color3.FromHexString("#fefdfb")}
                             onMeshPicked={this.meshPicked}
+                            onScenePointerMove={this.onScenePointerMove}
+                            constantlyUpdateMeshUnderPointer={true}
                         >
+
                             <ArcRotateCamera name="TheCamera"
                                              alpha={-Math.PI/4}
                                              beta={1.1}
@@ -458,11 +529,13 @@ class Ingame extends React.Component {
                             {this.state.field.map(building => {
                                 let build = new Building(building);
                                 return (
-                                    ThreeBuilding(build))})
-                            }
-                            {ThreeWorker(2, 2, 3, "#a1dfe5", "5")}
-                            {ThreeWorker(1, 0, 2, "#ba8479", "6")}
-                            {this.renderRedCircle()}
+                                    <ThreeBuilding  key={build.x.toString()+build.y.toString()+"full"}
+                                                    building={build}/>
+                                )
+                            })}
+                            <ThreeWorker x={3} y={3} level={2} color={"#a1dfe5"} id={"5"}/>
+                            <ThreeFieldButton x={3} y={3} level={2}/>
+                            <ThreeFieldButton x={4} y={3} level={3}/>
                         </Scene>
                     </Engine>
                 </GameForm>
