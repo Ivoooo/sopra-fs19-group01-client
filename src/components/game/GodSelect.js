@@ -260,7 +260,7 @@ class GodSelect extends React.Component {
                                 <SubDiv>
                                     <AliceCarousel
                                         swipeDisabled
-                                        items={this.state.gods}
+                                        items={this.getGods()}
                                         buttonsDisabled={true}
                                         stagePadding={{
                                             paddingLeft: 10,

@@ -50,7 +50,7 @@ class Ingame extends React.Component {
             currentPlayer: 0,
             actionHistory: null,
             fieldId: null,
-            possibleMoves: [{"x": 1, "y": 0}, {"x": 0, "y": 1}, {"x": 2, "y": 0}],
+            possibleMoves: [{"x": 1, "y": 0}, {"x": 0, "y": 1}, {"x": 2, "y": 0}], //Should always (no matter the type of move) contain the coordinates of all the fields that are clickable
             field: [
                 {
                     "level": 0,
@@ -286,12 +286,12 @@ class Ingame extends React.Component {
             })
     }
 
-    //todo this request says that you're done with your turn.
+    //TODO this request says that you're done with your turn.
     nextPlayer() {
 
     }
 
-    //todo make this one
+    //TODO make this one
     //check what's possible to do next. A mini 'ruleEngine'
     getNextMove() {
         this.getGame();
@@ -379,7 +379,7 @@ class Ingame extends React.Component {
             })
     }
 
-    //todo should work but not thoroughly tested.
+    //TODO should work but not thoroughly tested.
     build(x, y) {
         fetch(`${getDomain()}/games/${this.state.gameId}/buildings?playerId=${localStorage.getItem('id')}&x=${x}&y=${y}`, {
             method: "PUT",
@@ -398,7 +398,7 @@ class Ingame extends React.Component {
             })
     }
 
-    //todo delete this once game is properly implemented
+    //TODO delete this once game is properly implemented
     logout() {
         localStorage.clear();
         this.props.history.push("/login");
@@ -440,7 +440,18 @@ class Ingame extends React.Component {
         return [xCord, yCord, level, id]
     }
 
+    //TODO Function that defines the names of meshes that are clickable (Patrick)
+    // 2 cases: either worker is clickable (form: {x}/{y}l{l}id{id})
+    // or button that was rendered on top of building is clickable (form: {x}/{y}l{l}button
+    getAllowedMeshes() {
+
+    }
+
     //This is the function that manages the whole behavior of the interactive part of our front end
+    //TODO write code that decides what to do on click --> Probably some state that renders a popup
+    // 2 cases: click on worker: renders popup to decide what to do (build or move)
+    // click on building button: 2 cases: If move was chosen before --> request to move worker to position
+    //                                     If build was chosen in popup --> request to build at position
     meshPicked(mesh) {
         if (this.state.allowedMeshes.indexOf(mesh.name) !== -1) {
             this.setState((state) => ({
@@ -490,8 +501,9 @@ class Ingame extends React.Component {
     
 
     render() {
-        //todo implement god support?
-        //todo implement 'FINISHED' support
+        //TODO implement god support?
+        //TODO implement 'FINISHED' support
+        //TODO implement part that renders workers (Patrick)
         if(this.state.gameStatus !== 'RUNNING') {
             this.props.history.push('/game');
         }
@@ -508,7 +520,7 @@ class Ingame extends React.Component {
                             ambientColor={new BABYLON.Color3.FromHexString("#a1dfe5")}
                             clearColor={new BABYLON.Color3.FromHexString("#fefdfb")}
                             fogMode={3}
-                            fogStart={40}
+                            fogStart={30}
                             fogEnd={100}
                             fogColor={new BABYLON.Color3.FromHexString("#fefdfb")}
                             onMeshPicked={this.meshPicked}
