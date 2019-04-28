@@ -71,7 +71,7 @@ class GodSelect extends React.Component {
             <ItemDiv>
                 <GodCard
                     god={God}
-                    onClick={this.selectHero(God.name)}
+                    onClick={this.selectHero(God.name)} //todo why is this called when mounting?
                 />
             </ItemDiv>
             ))
@@ -182,7 +182,7 @@ class GodSelect extends React.Component {
 
     //todo implement once backend support is there
     selectHero(god) {
-        alert('hi');
+        alert('selectHero was called.');
         return;
         fetch(`${getDomain()}/games/${this.state.gameId}/gods?playerId=${localStorage.getItem('id')}`, {
             method: "PUT",
@@ -217,7 +217,7 @@ class GodSelect extends React.Component {
     }
 
     render() {
-        if(this.state.gameStatus === 'DELETED' || this.state.gameStatus === 'FINISHED') { //todo is 'FINISHED' right?
+        if(this.state.gameStatus === 'DELETED' || this.state.gameStatus === 'FINISHED') {
             this.props.history.push('/game');
         }
         else if(this.state.gameType === 'BASICGOD' && this.state.gameStatus === 'RUNNING')  { //todo is this necessary?

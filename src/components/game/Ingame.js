@@ -41,7 +41,7 @@ class Ingame extends React.Component {
             ],
             currentMesh: null,
 
-            hover: null,
+            hover: null, //todo only make it hover-able is the worker is able to move.
             gameId: null,
             gameType: 'BASIC',
             gameStatus: 'RUNNING',
@@ -207,7 +207,7 @@ class Ingame extends React.Component {
         };
         this.meshPicked = this.meshPicked.bind(this);
         this.onScenePointerMove = this.onScenePointerMove.bind(this);
-        //this.findGame(); //ot get the gameId and gameStatus after that only checkGame should be called
+        //this.findGame(); //todo shouldn't be commented out
     }
 
     //converts the game JSON response of the API into the state.
@@ -222,6 +222,14 @@ class Ingame extends React.Component {
         else {
             this.setState({player1: game['players'][1], player2: game['players'][0]});
         }
+
+        //create the meshes
+        let a = [this.workerMesher(this.state.player1['workerList'][0])];
+        a.push(this.workerMesher(this.state.player1['workerList'][1]));
+        this.state.field.forEach(item => {
+           a.push(this.buildingMesher(item));
+        });
+        this.setState({allowedMeshes: a})
     }
 
     //fetch ALL games and find the first one where you challenged someone (running or pending)
@@ -286,11 +294,6 @@ class Ingame extends React.Component {
             })
     }
 
-    //TODO this request says that you're done with your turn.
-    nextPlayer() {
-
-    }
-
     //TODO make this one
     //check what's possible to do next. A mini 'ruleEngine'
     getNextMove() {
@@ -314,8 +317,6 @@ class Ingame extends React.Component {
         }
     }
 
-    //todo corner case of not having a worker planted at all currently doesn't work
-    //todo should work but not thoroughly tested.
     getMoves(workerId) { //this.state.player1['workerList'][0]['id']
         fetch(`${getDomain()}/games/${this.state.gameId}/workers?playerId=${localStorage.getItem('id')}&workerId=${workerId}`, {
             method: "GET",
@@ -335,13 +336,16 @@ class Ingame extends React.Component {
             })
     }
 
-    //todo check if it is even possible to move there or your turn or does that the backend?
-    //todo should work but not thoroughly tested.
-    move(workerId, x, y) {
+    move(workerId, old_x, old_y, x, y) {
         fetch(`${getDomain()}/games/${this.state.gameId}/workers?playerId=${localStorage.getItem('id')}&x=${x}&y=${y}`, {
             method: "PUT",
+            headers: {
+                "Content-Type": "application/json"
+            },
             body: JSON.stringify({
-                selectedWorker: workerId
+                id: workerId,
+                x: old_x,
+                y: old_y,
             })
         })
             .then(response => {
@@ -359,8 +363,7 @@ class Ingame extends React.Component {
             })
     }
 
-    //todo is it a good idea that the workerId is needed? Can you build with the wrong one?
-    //todo should work but not thoroughly tested.
+    //todo I think this worked but I'm not sure anymore
     getBuilds(workerId) {
         fetch(`${getDomain()}/games/${this.state.gameId}/buildings?playerId=${localStorage.getItem('id')}&workerId=${workerId}`, {
             method: "GET",
@@ -379,7 +382,7 @@ class Ingame extends React.Component {
             })
     }
 
-    //TODO should work but not thoroughly tested.
+    //todo I think this worked but I'm not sure anymore
     build(x, y) {
         fetch(`${getDomain()}/games/${this.state.gameId}/buildings?playerId=${localStorage.getItem('id')}&x=${x}&y=${y}`, {
             method: "PUT",
@@ -413,13 +416,32 @@ class Ingame extends React.Component {
     //Function that gets the level of a building in the field (to render things on top of the building)
     GetLevelAtCord(x, y) {
         let buildings = this.state.field.map( building => { return new Building(building)});
+        //todo pretty sure this forloop can just made solved using math (5*x + y -1)
         for (let i = 0, l = buildings.length; i < l; i++) {
             let building = buildings[i];
             if (building.x === x && building.y === y) {
-                return building.level
+                return building.level;
             }
         }
+        return 0; //in case they are at -1/-1 (not placed yet)
     }
+
+    //Converts the JSON worker data into the mesh ('3/3l2id5' or '-1/-1l0id5')
+    //Note: also works if the worker has not been placed yet.
+    //todo päde bitte luege obs dir passt
+    workerMesher(worker) {
+        let str = worker.x.toString() + '/' + worker.y.toString() + 'l';
+        let lvl = this.GetLevelAtCord(worker.x, worker.y);
+        return(str + lvl.toString() + 'id' +worker.id.toString());
+    }
+
+    //Converts the JSON building data into the mesh '4/3l3button'
+    //todo päde bitte luege obs dir passt
+    buildingMesher(building) {
+        let str = building.x.toString() + '/' + building.y.toString() + 'l' + building.level.toString() + 'button';
+        return(str);
+    }
+
 
     // Translates the name of a building into position and level
     buildingParser(mesh) {
@@ -492,7 +514,7 @@ class Ingame extends React.Component {
 
 
     componentDidMount() {
-        //this.interval = setInterval(() => this.getGame() , 1000); //to trigger reloading
+        // this.interval = setInterval(() => this.getGame() , 1000); //to trigger reloading //todo shouldn't be commented out
     }
 
     componentWillUnmount() { //to prevent errors when constantly reloading
@@ -501,8 +523,8 @@ class Ingame extends React.Component {
     
 
     render() {
-        //TODO implement god support?
-        //TODO implement 'FINISHED' support
+        //TODO implement god support? (should mostly be done in backend. Ivo)
+        //TODO implement 'FINISHED' support. (ivo)
         //TODO implement part that renders workers (Patrick)
         if(this.state.gameStatus !== 'RUNNING') {
             this.props.history.push('/game');
@@ -575,10 +597,10 @@ class Ingame extends React.Component {
                     <Button
                         width="50%"
                         onClick={() => {
-                            this.getMoves(8);
+                            this.buildingMesher(this.state.field[0])
                         }}
                     >
-                        Move
+                        Ivo Test stuff (to test functions)
                     </Button>
                 </ButtonContainer>
             </BaseContainer>
