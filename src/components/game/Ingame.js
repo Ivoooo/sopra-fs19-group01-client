@@ -43,158 +43,7 @@ class Ingame extends React.Component {
             actionHistory: null,
             fieldId: null,
             possibleMoves: [], //Should always (no matter the type of move) contain the coordinates of all the fields that are clickable
-            field: [
-                {
-                    "level": 2,
-                    "blocked": true,
-                    "x": 0,
-                    "y": 0
-                },
-                {
-                    "level": 3,
-                    "blocked": false,
-                    "x": 0,
-                    "y": 1
-                },
-                {
-                    "level": 2,
-                    "blocked": false,
-                    "x": 0,
-                    "y": 2
-                },
-                {
-                    "level": 1,
-                    "blocked": true,
-                    "x": 0,
-                    "y": 3
-                },
-                {
-                    "level": 3,
-                    "blocked": true,
-                    "x": 0,
-                    "y": 4
-                },
-                {
-                    "level": 2,
-                    "blocked": false,
-                    "x": 1,
-                    "y": 0
-                },
-                {
-                    "level": 4,
-                    "blocked": true,
-                    "x": 1,
-                    "y": 1
-                },
-                {
-                    "level": 1,
-                    "blocked": false,
-                    "x": 1,
-                    "y": 2
-                },
-                {
-                    "level": 1,
-                    "blocked": false,
-                    "x": 1,
-                    "y": 3
-                },
-                {
-                    "level": 4,
-                    "blocked": true,
-                    "x": 1,
-                    "y": 4
-                },
-                {
-                    "level": 3,
-                    "blocked": false,
-                    "x": 2,
-                    "y": 0
-                },
-                {
-                    "level": 1,
-                    "blocked": false,
-                    "x": 2,
-                    "y": 1
-                },
-                {
-                    "level": 3,
-                    "blocked": false,
-                    "x": 2,
-                    "y": 2
-                },
-                {
-                    "level": 3,
-                    "blocked": true,
-                    "x": 2,
-                    "y": 3
-                },
-                {
-                    "level": 2,
-                    "blocked": false,
-                    "x": 2,
-                    "y": 4
-                },
-                {
-                    "level": 1,
-                    "blocked": false,
-                    "x": 3,
-                    "y": 0
-                },
-                {
-                    "level": 0,
-                    "blocked": false,
-                    "x": 3,
-                    "y": 1
-                },
-                {
-                    "level": 0,
-                    "blocked": false,
-                    "x": 3,
-                    "y": 2
-                },
-                {
-                    "level": 2,
-                    "blocked": false,
-                    "x": 3,
-                    "y": 3
-                },
-                {
-                    "level": 4,
-                    "blocked": true,
-                    "x": 3,
-                    "y": 4
-                },
-                {
-                    "level": 1,
-                    "blocked": false,
-                    "x": 4,
-                    "y": 0
-                },
-                {
-                    "level": 0,
-                    "blocked": false,
-                    "x": 4,
-                    "y": 1
-                },
-                {
-                    "level": 3,
-                    "blocked": false,
-                    "x": 4,
-                    "y": 2
-                },
-                {
-                    "level": 3,
-                    "blocked": false,
-                    "x": 4,
-                    "y": 3
-                },
-                {
-                    "level": 0,
-                    "blocked": false,
-                    "x": 4,
-                    "y": 4
-                }
-            ],
+            field: [],
             godSelected: false,
             nextTurn: ['BUILDING'], //todo change this once implemented in the backend.
             workersPlaced: false, //amount of workers that have been placed.
@@ -442,7 +291,7 @@ class Ingame extends React.Component {
     //places a worker
     place(a) {
         return;
-        turnStarted: false;
+        // turnStarted: false;
     }
 
     //move a worker
@@ -558,20 +407,20 @@ class Ingame extends React.Component {
 
 
     // Translates the name of a building into position and level
-    static buildingParser(mesh) {
-        let xCord = parseInt(mesh.name.charAt(0), 10);
-        let yCord = parseInt(mesh.name.charAt(2), 10);
-        let level = parseInt(mesh.name.charAt(4), 10);
+    static buildingParser(name) {
+        let xCord = parseInt(name.charAt(0), 10);
+        let yCord = parseInt(name.charAt(2), 10);
+        let level = parseInt(name.charAt(4), 10);
 
         return [xCord, yCord, level]
     }
 
     // Translates the name of a worker into position, level and id
-    static workerParser(mesh) {
-        let xCord = parseInt(mesh.name.charAt(0), 10);
-        let yCord = parseInt(mesh.name.charAt(2), 10);
-        let level = parseInt(mesh.name.charAt(4), 10);
-        let id = parseInt(mesh.name.substr(7), 10);
+    static workerParser(name) {
+        let xCord = parseInt(name.charAt(0), 10);
+        let yCord = parseInt(name.charAt(2), 10);
+        let level = parseInt(name.charAt(4), 10);
+        let id = parseInt(name.substr(7), 10);
 
         return [xCord, yCord, level, id]
     }
@@ -590,15 +439,8 @@ class Ingame extends React.Component {
     //                                     If build was chosen in popup --> request to build at position
     meshPicked(mesh) {
         if (this.state.allowedMeshes.indexOf(mesh.name) !== -1) {
-            /** Cases:  Worker clicked: setState (startedTurn = true &  call onWorkerclick("string mesh")
-             *          Button clicked: move("string mesh")
-             */
-
-
-            this.setState((state) => ({
-                ...state,
-                showCircle: true,
-            }));
+            console.log('clicked on: ', mesh.name, this.state);
+            this.onGeneralClick(mesh.name);
         }
         else {
             console.log('ignoring clicks on:', mesh.name, this.state)
@@ -689,7 +531,30 @@ class Ingame extends React.Component {
                                                     building={build}/>
                                 )
                             })}
-                            <ThreeWorker x={3} y={3} level={2} color={"#a1dfe5"} id={"5"}/>
+                            {() => {
+                                let worker = this.state.player1['workerList'][0];
+                                return (
+                                    <ThreeWorker x={worker.x} y={worker.y} level={this.GetLevelAtCord(worker.x, worker.y)} color={"#a1dfe5"} id={worker.id}/>
+                                )
+                            }}
+                            {() => {
+                                let worker = this.state.player1['workerList'][1];
+                                return (
+                                    <ThreeWorker x={worker.x} y={worker.y} level={this.GetLevelAtCord(worker.x, worker.y)} color={"#a1dfe5"} id={worker.id}/>
+                                )
+                            }}
+                            {() => {
+                                let worker = this.state.player2['workerList'][0];
+                                return (
+                                    <ThreeWorker x={worker.x} y={worker.y} level={this.GetLevelAtCord(worker.x, worker.y)} color={"#ffb5a7"} id={worker.id}/>
+                                )
+                            }}
+                            {() => {
+                                let worker = this.state.player2['workerList'][1];
+                                return (
+                                    <ThreeWorker x={worker.x} y={worker.y} level={this.GetLevelAtCord(worker.x, worker.y)} color={"#ffb5a7"} id={worker.id}/>
+                                )
+                            }}
                             {this.state.possibleMoves.map(move => {
                                 let cord = new Coordinate(move);
                                 let level = this.GetLevelAtCord(cord.x, cord.y);
@@ -716,7 +581,158 @@ class Ingame extends React.Component {
                     <Button
                         width="50%"
                         onClick={() => {
-                            Ingame.buildingMesher(this.state.field[0])
+                            this.setState({field: [
+                                    {
+                                        "level": 2,
+                                        "blocked": true,
+                                        "x": 0,
+                                        "y": 0
+                                    },
+                                    {
+                                        "level": 3,
+                                        "blocked": false,
+                                        "x": 0,
+                                        "y": 1
+                                    },
+                                    {
+                                        "level": 2,
+                                        "blocked": false,
+                                        "x": 0,
+                                        "y": 2
+                                    },
+                                    {
+                                        "level": 1,
+                                        "blocked": true,
+                                        "x": 0,
+                                        "y": 3
+                                    },
+                                    {
+                                        "level": 3,
+                                        "blocked": true,
+                                        "x": 0,
+                                        "y": 4
+                                    },
+                                    {
+                                        "level": 2,
+                                        "blocked": false,
+                                        "x": 1,
+                                        "y": 0
+                                    },
+                                    {
+                                        "level": 4,
+                                        "blocked": true,
+                                        "x": 1,
+                                        "y": 1
+                                    },
+                                    {
+                                        "level": 1,
+                                        "blocked": false,
+                                        "x": 1,
+                                        "y": 2
+                                    },
+                                    {
+                                        "level": 1,
+                                        "blocked": false,
+                                        "x": 1,
+                                        "y": 3
+                                    },
+                                    {
+                                        "level": 4,
+                                        "blocked": true,
+                                        "x": 1,
+                                        "y": 4
+                                    },
+                                    {
+                                        "level": 3,
+                                        "blocked": false,
+                                        "x": 2,
+                                        "y": 0
+                                    },
+                                    {
+                                        "level": 1,
+                                        "blocked": false,
+                                        "x": 2,
+                                        "y": 1
+                                    },
+                                    {
+                                        "level": 3,
+                                        "blocked": false,
+                                        "x": 2,
+                                        "y": 2
+                                    },
+                                    {
+                                        "level": 3,
+                                        "blocked": true,
+                                        "x": 2,
+                                        "y": 3
+                                    },
+                                    {
+                                        "level": 2,
+                                        "blocked": false,
+                                        "x": 2,
+                                        "y": 4
+                                    },
+                                    {
+                                        "level": 1,
+                                        "blocked": false,
+                                        "x": 3,
+                                        "y": 0
+                                    },
+                                    {
+                                        "level": 0,
+                                        "blocked": false,
+                                        "x": 3,
+                                        "y": 1
+                                    },
+                                    {
+                                        "level": 0,
+                                        "blocked": false,
+                                        "x": 3,
+                                        "y": 2
+                                    },
+                                    {
+                                        "level": 2,
+                                        "blocked": false,
+                                        "x": 3,
+                                        "y": 3
+                                    },
+                                    {
+                                        "level": 4,
+                                        "blocked": true,
+                                        "x": 3,
+                                        "y": 4
+                                    },
+                                    {
+                                        "level": 1,
+                                        "blocked": false,
+                                        "x": 4,
+                                        "y": 0
+                                    },
+                                    {
+                                        "level": 0,
+                                        "blocked": false,
+                                        "x": 4,
+                                        "y": 1
+                                    },
+                                    {
+                                        "level": 3,
+                                        "blocked": false,
+                                        "x": 4,
+                                        "y": 2
+                                    },
+                                    {
+                                        "level": 3,
+                                        "blocked": false,
+                                        "x": 4,
+                                        "y": 3
+                                    },
+                                    {
+                                        "level": 0,
+                                        "blocked": false,
+                                        "x": 4,
+                                        "y": 4
+                                    }
+                                ]})
                         }}
                     >
                         Ivo Test stuff (to test functions)
