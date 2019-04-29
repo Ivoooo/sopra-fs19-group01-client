@@ -71,6 +71,10 @@ class Ingame extends React.Component {
         this.findGame(); //todo shouldn't be commented out
     }
 
+    /*    ---------- -------------------------------------------
+    ---------------------------   UPDATE GAME STATE  -------------------------------+
+          ------------------------------------------------------*/
+
     //converts the game JSON response of the API into the state.
     gameJSONtoState(game) {
         console.log(game);
@@ -240,35 +244,10 @@ class Ingame extends React.Component {
         }
     }
 
-    //updates allowedMeshes to the required fields.
-    onWorkerClick(workerMesh) {
-        //startedTurn = True
-        //update state.possibleMoves first
-        //generate state.allowedMashes from them. (use getLevelatCord)
-        return;
-    }
+    /*    ---------- -------------------------------------------
+    --------------------------- API FUNCTIONS    -------------------------------+
+          ------------------------------------------------------*/
 
-    onFieldClick(fieldMesh) {
-        if(this.state.nextTurn === ['PLACING']) {
-            this.place(fieldMesh);
-        }
-        else if(this.state.turnStarted === true) {
-            this.move(fieldMesh);
-        }
-        else {
-            this.build(fieldMesh);
-        }
-    }
-
-    onGeneralClick(fieldMesh) {
-        if (fieldMesh.substr(5) === 'button') { //todo check if this is true
-            this.onFieldClick(fieldMesh);
-        }
-        else {
-            this.onWorkerClick(fieldMesh);
-        }
-        //check if it's a worker or field and call accordingly.
-    }
 
     //returns the moves for a specific worker
     getMoves(workerId) { //this.state.player1['workerList'][0]['id']
@@ -380,6 +359,47 @@ class Ingame extends React.Component {
 
     }
 
+    /*    ---------- -------------------------------------------
+    ---------------------------   GRAPHICAL FUNCTIONS  -------------------------------+
+          ------------------------------------------------------*/
+
+    //updates allowedMeshes to the required fields.
+    onWorkerClick(workerMesh) {
+        this.setState({startedTurn: true});
+        let worker = Ingame.workerParser(workerMesh);
+        if (worker[3] === this.state.player1['workerList'][0]['id']) {
+            this.setState({possibleMoves: this.state.worker1Moves});
+        }
+        else {
+            this.setState({possibleMoves: this.state.worker2Moves});
+        }
+        let b = [];
+        this.state.possibleMoves.forEach(item => {
+            b.push(Ingame.buildingMesher(item));
+        });
+        this.setState({allowedMeshes: b});
+    }
+
+    onFieldClick(fieldMesh) {
+        if(this.state.nextTurn === ['PLACING']) {
+            this.place(fieldMesh);
+        }
+        else if(this.state.turnStarted === true) {
+            this.move(fieldMesh);
+        }
+        else {
+            this.build(fieldMesh);
+        }
+    }
+
+    onGeneralClick(fieldMesh) {
+        if (fieldMesh.substr(5) === 'button') { //todo check if this is true
+            this.onFieldClick(fieldMesh);
+        }
+        else {
+            this.onWorkerClick(fieldMesh);
+        }
+    }
 
     //Function that gets the level of a building in the field (to render things on top of the building)
     GetLevelAtCord(x, y) {
@@ -407,7 +427,6 @@ class Ingame extends React.Component {
         let str = building.x.toString() + '/' + building.y.toString() + 'l' + building.level.toString() + 'button';
         return(str);
     }
-
 
     // Translates the name of a building into position and level
     static buildingParser(name) {
@@ -476,7 +495,9 @@ class Ingame extends React.Component {
     }
 
 
-
+    /*    ---------- -------------------------------------------
+    ---------------------------  MOUNT & RENDER  -------------------------------+
+          ------------------------------------------------------*/
     componentDidMount() {
         this.interval = setInterval(() => this.getGame() , 1000); //to trigger reloading //todo shouldn't be commented out
     }
@@ -484,7 +505,6 @@ class Ingame extends React.Component {
     componentWillUnmount() { //to prevent errors when constantly reloading
         clearInterval(this.interval);
     }
-    
 
     render() {
         //TODO redirect to other places (ivo)
@@ -738,7 +758,7 @@ class Ingame extends React.Component {
                                 ]})
                         }}
                     >
-                        Ivo Test stuff (to test functions)
+                        Test the field.
                     </Button>
                 </ButtonContainer>
             </BaseContainer>
