@@ -213,7 +213,7 @@ class Ingame extends React.Component {
                 '4/3l3button'
             ],
             currentMesh: null,
-            hover: null, //todo only make it hover-able is the worker is able to move.
+            hover: null, //This is the BABYLON layer that contains all the meshes that are currently hovered.
             clickableMeshes: ['3/3l2id5'], //the places that should be able to be clicked.
         };
         this.meshPicked = this.meshPicked.bind(this);
@@ -550,6 +550,11 @@ class Ingame extends React.Component {
     //                                     If build was chosen in popup --> request to build at position
     meshPicked(mesh) {
         if (this.state.allowedMeshes.indexOf(mesh.name) !== -1) {
+            /** Cases:  Worker clicked: setState (startedTurn = true &  call onWorkerclick("string mesh")
+             *          Button clicked: move("string mesh")
+             */
+
+
             this.setState((state) => ({
                 ...state,
                 showCircle: true,
