@@ -397,20 +397,20 @@ class Ingame extends React.Component {
 
 
     // Translates the name of a building into position and level
-    static buildingParser(mesh) {
-        let xCord = parseInt(mesh.name.charAt(0), 10);
-        let yCord = parseInt(mesh.name.charAt(2), 10);
-        let level = parseInt(mesh.name.charAt(4), 10);
+    static buildingParser(name) {
+        let xCord = parseInt(name.charAt(0), 10);
+        let yCord = parseInt(name.charAt(2), 10);
+        let level = parseInt(name.charAt(4), 10);
 
         return [xCord, yCord, level]
     }
 
     // Translates the name of a worker into position, level and id
-    static workerParser(mesh) {
-        let xCord = parseInt(mesh.name.charAt(0), 10);
-        let yCord = parseInt(mesh.name.charAt(2), 10);
-        let level = parseInt(mesh.name.charAt(4), 10);
-        let id = parseInt(mesh.name.substr(7), 10);
+    static workerParser(name) {
+        let xCord = parseInt(name.charAt(0), 10);
+        let yCord = parseInt(name.charAt(2), 10);
+        let level = parseInt(name.charAt(4), 10);
+        let id = parseInt(name.substr(7), 10);
 
         return [xCord, yCord, level, id]
     }
@@ -429,15 +429,8 @@ class Ingame extends React.Component {
     //                                     If build was chosen in popup --> request to build at position
     meshPicked(mesh) {
         if (this.state.allowedMeshes.indexOf(mesh.name) !== -1) {
-            /** Cases:  Worker clicked: setState (startedTurn = true &  call onWorkerclick("string mesh")
-             *          Button clicked: move("string mesh")
-             */
-
-
-            this.setState((state) => ({
-                ...state,
-                showCircle: true,
-            }));
+            console.log('clicked on: ', mesh.name, this.state);
+            this.onGeneralClick(mesh.name);
         }
         else {
             console.log('ignoring clicks on:', mesh.name, this.state)
