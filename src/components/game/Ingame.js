@@ -42,7 +42,7 @@ class Ingame extends React.Component {
             currentPlayer: 0,
             actionHistory: null,
             fieldId: null,
-            possibleMoves: [{"x": 1, "y": 0}, {"x": 0, "y": 1}, {"x": 2, "y": 0}], //Should always (no matter the type of move) contain the coordinates of all the fields that are clickable
+            possibleMoves: [], //Should always (no matter the type of move) contain the coordinates of all the fields that are clickable
             field: [
                 {
                     "level": 2,
@@ -372,14 +372,17 @@ class Ingame extends React.Component {
                     let worker1 = this.workerMesher(this.state.player1['workerList'][0]);
                     let worker2 = this.workerMesher(this.state.player1['workerList'][1]);
                     let b = [];
+                    let c = [];
                     this.state.field.forEach(item => {
                         //if there is no worker on that tile.
                         if((worker1['x'] !== item['x'] || worker1['y'] !== item['y']) &&
                                 (worker2['x'] !== item['x'] || worker2['y'] !== item['y'])) {
                             b.push(Ingame.buildingMesher(item));
+                            c.push(item);
                         }
                     });
-                    this.setState({allowedMeshes: b})
+                    this.setState({possibleMoves: c});
+                    this.setState({allowedMeshes: b});
                 }
             }
         }
@@ -387,6 +390,7 @@ class Ingame extends React.Component {
 
     //updates allowedMeshes to the required fields.
     onWorkerClick(workerMesh) {
+        //startedTurn = True
         //update state.possibleMoves first
         //generate state.allowedMashes from them. (use getLevelatCord)
         return;
@@ -405,6 +409,12 @@ class Ingame extends React.Component {
     }
 
     onGeneralClick(fieldMesh) {
+        if (fieldMesh.substr(6) === 'button') { //todo check if this is true
+            this.onFieldClick(fieldMesh);
+        }
+        else {
+            this.onWorkerClick(fieldMesh);
+        }
         //check if it's a worker or field and call accordingly.
     }
 
