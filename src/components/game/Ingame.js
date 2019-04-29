@@ -200,8 +200,10 @@ class Ingame extends React.Component {
             workersPlaced: false, //amount of workers that have been placed.
 
             //temporary information for graphical stuff
-            worker1Moves: [],
+            worker1Moves: [], //give as coordinates into possible moves todo
             worker2Moves: [],
+            worker1Builds: [],
+            worker2Builds: [],
             workerMovedById: null, //the worker that was moved and now needs to build.
             turnStarted: false, //turns to yes when a worker is selected. (So that the fields are clickable and not the worker
 
@@ -214,7 +216,6 @@ class Ingame extends React.Component {
             ],
             currentMesh: null,
             hover: null, //todo only make it hover-able is the worker is able to move.
-            clickableMeshes: ['3/3l2id5'], //the places that should be able to be clicked.
         };
         this.meshPicked = this.meshPicked.bind(this);
         this.onScenePointerMove = this.onScenePointerMove.bind(this);
@@ -238,7 +239,7 @@ class Ingame extends React.Component {
         let a = [this.workerMesher(this.state.player1['workerList'][0])];
         a.push(this.workerMesher(this.state.player1['workerList'][1]));
         this.state.field.forEach(item => {
-           a.push(this.buildingMesher(item));
+           a.push(Ingame.buildingMesher(item));
         });
         this.setState({allowedMeshes: a});
 
@@ -315,13 +316,13 @@ class Ingame extends React.Component {
     }
 
     //TODO check if this works once backend is implemented.
-    //Sets the next possible moves into state.clickableMeshes
+    //Sets the next possible moves into state.allowedMeshes
     getNextMove() {
         if (this.state.currentPlayer === localStorage.getItem('id')) {
             if(this.state.workersPlaced) {
-                this.setState({clickableMeshes: []});
+                this.setState({allowedMeshes: []});
                 if (this.state.nextTurn.includes('MOVING')) { //todo check this once backend is implemented
-                    let a = this.state.clickableMeshes;
+                    let a = this.state.allowedMeshes;
                     //worker1
                     this.state.worker1Moves = this.getMoves(this.state.this.state.player1['workerList'][0]);
                     if (this.state.worker1Moves != null) {
@@ -332,16 +333,16 @@ class Ingame extends React.Component {
                     if (this.state.worker2Moves != null) {
                         a.push(this.workerMesher(this.state.this.state.player1['workerList'][1]))
                     }
-                    this.setState({clickableMeshes: a})
+                    this.setState({allowedMeshes: a})
                 }
 
                 if (this.state.nextTurn.includes('BUILDING')) {
                     let b = this.getBuilds(this.state.workerMovedById); //todo is there a god that can move multiple times before building?
-                    let a = this.state.clickableMeshes;
+                    let a = this.state.allowedMeshes;
                     b.forEach(item => {
-                        a.push(this.buildingMesher(item));
+                        a.push(Ingame.buildingMesher(item));
                     });
-                    this.setState({clickableMeshes: a})
+                    this.setState({allowedMeshes: a, possibleMoves: b});
                 }
             }
             else {
@@ -375,15 +376,37 @@ class Ingame extends React.Component {
                         //if there is no worker on that tile.
                         if((worker1['x'] !== item['x'] || worker1['y'] !== item['y']) &&
                                 (worker2['x'] !== item['x'] || worker2['y'] !== item['y'])) {
-                            b.push(this.buildingMesher(item));
+                            b.push(Ingame.buildingMesher(item));
                         }
                     });
-                    this.setState({clickableMeshes: b})
+                    this.setState({allowedMeshes: b})
                 }
             }
         }
     }
 
+    //updates allowedMeshes to the required fields.
+    onWorkerClick(workerMesh) {
+        //update state.possibleMoves first
+        //generate state.allowedMashes from them. (use getLevelatCord)
+        return;
+    }
+
+    onFieldClick(fieldMesh) {
+        if(this.state.nextTurn === ['PLACING']) {
+            this.place(fieldMesh);
+        }
+        else if(this.state.turnStarted === true) {
+            this.move(fieldMesh);
+        }
+        else {
+            this.build(fieldMesh);
+        }
+    }
+
+    onGeneralClick(fieldMesh) {
+        //check if it's a worker or field and call accordingly.
+    }
 
     //returns the moves for a specific worker
     getMoves(workerId) { //this.state.player1['workerList'][0]['id']
@@ -403,6 +426,13 @@ class Ingame extends React.Component {
                 console.log(err);
                 alert("Something went wrong when getting all possible moves: " + err.msg);
             })
+    }
+
+    //todo once backend is there
+    //places a worker
+    place(a) {
+        return;
+        turnStarted: false;
     }
 
     //move a worker
@@ -511,14 +541,14 @@ class Ingame extends React.Component {
     }
 
     //Converts the JSON building data into the mesh '4/3l3button'
-    buildingMesher(building) {
+    static buildingMesher(building) {
         let str = building.x.toString() + '/' + building.y.toString() + 'l' + building.level.toString() + 'button';
         return(str);
     }
 
 
     // Translates the name of a building into position and level
-    buildingParser(mesh) {
+    static buildingParser(mesh) {
         let xCord = parseInt(mesh.name.charAt(0), 10);
         let yCord = parseInt(mesh.name.charAt(2), 10);
         let level = parseInt(mesh.name.charAt(4), 10);
@@ -527,7 +557,7 @@ class Ingame extends React.Component {
     }
 
     // Translates the name of a worker into position, level and id
-    workerParser(mesh) {
+    static workerParser(mesh) {
         let xCord = parseInt(mesh.name.charAt(0), 10);
         let yCord = parseInt(mesh.name.charAt(2), 10);
         let level = parseInt(mesh.name.charAt(4), 10);
@@ -671,7 +701,7 @@ class Ingame extends React.Component {
                     <Button
                         width="50%"
                         onClick={() => {
-                            this.buildingMesher(this.state.field[0])
+                            Ingame.buildingMesher(this.state.field[0])
                         }}
                     >
                         Ivo Test stuff (to test functions)
