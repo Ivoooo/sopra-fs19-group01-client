@@ -580,6 +580,11 @@ class Ingame extends React.Component {
     //                                     If build was chosen in popup --> request to build at position
     meshPicked(mesh) {
         if (this.state.allowedMeshes.indexOf(mesh.name) !== -1) {
+            /** Cases:  Worker clicked: setState (startedTurn = true &  call onWorkerclick("string mesh")
+             *          Button clicked: move("string mesh")
+             */
+
+
             this.setState((state) => ({
                 ...state,
                 showCircle: true,
