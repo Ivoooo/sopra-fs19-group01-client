@@ -62,7 +62,8 @@ class Ingame extends React.Component {
             showCircle: false,
             allowedMeshes: [ //List with the Meshes that are reactive to a click by the user
                 '3/3l2id5',
-                '4/3l3button'
+                '4/3l3button',
+                '1/0l2button'
             ],
             currentMesh: null,
             hover: null,
