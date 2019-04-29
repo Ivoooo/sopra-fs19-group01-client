@@ -167,7 +167,8 @@ class Ingame extends React.Component {
     //TODO check if this works once backend is implemented.
     //Sets the next possible moves into state.allowedMeshes
     getNextMove() {
-        if (this.state.currentPlayer === localStorage.getItem('id')) {
+        if (this.state.currentPlayer.toString() === localStorage.getItem('id').toString()) { //todo check if both times .toSTring is necessary.
+
             if(this.state.workersPlaced) {
                 this.setState({allowedMeshes: []});
                 if (this.state.nextTurn.includes('MOVING')) { //todo check this once backend is implemented
@@ -207,9 +208,8 @@ class Ingame extends React.Component {
                         placed = false;
                     }
                 });
-
                 //they have been placed
-                if (placed) {
+                if (false) {  //todo should be placed, fix Coordinates
                     this.setState({workersPlaced: true});
                     this.getNextMove()
                 }
@@ -235,6 +235,9 @@ class Ingame extends React.Component {
                 }
             }
         }
+        else {
+            this.setState({allowedMeshes: [], possibleMoves: []})
+        }
     }
 
     //updates allowedMeshes to the required fields.
@@ -258,7 +261,7 @@ class Ingame extends React.Component {
     }
 
     onGeneralClick(fieldMesh) {
-        if (fieldMesh.substr(6) === 'button') { //todo check if this is true
+        if (fieldMesh.substr(5) === 'button') { //todo check if this is true
             this.onFieldClick(fieldMesh);
         }
         else {
@@ -321,7 +324,7 @@ class Ingame extends React.Component {
             })
             .catch(err => {
                 console.log(err);
-                alert("Something went wrong when cancelling the challenge: " + err.msg);
+                alert("Something went wrong when moving: " + err.msg);
             })
     }
 
@@ -341,7 +344,7 @@ class Ingame extends React.Component {
             })
             .catch(err => {
                 console.log(err);
-                alert("Something went wrong when cancelling the challenge: " + err.msg);
+                alert("Something went wrong when getting the builds: " + err.msg);
             })
     }
 
