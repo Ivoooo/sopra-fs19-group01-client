@@ -33,6 +33,9 @@ export const ThreeFieldButton = props => {
                        diameterTop={3.2}
                        diameterBottom={3.2}
                        position={new BABYLON.Vector3(xCord, height, zCord)}
+                       /**enableEdgesRendering={true}
+                       edgesWidth={4.0}
+                       edgesColor={new BABYLON.Color4(0,0,1,1)}*/
 
             >
                 <StandardMaterial   name={name+"mat"}
