@@ -54,8 +54,8 @@ class Ingame extends React.Component {
             possibleMoves: [{"x": 1, "y": 0}, {"x": 0, "y": 1}, {"x": 2, "y": 0}], //Should always (no matter the type of move) contain the coordinates of all the fields that are clickable
             field: [
                 {
-                    "level": 0,
-                    "blocked": false,
+                    "level": 2,
+                    "blocked": true,
                     "x": 0,
                     "y": 0
                 },
