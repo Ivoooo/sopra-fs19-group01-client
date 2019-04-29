@@ -70,8 +70,9 @@ class GodSelect extends React.Component {
         return GodList.map((God) => (
             <ItemDiv>
                 <GodCard
+                    className={"testclass"}
                     god={God}
-                    onClick={this.selectHero(God.name)} //todo why is this called when mounting?
+                    onGodClick={() => this.selectHero(God.name)} //todo why is this called when mounting?
                 />
             </ItemDiv>
             ))

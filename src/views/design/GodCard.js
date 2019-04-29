@@ -48,9 +48,9 @@ const Skill = styled.div`
   background-image: url("${props => (props.skillImage)}")
 `;
 
-export const GodCard = ({ god }) => {
+export const GodCard = ({ god, onGodClick }) => {
     return (
-        <Container>
+        <Container onClick={onGodClick}>
             <TitleNew>{god.name}</TitleNew>
             <Avatar godPortrait = {god.portrait} />
             <LabelNew>{god.skills}</LabelNew>

@@ -218,7 +218,7 @@ class Ingame extends React.Component {
         };
         this.meshPicked = this.meshPicked.bind(this);
         this.onScenePointerMove = this.onScenePointerMove.bind(this);
-        //this.findGame(); //todo shouldn't be commented out
+        this.findGame(); //todo shouldn't be commented out
     }
 
     //converts the game JSON response of the API into the state.
@@ -588,7 +588,7 @@ class Ingame extends React.Component {
 
 
     componentDidMount() {
-        // this.interval = setInterval(() => this.getGame() , 1000); //to trigger reloading //todo shouldn't be commented out
+        this.interval = setInterval(() => this.getGame() , 1000); //to trigger reloading //todo shouldn't be commented out
     }
 
     componentWillUnmount() { //to prevent errors when constantly reloading
