@@ -42,7 +42,7 @@ class Ingame extends React.Component {
             currentPlayer: 0,
             actionHistory: null,
             fieldId: null,
-            possibleMoves: [{"x": 1, "y": 0}, {"x": 0, "y": 1}, {"x": 2, "y": 0}], //Should always (no matter the type of move) contain the coordinates of all the fields that are clickable
+            possibleMoves: [], //Should always (no matter the type of move) contain the coordinates of all the fields that are clickable
             field: [],
             godSelected: false,
             nextTurn: ['BUILDING'], //todo change this once implemented in the backend.
@@ -281,7 +281,7 @@ class Ingame extends React.Component {
     //places a worker
     place(a) {
         return;
-        turnStarted: false;
+        // turnStarted: false;
     }
 
     //move a worker
