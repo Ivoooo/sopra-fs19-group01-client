@@ -58,6 +58,7 @@ class Ingame extends React.Component {
 
 
             //Graphical stuff (meshes)
+            workers: [], //todo temporary (or not so..)
             showCircle: false,
             allowedMeshes: [ //List with the Meshes that are reactive to a click by the user
                 '3/3l2id5',
@@ -88,13 +89,20 @@ class Ingame extends React.Component {
             this.setState({player1: game['players'][1], player2: game['players'][0]});
         }
 
-        //create the meshes
+        let a = [this.state.player1['workerList'][0]];
+        a.push(this.state.player1['workerList'][1]);
+        a.push(this.state.player2['workerList'][0]);
+        a.push(this.state.player2['workerList'][1]);
+        this.setState({workers: a});
+
+
+        /*create the meshes todo is this still necessary? Doesn't getNextMove() do this?
         let a = [this.workerMesher(this.state.player1['workerList'][0])];
         a.push(this.workerMesher(this.state.player1['workerList'][1]));
         this.state.field.forEach(item => {
            a.push(Ingame.buildingMesher(item));
         });
-        this.setState({allowedMeshes: a});
+        this.setState({allowedMeshes: a});*/
 
         //figure out what's clickable
         this.getNextMove();
@@ -359,6 +367,7 @@ class Ingame extends React.Component {
     //gets the builds for the moved worker
     //todo I think this worked but I'm not sure anymore
     getBuilds(workerId) {
+        return; //todo;
         fetch(`${getDomain()}/games/${this.state.gameId}/buildings?playerId=${localStorage.getItem('id')}&workerId=${workerId}`, {
             method: "GET",
         })
@@ -605,30 +614,12 @@ class Ingame extends React.Component {
                                                     building={build}/>
                                 )
                             })}
-                            {() => {
-                                let worker = this.state.player1['workerList'][0];
+                            //todo changed it to this to work, maybe rework later. Enemy color was color={"#ffb5a7"}
+                            {this.state.workers.map(worker => {
                                 return (
                                     <ThreeWorker x={worker.x} y={worker.y} level={this.GetLevelAtCord(worker.x, worker.y)} color={"#a1dfe5"} id={worker.id}/>
                                 )
-                            }}
-                            {() => {
-                                let worker = this.state.player1['workerList'][1];
-                                return (
-                                    <ThreeWorker x={worker.x} y={worker.y} level={this.GetLevelAtCord(worker.x, worker.y)} color={"#a1dfe5"} id={worker.id}/>
-                                )
-                            }}
-                            {() => {
-                                let worker = this.state.player2['workerList'][0];
-                                return (
-                                    <ThreeWorker x={worker.x} y={worker.y} level={this.GetLevelAtCord(worker.x, worker.y)} color={"#ffb5a7"} id={worker.id}/>
-                                )
-                            }}
-                            {() => {
-                                let worker = this.state.player2['workerList'][1];
-                                return (
-                                    <ThreeWorker x={worker.x} y={worker.y} level={this.GetLevelAtCord(worker.x, worker.y)} color={"#ffb5a7"} id={worker.id}/>
-                                )
-                            }}
+                            })}
                             {this.state.possibleMoves.map(move => {
                                 let cord = new Coordinate(move);
                                 let level = this.GetLevelAtCord(cord.x, cord.y);
