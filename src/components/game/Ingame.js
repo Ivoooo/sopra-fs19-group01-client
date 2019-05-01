@@ -169,6 +169,10 @@ class Ingame extends React.Component {
                     //this.setState({allowedMeshes: []});
                     let meshes = [];
                     let possible = [];
+                    if (this.state.nextTurn.length=== 1 && this.state.nextTurn[0] === 'FINISH') {
+                        this.finishTurn();
+                        return;
+                    }
                     if (this.state.nextTurn.includes('MOVE')) {
                         this.updateWorker1Moves();
                         this.updateWorker2Moves();
@@ -408,17 +412,15 @@ class Ingame extends React.Component {
             })
     }
 
-    //build a building.
-    //todo I think this worked but I'm not sure anymore
-    build(x, y) {
-        fetch(`${getDomain()}/games/${this.state.gameId}/buildings?playerId=${localStorage.getItem('id')}&x=${x}&y=${y}`, {
+    //build a building block.
+    build(x, y, dome) { //todo add dome support
+        fetch(`${getDomain()}/games/${this.state.gameId}/buildings?playerId=${localStorage.getItem('id')}&x=${x}&y=${y}&buildDome=${dome}`, {
             method: "PUT",
         })
             .then(response => {
                 if(response.ok) {
-                    //response.json()
-                    //                         .then(game => this.gameJSONtoState(game))
-                    return response.json() //todo change this to update the game (ivo)
+                    response.json()
+                        .then(game => this.gameJSONtoState(game))
                 }
                 else {
                     throw response
@@ -445,7 +447,7 @@ class Ingame extends React.Component {
                 if(response.ok) {
                     response.json()
                         .then(game =>  {
-                            this.setState({turnStarted: false});
+                            this.setState({turnStarted: false, allowedMeshes: [], possibleMoves: []});
                             response.json()
                                 .then(game => this.gameJSONtoState(game))
                         })
@@ -504,7 +506,8 @@ class Ingame extends React.Component {
             this.move(x,y);
         }
         else {
-            this.build(fieldMesh);
+            let [x,y] = Ingame.buildingParser(fieldMesh);
+            this.build(x,y, false); //todo add dome support
         }
     }
 
