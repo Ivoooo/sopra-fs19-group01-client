@@ -131,7 +131,6 @@ class Lobby extends React.Component {
             });
     }
 
-    //todo check if it is possible to challenge opponent (or he's ingame / challenged)
     ChallengeEnemy(gameType, opponentId) {
         fetch(`${getDomain()}/games?ownerId=${localStorage.getItem('id')}&opponentId=${opponentId}`, {
             method: "POST",
@@ -143,12 +142,6 @@ class Lobby extends React.Component {
                 gameType: gameType
             })
         })
-            /*
-            .then( game => {
-                console.log(game);
-                console.log(game.toString())
-                console.log(game.id)
-            })*/
 
             .then(response => {
                 if (response.ok) {
@@ -235,13 +228,12 @@ class Lobby extends React.Component {
             });
     }
 
-    //todo check if user is busy (server sends a new attribute now.)
     ChallengeButton(user) {
-        if (localStorage.getItem("token") !== user.token) {
+        if (localStorage.getItem("token") !== user.token && user.status === "ONLINE") {
             return (
                 <PopupContainer>
                     <Popup trigger={<Button width="100%"
-                                            disabled={user.status !== "ONLINE"}>
+                                            disabled={user.challengedInGame !== null}>
                         Challenge </Button>}
                            position="left center"
                            contentStyle={{
