@@ -45,8 +45,7 @@ class Ingame extends React.Component {
             //temporary information for graphical stuff
             worker1Moves: [], //give as coordinates into possible moves todo
             worker2Moves: [],
-            worker1Builds: [],
-            worker2Builds: [],
+            workerBuilds: [],
             workerMovedById: null, //the worker that was moved and now needs to build.
             turnStarted: false, //turns to yes when a worker is selected. (So that the fields are clickable and not the worker
 
@@ -173,7 +172,7 @@ class Ingame extends React.Component {
                     if (this.state.nextTurn.includes('MOVE')) {
                         this.updateWorker1Moves();
                         this.updateWorker2Moves();
-                        if (this.state.worker1Moves !== []) { //todo
+                        if (this.state.worker1Moves !== []) { //todo check if this works
                             meshes.push(this.workerMesher(this.state.player1['workerList'][0]));
                             possible.push(this.state.player1['workerList'][0]);
                         }
@@ -184,9 +183,9 @@ class Ingame extends React.Component {
                     }
 
                     if (this.state.nextTurn.includes('BUILD')) {
-                        let builds = this.getBuilds(this.state.workerMovedById); //todo there a god that can move before building?
-                        builds.forEach(item => {
-                            meshes.push(Ingame.buildingMesher(item));
+                        this.updateBuilds(); //todo there a god that can move before building or use the other one to build?
+                        this.state.workerBuilds.forEach(item => {
+                            meshes.push(this.moveMesher(item));
                             possible.push(item);
                         });
                     }
@@ -243,7 +242,6 @@ class Ingame extends React.Component {
     /*    ---------- -------------------------------------------
     --------------------------- API FUNCTIONS    -------------------------------+
           ------------------------------------------------------*/
-
 
     //returns the moves for a specific worker
     getMoves(workerId) { //this.state.player1['workerList'][0]['id']
@@ -315,7 +313,29 @@ class Ingame extends React.Component {
             })
     }
 
-
+    //gets the builds for the moved worker
+    //todo I think this worked but I'm not sure anymore
+    updateBuilds() {
+        fetch(`${getDomain()}/games/${this.state.gameId}/buildings?playerId=${localStorage.getItem('id')}&workerId=${this.state.workerMovedById}`, {
+            method: "GET",
+        })
+            .then(response => {
+                if(response.ok) {
+                    response.json()
+                        .then(data => {
+                            console.log(data);
+                            this.setState({workerBuilds: data});
+                        })
+                }
+                else {
+                    throw response
+                }
+            })
+            .catch(err => {
+                console.log(err);
+                alert("Something went wrong when getting the builds: " + err.msg);
+            })
+    }
 
     place(x, y)  {
         let workerId;
@@ -334,12 +354,7 @@ class Ingame extends React.Component {
         })
             .then(response => {
                 if(response.ok) {
-                    response.json()
-                        .then(game =>  {
-                            //this.setState({turnStarted: false});
-                            //this.gameJSONtoState(game);
-                            this.finishTurn();
-                        })
+                    this.finishTurn();
                 }
                 else {
                     throw response
@@ -350,49 +365,6 @@ class Ingame extends React.Component {
                 alert("Something went wrong when placing.");
             })
     }
-/*
-    //todo once backend is there
-    //places a worker
-    //move a worker
-    place(x, y) {
-        let old_x, old_y;
-        if(this.state.player1['workerList'][0]['id'] === this.state.workerMovedById) {
-            old_x = this.state.player1['workerList'][0]['x'];
-            old_y = this.state.player1['workerList'][0]['y'];
-        }
-        else {
-            old_x = this.state.player1['workerList'][1]['x'];
-            old_y = this.state.player1['workerList'][1]['y'];
-        }
-
-        fetch(`${getDomain()}/games/${this.state.gameId}/workers?playerId=${localStorage.getItem('id')}&x=${x}&y=${y}`, {
-            method: "PUT",
-            headers: {
-                "Content-Type": "application/json"
-            },
-            body: JSON.stringify({
-                id: 7, //change this (4,5,7,8)
-                x: 1,
-                y: 1,
-            })
-        })
-            .then(response => {
-                if(response.ok) {
-                    response.json()
-                        .then(game =>  {
-                            this.setState({turnStarted: false});
-                            this.gameJSONtoState(game)
-                        })
-                }
-                else {
-                    throw response
-                }
-            })
-            .catch(err => {
-                console.log(err);
-                alert("Something went wrong when moving: " + err.msg);
-            })
-    }*/
 
     //move a worker
     move(x, y) {
@@ -433,27 +405,6 @@ class Ingame extends React.Component {
             .catch(err => {
                 console.log(err);
                 alert("Something went wrong when moving: " + err.msg);
-            })
-    }
-
-    //gets the builds for the moved worker
-    //todo I think this worked but I'm not sure anymore
-    getBuilds(workerId) {
-        return; //todo;
-        fetch(`${getDomain()}/games/${this.state.gameId}/buildings?playerId=${localStorage.getItem('id')}&workerId=${workerId}`, {
-            method: "GET",
-        })
-            .then(response => {
-                if(response.ok) {
-                    return response.json()
-                }
-                else {
-                    throw response
-                }
-            })
-            .catch(err => {
-                console.log(err);
-                alert("Something went wrong when getting the builds: " + err.msg);
             })
     }
 
