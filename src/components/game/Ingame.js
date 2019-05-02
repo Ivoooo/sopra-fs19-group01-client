@@ -13,6 +13,7 @@ import {ThreeWorker} from "../../views/design3d/ThreeWorker";
 import {ThreeFieldButton} from "../../views/design3d/ThreeFieldButton";
 import Building from "../shared/models/Building";
 import Coordinate from "../shared/models/Coordinate";
+import {Label} from "../../views/design/Label";
 
 
 const GameForm = styled.div`
@@ -612,6 +613,25 @@ class Ingame extends React.Component {
         }
     }
 
+    turnMessage() {
+        if (this.state.currentPlayer.toString() === localStorage.getItem('id').toString()) {
+            if(this.state.nextTurn.length === 1) {
+                return 'Your next move is: '+ this.state.nextTurn[0];
+            }
+            else {
+                let a = 'Your next possible moves are:';
+                this.state.nextTurn.forEach(item => {
+                    a += ' ' + item.toString();
+                });
+                return a;
+            }
+        }
+        else {
+            return 'Please wait for your opponent.';
+        }
+
+    }
+
 
     /*    ---------- -------------------------------------------
     ---------------------------  MOUNT & RENDER  -------------------------------+
@@ -634,6 +654,9 @@ class Ingame extends React.Component {
 
         return (
             <BaseContainer>
+                <Label>
+                    {this.turnMessage()}
+                </Label>
                 <GameForm>
                     <Engine canvasId="TheGame"
                             canvasStyle={{width: "100%", height: "100%", borderRadius: "10px", border: "3px solid #633e1d"}}
