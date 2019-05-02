@@ -44,7 +44,7 @@ class Ingame extends React.Component {
             workersPlaced: false, //amount of workers that have been placed.
 
             //temporary information for graphical stuff
-            worker1Moves: [], //give as coordinates into possible moves todo
+            worker1Moves: [],
             worker2Moves: [],
             workerBuilds: [],
             workerMovedById: null, //the worker that was moved and now needs to build.
@@ -55,14 +55,13 @@ class Ingame extends React.Component {
             workersPlayer1: [], //maybe temporary maybe not
             workersPlayer2: [], //maybe temporary maybe not
 
-
             showCircle: false,
             allowedMeshes: [ //List with the Meshes that are reactive to a click by the user
                 '3/3l2id5',
                 '4/3l3button'
             ],
             currentMesh: null,
-            hover: null, //todo only make it hover-able is the worker is able to move.
+            hover: null,
         };
         this.meshPicked = this.meshPicked.bind(this);
         this.onScenePointerMove = this.onScenePointerMove.bind(this);
@@ -154,10 +153,9 @@ class Ingame extends React.Component {
         return 0 <= worker['x'] && worker['x'] < 5 && 0 <= worker['y'] && worker['y'] < 5;
     }
 
-    //TODO check if this works once backend is implemented.
-    //Sets the next possible moves into state.allowedMeshes
+    //Sets the next possible moves into state.allowedMeshes & state.possibleMoves.
     getNextMove() {
-        if (this.state.currentPlayer.toString() === localStorage.getItem('id').toString()) { //todo check if both times .toString is necessary.
+        if (this.state.currentPlayer.toString() === localStorage.getItem('id')) {
 
             if (this.state.workersPlaced) {
                 if (!this.state.turnStarted) {
@@ -171,11 +169,13 @@ class Ingame extends React.Component {
                     if (this.state.nextTurn.includes('MOVE')) {
                         this.updateWorker1Moves();
                         this.updateWorker2Moves();
-                        if (this.state.worker1Moves !== []) { //todo check if this works
+                        console.log(this.state.worker1Moves);
+                        console.log(this.state.worker2Moves);
+                        if (this.state.worker1Moves.length !== 0) {
                             meshes.push(this.workerMesher(this.state.player1['workerList'][0]));
                             possible.push(this.state.player1['workerList'][0]);
                         }
-                        if (this.state.worker1Moves !== []) { //todo
+                        if (this.state.worker2Moves.length !== 0) {
                             meshes.push(this.workerMesher(this.state.player1['workerList'][1]));
                             possible.push(this.state.player1['workerList'][1]);
                         }
@@ -614,14 +614,14 @@ class Ingame extends React.Component {
     }
 
     turnMessage() {
-        if (this.state.currentPlayer.toString() === localStorage.getItem('id').toString()) {
+        if (this.state.currentPlayer.toString() === localStorage.getItem('id')) {
             if(this.state.nextTurn.length === 1) {
                 return 'Your next move is: '+ this.state.nextTurn[0];
             }
             else {
                 let a = 'Your next possible moves are:';
                 this.state.nextTurn.forEach(item => {
-                    a += ' ' + item.toString();
+                    a += ' ' + item;
                 });
                 return a;
             }
