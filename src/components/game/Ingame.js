@@ -162,7 +162,7 @@ class Ingame extends React.Component {
                     //this.setState({allowedMeshes: []});
                     let meshes = [];
                     let possible = [];
-                    if (this.state.nextTurn.length=== 1 && this.state.nextTurn[0] === 'FINISH') {
+                    if (this.state.nextTurn.length === 1 && this.state.nextTurn[0] === 'FINISH') {
                         this.finishTurn();
                         return;
                     }
@@ -392,8 +392,7 @@ class Ingame extends React.Component {
                     response.json()
                         .then(game =>  {
                             this.setState({turnStarted: false});
-                            response.json()
-                                .then(game => this.gameJSONtoState(game))
+                            this.gameJSONtoState(game);
                         })
                 }
                 else {
@@ -407,7 +406,7 @@ class Ingame extends React.Component {
     }
 
     //build a building block.
-    build(x, y, dome) {
+    build(x, y, dome=false) {
         fetch(`${getDomain()}/games/${this.state.gameId}/buildings?playerId=${localStorage.getItem('id')}&x=${x}&y=${y}&buildDome=${dome}`, {
             method: "PUT",
         })
@@ -435,15 +434,13 @@ class Ingame extends React.Component {
             body: JSON.stringify({
                 userToken: localStorage.getItem('token'),
             })
-
         })
             .then(response => {
                 if(response.ok) {
                     response.json()
                         .then(game =>  {
                             this.setState({turnStarted: false, allowedMeshes: [], possibleMoves: []});
-                            response.json()
-                                .then(game => this.gameJSONtoState(game))
+                            this.gameJSONtoState(game);
                         })
                 }
                 else {
@@ -458,26 +455,31 @@ class Ingame extends React.Component {
 
     //todo process .json() once backend is fixed.
     leaveGame() {
-        fetch(`${getDomain()}/games/${this.state.gameId}?userId=${localStorage.getItem('id')}`, {
-            method: "DELETE",
-            headers: {
-                "Content-Type": "application/json"
-            },
-            body: JSON.stringify({
-                userToken: localStorage.getItem("token"),
+        if(this.state.gameStatus !== 'FINISHED') {
+            fetch(`${getDomain()}/games/${this.state.gameId}?userId=${localStorage.getItem('id')}`, {
+                method: "DELETE",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    userToken: localStorage.getItem("token"),
+                })
             })
-        })
-            .then(response => {
-                console.log(response);
-                console.log(response.json());
-                if(!response.ok) { //todo backend bug fix.
-                    throw response
-                }
-            })
-            .catch(err => {
-                console.log(err);
-                alert("Something went wrong when cancelling the game.");
-            });
+                .then(response => {
+                    console.log(response);
+                    console.log(response.json());
+                    if(!response.ok) { //todo backend bug fix.
+                        throw response
+                    }
+                })
+                .catch(err => {
+                    console.log(err);
+                    alert("Something went wrong when cancelling the game.");
+                });
+        }
+        else {
+            this.props.history.push('/game');
+        }
     }
 
     /*    ---------- -------------------------------------------
@@ -614,6 +616,7 @@ class Ingame extends React.Component {
         }
     }
 
+    //todo add win/loss support
     turnMessage() {
         if (this.state.currentPlayer.toString() === localStorage.getItem('id')) {
             if(this.state.nextTurn.length === 1) {
@@ -630,7 +633,22 @@ class Ingame extends React.Component {
         else {
             return 'Please wait for your opponent.';
         }
+    }
 
+    //todo needs to be tested out.
+    displayFinishTurn() {
+        if (this.state.nextTurn.length > 1 && this.state.nextTurn.includes('FINISH')) {
+            return(
+                <Button
+                    width="50%"
+                    onClick={() => {
+                        this.finishTurn();
+                    }}
+                >
+                    Finish Turn
+                </Button>
+            )
+        }
     }
 
 
@@ -647,7 +665,7 @@ class Ingame extends React.Component {
 
     render() {
         //TODO redirect to other places (when finished or abandoned. (ivo)
-        if(this.state.gameStatus !== 'RUNNING') {
+        if(this.state.gameStatus === 'PENDING' || this.state.gameStatus === 'DELETED') {
             this.props.history.push('/game');
         }
 
@@ -724,6 +742,7 @@ class Ingame extends React.Component {
                     </Engine>
                 </GameForm>
                 <ButtonContainer>
+                    {this.displayFinishTurn()}
                     <Button
                         width="50%"
                         onClick={() => {
