@@ -51,7 +51,10 @@ class Ingame extends React.Component {
 
 
             //Graphical stuff (meshes)
-            workers: [], //todo temporary (or not so..)
+            workersPlayer1: [], //maybe temporary maybe not
+            workersPlayer2: [], //maybe temporary maybe not
+
+
             showCircle: false,
             allowedMeshes: [ //List with the Meshes that are reactive to a click by the user
                 '3/3l2id5',
@@ -82,12 +85,10 @@ class Ingame extends React.Component {
             this.setState({player1: game['players'][1], player2: game['players'][0]});
         }
 
-        //todo delete this later - temporary fix for worker display (ThreeWorker)
-        let a = [this.state.player1['workerList'][0]];
-        a.push(this.state.player1['workerList'][1]);
-        a.push(this.state.player2['workerList'][0]);
-        a.push(this.state.player2['workerList'][1]);
-        this.setState({workers: a});
+        //temporary (?) fix for worker display (ThreeWorker)
+        this.setState({workersPlayer1: [this.state.player1['workerList'][0], this.state.player1['workerList'][1]],
+            workersPlayer2: [this.state.player2['workerList'][0], this.state.player2['workerList'][1]]
+        });
 
         this.getNextMove();
     }
@@ -679,9 +680,14 @@ class Ingame extends React.Component {
                                 )
                             })}
                             //todo changed it to this to work, maybe rework later. Enemy color was color={"#ffb5a7"}
-                            {this.state.workers.map(worker => {
+                            {this.state.workersPlayer1.map(worker => {
                                 return (
                                     <ThreeWorker x={worker.x} y={worker.y} level={this.GetLevelAtCord(worker.x, worker.y)} color={"#a1dfe5"} id={worker.id}/>
+                                )
+                            })}
+                            {this.state.workersPlayer2.map(worker => {
+                                return (
+                                    <ThreeWorker x={worker.x} y={worker.y} level={this.GetLevelAtCord(worker.x, worker.y)} color={"#ffb5a7"} id={worker.id}/>
                                 )
                             })}
                             {this.state.possibleMoves.map(move => {
