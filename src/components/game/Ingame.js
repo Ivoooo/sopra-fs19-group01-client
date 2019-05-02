@@ -93,32 +93,25 @@ class Ingame extends React.Component {
         this.getNextMove();
     }
 
-    //fetch ALL games and find the first one where you challenged someone (running or pending)
     //on success: update the this.state.gameId
     //on failure: this.state.gameId = 0 and this.state.gameState = 'DELETED'
     findGame() {
-        fetch(`${getDomain()}/games`, {
+        fetch(`${getDomain()}/users/${localStorage.getItem('id')}`, {
             method: "GET",
         })
             .then(response => {
+                console.log(response);
                 if (response.ok) {
                     response.json()
-                        .then(async games => {
-                            console.log(games);
-                            for (let i in games) {
-                                if (games.hasOwnProperty(i)) {
-                                    //if challenger or being challenged
-                                    if ((String(games[i]['challengedUserId']) === localStorage.getItem('id')) ||
-                                            games[i]['ownerToken'] === localStorage.getItem('token')) {
-                                        if(games[i]['status'] === 'RUNNING') {
-                                            this.gameJSONtoState(games[i]); //todo does this work without .json()?
-                                            return;
-                                        }
-                                    }
-                                }
+                        .then(data => {
+                            console.log(data);
+                            if(data['challengedInGame'] != null) {
+                                this.setState({gameId: data['challengedInGame']});
                             }
-                            // in case the game got  abandoned.
-                            this.setState({gameStatus: 'DELETED', gameId: 0});
+                            else {
+                                // in case the game got  abandoned.
+                                this.setState({gameStatus: 'DELETED', gameId: 0});
+                            }
                         })
                 }
                 else {
@@ -679,16 +672,20 @@ class Ingame extends React.Component {
                                                     building={build}/>
                                 )
                             })}
-                            //todo changed it to this to work, maybe rework later. Enemy color was color={"#ffb5a7"}
+                            //todo changed it to this to work, maybe rework later.
                             {this.state.workersPlayer1.map(worker => {
-                                return (
-                                    <ThreeWorker x={worker.x} y={worker.y} level={this.GetLevelAtCord(worker.x, worker.y)} color={"#a1dfe5"} id={worker.id}/>
-                                )
+                                if(Ingame.validCoordinates(worker)) {
+                                    return (
+                                        <ThreeWorker x={worker.x} y={worker.y} level={this.GetLevelAtCord(worker.x, worker.y)} color={"#a1dfe5"} id={worker.id}/>
+                                    )
+                                }
                             })}
                             {this.state.workersPlayer2.map(worker => {
-                                return (
-                                    <ThreeWorker x={worker.x} y={worker.y} level={this.GetLevelAtCord(worker.x, worker.y)} color={"#ffb5a7"} id={worker.id}/>
-                                )
+                                if(Ingame.validCoordinates(worker)) {
+                                    return (
+                                        <ThreeWorker x={worker.x} y={worker.y} level={this.GetLevelAtCord(worker.x, worker.y)} color={"#ffb5a7"} id={worker.id}/>
+                                    )
+                                }
                             })}
                             {this.state.possibleMoves.map(move => {
                                 let cord = new Coordinate(move);
