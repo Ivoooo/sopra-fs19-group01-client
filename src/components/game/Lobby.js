@@ -218,7 +218,6 @@ class Lobby extends React.Component {
     getGame() {
         this.state.users1.forEach(item => {
             if (item['id'].toString() === localStorage.getItem('id').toString()) {
-                console.log('Game found!');
                 this.setState({gameId: item['challengedInGame']});
             }
         })

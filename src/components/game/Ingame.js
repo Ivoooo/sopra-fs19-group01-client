@@ -313,7 +313,6 @@ class Ingame extends React.Component {
     }
 
     //gets the builds for the moved worker
-    //todo I think this worked but I'm not sure anymore
     updateBuilds() {
         fetch(`${getDomain()}/games/${this.state.gameId}/buildings?playerId=${localStorage.getItem('id')}&workerId=${this.state.workerMovedById}`, {
             method: "GET",
@@ -408,7 +407,7 @@ class Ingame extends React.Component {
     }
 
     //build a building block.
-    build(x, y, dome) { //todo add dome support
+    build(x, y, dome) {
         fetch(`${getDomain()}/games/${this.state.gameId}/buildings?playerId=${localStorage.getItem('id')}&x=${x}&y=${y}&buildDome=${dome}`, {
             method: "PUT",
         })
@@ -457,15 +456,28 @@ class Ingame extends React.Component {
             })
     }
 
-    //TODO delete this once game is properly implemented
-    logout() {
-        localStorage.clear();
-        this.props.history.push("/login");
-    }
-
-    //TODO Write function that defines which meshes can be clicked -> Maybe we need a function that creates mesh names from different object infos
-    updateAllowedMeshes() {
-
+    //todo process .json() once backend is fixed.
+    leaveGame() {
+        fetch(`${getDomain()}/games/${this.state.gameId}?userId=${localStorage.getItem('id')}`, {
+            method: "DELETE",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                userToken: localStorage.getItem("token"),
+            })
+        })
+            .then(response => {
+                console.log(response);
+                console.log(response.json());
+                if(!response.ok) { //todo backend bug fix.
+                    throw response
+                }
+            })
+            .catch(err => {
+                console.log(err);
+                alert("Something went wrong when cancelling the game.");
+            });
     }
 
     /*    ---------- -------------------------------------------
@@ -491,7 +503,7 @@ class Ingame extends React.Component {
     }
 
     onFieldClick(fieldMesh) {
-        if(this.state.nextTurn.includes("PLACE") || this.state.nextTurn === []) { //todo delete === []?
+        if(this.state.nextTurn.includes("PLACE") || this.state.nextTurn === []) { //todo delete === []? What happens when the game is over?
             //delete this:
             let [x,y] = Ingame.buildingParser(fieldMesh);
             this.place(x,y);
@@ -566,18 +578,7 @@ class Ingame extends React.Component {
         return [xCord, yCord, level, id]
     }
 
-    //TODO Function that defines the names of meshes that are clickable (Patrick)
-    // 2 cases: either worker is clickable (form: {x}/{y}l{l}id{id})
-    // or button that was rendered on top of building is clickable (form: {x}/{y}l{l}button
-    getAllowedMeshes() {
-
-    }
-
     //This is the function that manages the whole behavior of the interactive part of our front end
-    //TODO write code that decides what to do on click --> Probably some state that renders a popup
-    // 2 cases: click on worker: renders popup to decide what to do (build or move)
-    // click on building button: 2 cases: If move was chosen before --> request to move worker to position
-    //                                     If build was chosen in popup --> request to build at position
     meshPicked(mesh) {
         if (this.state.allowedMeshes.indexOf(mesh.name) !== -1) {
             console.log('clicked on: ', mesh.name, this.state);
@@ -645,9 +646,7 @@ class Ingame extends React.Component {
     }
 
     render() {
-        //TODO redirect to other places (ivo)
-        //TODO implement 'FINISHED' support. (ivo)
-        //TODO implement part that renders workers (Patrick)
+        //TODO redirect to other places (when finished or abandoned. (ivo)
         if(this.state.gameStatus !== 'RUNNING') {
             this.props.history.push('/game');
         }
@@ -728,10 +727,10 @@ class Ingame extends React.Component {
                     <Button
                         width="50%"
                         onClick={() => {
-                            this.logout();
+                            this.leaveGame();
                         }}
                     >
-                        Logout
+                        Leave Game
                     </Button>
                     <Button
                         width="50%"
