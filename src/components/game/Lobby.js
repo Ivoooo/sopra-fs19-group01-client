@@ -323,7 +323,7 @@ class Lobby extends React.Component {
             this.updateGameData();
         }
 
-        if (this.state.gameStatus === 'RUNNING') { //todo add god support
+        if (this.state.gameStatus === 'RUNNING') {
             this.props.history.push('/game/ingame');
         }
         else if (this.state.gameStatus === 'CHALLENGED') {

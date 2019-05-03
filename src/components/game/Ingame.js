@@ -14,6 +14,8 @@ import {ThreeFieldButton} from "../../views/design3d/ThreeFieldButton";
 import Building from "../shared/models/Building";
 import Coordinate from "../shared/models/Coordinate";
 import {Label} from "../../views/design/Label";
+import GodSelect from "./GodSelect";
+import WaitingScreenOpponent from "./WaitingScreenOpponent";
 
 
 const GameForm = styled.div`
@@ -32,16 +34,18 @@ class Ingame extends React.Component {
             gameId: null,
             gameType: 'BASIC',
             gameStatus: 'RUNNING',
-            player1: {god: 'a'}, //always me
-            player2: {god: 'a'}, //always the opponent
+            player1: null, //always me
+            player2: null, //always the opponent
             currentPlayer: 0,
             actionHistory: null,
             fieldId: null,
             possibleMoves: [], //Should always (no matter the type of move) contain the coordinates of all the fields that are clickable
             field: [],
-            godSelected: false,
             nextTurn: ['BUILD'],
-            workersPlaced: false, //amount of workers that have been placed.
+
+            godSelected: false,
+            workersPlaced: false, // True once all workers have been placed.
+
 
             //temporary information for graphical stuff
             worker1Moves: [],
@@ -155,7 +159,7 @@ class Ingame extends React.Component {
 
     //Sets the next possible moves into state.allowedMeshes & state.possibleMoves.
     getNextMove() {
-        if (this.state.currentPlayer.toString() === localStorage.getItem('id')) {
+        if ((this.state.currentPlayer.toString() === localStorage.getItem('id')) && this.state.godSelected) {
 
             if (this.state.workersPlaced) {
                 if (!this.state.turnStarted) {
@@ -651,6 +655,15 @@ class Ingame extends React.Component {
         }
     }
 
+    checkGodSelect() {
+        if(this.state.player1 != null && this.state.player2 != null && this.state.currentPlayer != null) { //once they mounted.
+            if(this.state.player1['god'] !== null && this.state.player2['god'] !== null) {
+                this.setState({godSelected: true});
+                return true;
+            }
+        }
+        return false;
+    }
 
     /*    ---------- -------------------------------------------
     ---------------------------  MOUNT & RENDER  -------------------------------+
@@ -665,10 +678,23 @@ class Ingame extends React.Component {
 
     render() {
         //TODO redirect to other places (when finished or abandoned. (ivo)
+        //redirecting
         if(this.state.gameStatus === 'PENDING' || this.state.gameStatus === 'DELETED') {
             this.props.history.push('/game');
         }
+        else if(!this.state.godSelected) {
+            if (!this.checkGodSelect()) {
+                return <GodSelect
+                    player1={this.state.player1}
+                    player2={this.state.player2}
+                    currentPlayer={this.state.currentPlayer}
+                    gameId={this.state.gameId}
+                    finishTurn={this.finishTurn}
+                />;
+            }
+        }
 
+        //game
         return (
             <BaseContainer>
                 <Label>

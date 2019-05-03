@@ -51,19 +51,8 @@ const ItemDiv = styled.div`
 `;
 
 class GodSelect extends React.Component {
-    constructor() {
-        super();
-        this.state = {
-            //gods: this.getGods(), //todo...
-            opponentName: null, //todo change from Token to actual Name
-            gameId: 0,
-            gameStatus: "RUNNING",
-            gameType: 'GODPOWER',
-            player1: {god: null}, //me
-            player2: {god: null}, //opponent
-            currentPlayer: 0,
-        };
-        this.findGame();
+    constructor(props) {
+        super(props);
     }
 
     getGods() {
@@ -78,114 +67,29 @@ class GodSelect extends React.Component {
             ))
     }
 
-    //converts the game JSON response of the API into the state.
-    //note not the same as in Ingame. (most are a bit different to be honest)
-    gameJSONtoState(game) {
-        console.log(game);
-        this.setState({gameId: game['id'], gameType: game['gameType'], gameStatus: game['status'],
-            currentPlayer: game['currentPlayer']});
-        if(game['players'][0]['id'] === localStorage.getItem('id')) {
-            this.setState({player1: game['players'][0], player2: game['players'][1]});
-        }
-        else {
-            this.setState({player1: game['players'][1], player2: game['players'][0]});
-        }
-    }
-
-    //fetch ALL games and find the first one where you challenged someone (running or pending)
-    //on success: update the this.state.gameId and the rest in gameJSONtoState
-    //on failure: this.state.gameId = 0 and this.state.gameState = 'DELETED'
-    findGame() {
-        fetch(`${getDomain()}/games`, {
-            method: "GET",
-        })
-            .then(response => {
-                console.log(response);
-                if (response.ok) {
-                    response.json()
-                        .then(async games => {
-                            console.log(games);
-                            for (let i in games) {
-                                if (games.hasOwnProperty(i)) {
-                                    //if challenger or being challenged
-                                    if ((String(games[i]['challengedUserId']) === localStorage.getItem('id')) ||
-                                        games[i]['ownerToken'] === localStorage.getItem('token')) {
-                                        if(games[i]['status'] === 'RUNNING') {
-                                            this.gameJSONtoState(games[i]);
-                                            return;
-                                        }
-                                    }
-                                }
-                            }
-                            // in case the game got  abandoned.
-                            this.setState({gameStatus: 'DELETED', gameId: 0});
-                        })
-                }
-                else {
-                    throw response
-                }
-            })
-            .catch(err => {
-                if (err.message.match(/Failed to fetch/)) {
-                    alert("The server cannot be reached. Did you start it?");
-                } else {
-                    alert(`Something went wrong when checking if the user has been challenged: ${err.message}`);
-                }
-            });
-    }
-
-    //use this to continuously update the local gameState
-    //needs the game ID and then finds the rest.
-    getGame() {
-        fetch(`${getDomain()}/games/${this.state.gameId}`, {
-            method: "GET",
-        })
-            .then(response => {
-                console.log(response);
-                if(response.ok) {
-                    response.json()
-                        .then(game => this.gameJSONtoState(game))
-                }
-                else {
-                    throw response
-                }
-            })
-            .catch(err => {
-                console.log(err);
-                alert("Something went wrong when cancelling the challenge: " + err.msg);
-            })
-    }
-
-    cancelChallenge() {
-        fetch(`${getDomain()}/games/${this.state.gameId}?userId=${localStorage.getItem('id')}`, {
-            method: "DELETE",
+    finishTurn() {
+        fetch(`${getDomain()}/games/${this.props.gameId}/currentPlayer?userId=${localStorage.getItem('id')}`, {
+            method: "PUT",
             headers: {
                 "Content-Type": "application/json"
             },
             body: JSON.stringify({
-                userToken: localStorage.getItem("token"),
+                userToken: localStorage.getItem('token'),
             })
         })
             .then(response => {
-                console.log(response);
-                if(response.ok) {
-                    this.getGame();
-                }
-                else {
-                    throw response
+                if(!response.ok) {
+                    throw response;
                 }
             })
             .catch(err => {
                 console.log(err);
-                alert("Something went wrong when cancelling the challenge: " + err.msg);
-            });
+                alert("Something went wrong when finishing the turn.");
+            })
     }
 
-    //todo implement once backend support is there
     selectHero(god) {
-        alert('selectHero was called.');
-        return;
-        fetch(`${getDomain()}/games/${this.state.gameId}/gods?playerId=${localStorage.getItem('id')}`, {
+        fetch(`${getDomain()}/games/${this.props.gameId}/gods?playerId=${localStorage.getItem('id')}`, {
             method: "PUT",
             headers: {
                 "Content-Type": "application/json"
@@ -196,60 +100,44 @@ class GodSelect extends React.Component {
         })
 
             .then(response => {
-                alert(response.status);
-                if (response.ok) {
-                    this.props.history.push("/game/inGame"); //change state?
+                if (!response.ok) {
+                    throw response
                 }
                 else {
+                    this.finishTurn();
+                }
+            })
+            .catch(err => {
+                alert(`Something went wrong when choosing a god.`);
+            });
+    }
+
+    leaveGame() {
+        fetch(`${getDomain()}/games/${this.props.gameId}?userId=${localStorage.getItem('id')}`, {
+            method: "DELETE",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                userToken: localStorage.getItem("token"),
+            })
+        })
+            .then(response => {
+                console.log(response);
+                console.log(response.json());
+                if(!response.ok) { //todo backend bug fix.
                     throw response
                 }
             })
             .catch(err => {
-                alert(`Something went wrong when challenging the player: ${err.message}`);
+                console.log(err);
+                alert("Something went wrong when cancelling the game.");
             });
     }
 
-    componentDidMount() {
-        this.interval = setInterval(() => this.getGame(), 1000); //to trigger reloading
-    }
-
-    componentWillUnmount() { //to prevent errors when constantly reloading
-        clearInterval(this.interval);
-    }
-
     render() {
-        if(this.state.gameStatus === 'DELETED' || this.state.gameStatus === 'FINISHED') {
-            this.props.history.push('/game');
-        }
-        else if(this.state.gameType === 'BASICGOD' && this.state.gameStatus === 'RUNNING')  { //todo is this necessary?
-            this.props.history.push('/game/inGame')
-        }
-        else if(this.state.player1.god !== null && this.state.player2.god !== null) {
-            this.props.history.push('/game/inGame')
-        }
         //the opponent is picking
-        if(this.state.currentPlayer.toString() !== localStorage.getItem('id').toString()) { //todo both times toString needed?
-            //opponent is picking
-            //todo display what you've chosen if you have chosen anything.
-            return (
-                <BaseContainer>
-                    <SantoriniLogo/>
-                    <FormContainer>
-                        <Form>
-                            <Title>Waiting for {this.state.opponentName} to pick a GOD!</Title>
-                            Please wait.
-                            <Spinner />
-                            <ButtonContainer>
-                                <Button onClick={() => {this.cancelChallenge();}}>Leave Game</Button>
-                            </ButtonContainer>
-                        </Form>
-                    </FormContainer>
-                </BaseContainer>
-            );
-        }
-        //it's your turn to pick
-        //todo symbolize what the opponent picked (if he picked) and make it unable to be picked
-        else {
+        if(this.props.currentPlayer.toString() === localStorage.getItem('id')) {
             return (
                 <BaseContainer>
                     <SantoriniLogo/>
@@ -284,6 +172,24 @@ class GodSelect extends React.Component {
                             Test if choosing a god works (APOLLO)
                         </Button>
                     </ButtonContainer>
+                </BaseContainer>
+            );
+        }
+        else {
+            //opponent is picking
+            return (
+                <BaseContainer>
+                    <SantoriniLogo/>
+                    <FormContainer>
+                        <Form>
+                            <Title>Waiting for your opponent to pick a GOD!</Title>
+                            Please wait.
+                            <Spinner />
+                            <ButtonContainer>
+                                <Button onClick={() => {this.leaveGame();}}>Leave Game</Button>
+                            </ButtonContainer>
+                        </Form>
+                    </FormContainer>
                 </BaseContainer>
             );
         }
