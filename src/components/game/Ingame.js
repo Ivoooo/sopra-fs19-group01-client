@@ -267,10 +267,7 @@ class Ingame extends React.Component {
             },
         })
             .then(response => {
-                if(response.ok) {
-                    this.finishTurn();
-                }
-                else {
+                if(!response.ok) {
                     throw response
                 }
             })
@@ -484,42 +481,27 @@ class Ingame extends React.Component {
 
     //If in placing phase:
     //Sets the next possible moves into state.allowedMeshes & state.possibleMoves.
-    //Otherwise this.getNextMeshes() is called.
     placingPhaseMeshes() {
-        //todo first part can be made more efficient (don't push into a) or change worker1-4 below
-        //check if all the workers still haven't been placed.
-        let a = [this.state.player1['workerList'][0]];
-        a.push(this.state.player1['workerList'][1]);
-        a.push(this.state.player2['workerList'][0]);
-        a.push(this.state.player2['workerList'][1]);
+        let workerA1 = this.state.player1['workerList'][0];
+        let workerA2 = this.state.player1['workerList'][1];
+        let workerB1 = this.state.player2['workerList'][0];
+        let workerB2 = this.state.player2['workerList'][1];
 
-        let placed = true;
-        a.forEach(item => {
-            if (!Ingame.validCoordinates(item)) {
-                placed = false;
-            }
-        });
-        //they have been placed
-        if (placed) {
+        //check if both of yours have been placed.
+        if (Ingame.validCoordinates(workerA1) && Ingame.validCoordinates(workerA2)) {
             this.setState({workersPlaced: true});
-            this.getNextMeshes()
-        } else {
-            //placing-phase:
+            this.finishTurn();
+        }
+        else { //my turn (checked in getNextMeshes()) and not all of my workers placed.
             this.setState({nextTurn: ['PLACE']});
-
-            //figuring out click-able Meshes
-            let worker1 = this.state.player1['workerList'][0];
-            let worker2 = this.state.player1['workerList'][1];
-            let worker3 = this.state.player2['workerList'][0];
-            let worker4 = this.state.player2['workerList'][1];
             let meshes = [];
             let possible = [];
             this.state.field.forEach(item => {
                 //if there is no worker on that tile.
-                if ((worker1['x'] !== item['x'] || worker1['y'] !== item['y']) &&
-                    (worker2['x'] !== item['x'] || worker2['y'] !== item['y']) &&
-                    (worker3['x'] !== item['x'] || worker3['y'] !== item['y']) &&
-                    (worker4['x'] !== item['x'] || worker4['y'] !== item['y'])) {
+                if ((workerA1['x'] !== item['x'] || workerA1['y'] !== item['y']) &&
+                        (workerA2['x'] !== item['x'] || workerA2['y'] !== item['y']) &&
+                        (workerB1['x'] !== item['x'] || workerB1['y'] !== item['y']) &&
+                        (workerB2['x'] !== item['x'] || workerB2['y'] !== item['y'])) {
                     meshes.push(Ingame.buildingMesher(item));
                     possible.push(item);
                 }
