@@ -80,7 +80,7 @@ class Lobby extends React.Component {
     constructor() {
         super();
         this.state = {
-            users1: null,
+            users1: [],
             profileUser: null,
 
             gameId: null,

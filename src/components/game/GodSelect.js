@@ -63,7 +63,8 @@ class GodSelect extends React.Component {
             currentPlayer: 0,
             gods: [],
             player1: null,
-            player2: null
+            player2: null,
+            gameStatus: 'RUNNING',
         };
 
         this.findGame();
@@ -243,33 +244,53 @@ class GodSelect extends React.Component {
         }
     }
 
-    //todo update this (ivo)
     leaveGame() {
-        fetch(`${getDomain()}/games/${this.state.gameId}?userId=${localStorage.getItem('id')}`, {
-            method: "DELETE",
-            headers: {
-                "Content-Type": "application/json"
-            },
-            body: JSON.stringify({
-                userToken: localStorage.getItem("token"),
+        if(this.state.gameStatus === 'RUNNING') {
+            fetch(`${getDomain()}/games/${this.state.gameId}?userId=${localStorage.getItem('id')}`, {
+                method: "DELETE",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    userToken: localStorage.getItem("token"),
+                })
             })
-        })
-            .then(response => {
-                console.log(response);
-                console.log(response.json());
-                if(!response.ok) { //todo backend bug fix.
-                    throw response
-                }
+                .then(response => {
+                    if(!response.ok) {
+                        throw response;
+                    }
+                })
+                .catch(err => {
+                    console.log(err);
+                    alert("Something went wrong when cancelling the game.");
+                });
+        }
+        else {
+            fetch(`${getDomain()}/games/${this.state.gameId}/players?playerId=${localStorage.getItem('id')}`, {
+                method: "DELETE",
+                headers: {
+                    "Content-Type": "application/json"
+                },
             })
-            .catch(err => {
-                console.log(err);
-                alert("Something went wrong when cancelling the game.");
-            });
+                .then(response => {
+                    if(!response.ok) {
+                        throw response
+                    }
+                    else {
+                        this.props.history.push('/game');
+                    }
+                })
+                .catch(err => {
+                    console.log(err);
+                    alert("Something went wrong when cancelling the game.");
+                });
+        }
     }
 
     // ------------------------ CONSTANT UPDATE FUNCTIONS ------------------------
 
     //todo when it's your turn update the state only when the user has left (call get user/id -> InChallenge)
+    //todo also instantly call the first time
     componentDidMount() {
         this.interval = setInterval(() => this.getGame() , 1000); //to trigger reloading
     }
@@ -278,10 +299,12 @@ class GodSelect extends React.Component {
         clearInterval(this.interval);
     }
 
-
     render() {
-        //todo check what happens if I remake a game in godselect
-        if(this.state.gameStatus === 'PENDING' || this.state.gameStatus === 'DELETED') {
+        if (this.state.gameStatus === 'DELETED') {
+            this.leaveGame();
+            this.props.history.push('/game');
+        }
+        else if(this.state.gameStatus !== 'RUNNING') {
             this.props.history.push('/game');
         }
 
