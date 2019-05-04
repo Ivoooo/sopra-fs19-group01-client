@@ -55,7 +55,9 @@ class GodSelect extends React.Component {
         super(props);
         this.state = {
             god1toTest: 'APPOLLO',
-            god2toTest: 'HERMES'
+            god2toTest: 'HERMES',
+
+            firstGod: null,
         }
     }
 
@@ -65,31 +67,44 @@ class GodSelect extends React.Component {
                 <GodCard
                     className={"testclass"}
                     god={God}
-                    onGodClick={() => this.selectHero(God.name)} //todo why is this called when mounting?
+                    onGodClick={() => this.onGodClick(God.name)}
                 />
             </ItemDiv>
             ))
     }
 
-    finishTurn() {
-        fetch(`${getDomain()}/games/${this.props.gameId}/currentPlayer?userId=${localStorage.getItem('id')}`, {
-            method: "PUT",
+    onGodClick(name) {
+        if (this.props.gods.length !== 0) {
+            this.selectHero(name);
+        }
+        else if(this.state.firstGod == null) {
+            this.setState({firstGod: name});
+        }
+        else if(this.state.firstGod ) {
+            this.selectHeroes(name);
+        }
+    }
+
+    selectHeroes(god) {
+        fetch(`${getDomain()}/games/${this.props.gameId}/gods`, {
+            method: "POST",
             headers: {
                 "Content-Type": "application/json"
             },
             body: JSON.stringify({
-                userToken: localStorage.getItem('token'),
+                godName1: this.state.firstGod,
+                godName2: god
             })
         })
             .then(response => {
-                if(!response.ok) {
-                    throw response;
+                if (!response.ok) {
+                    throw response
                 }
             })
             .catch(err => {
                 console.log(err);
-                alert("Something went wrong when finishing the turn.");
-            })
+                alert(`Something went wrong when choosing the gods.`);
+            });
     }
 
     selectHero(god) {
@@ -106,9 +121,6 @@ class GodSelect extends React.Component {
             .then(response => {
                 if (!response.ok) {
                     throw response
-                }
-                else {
-                    this.finishTurn();
                 }
             })
             .catch(err => {
@@ -141,14 +153,15 @@ class GodSelect extends React.Component {
 
     render() {
         //the opponent is picking
-        if(this.props.currentPlayer.toString() === localStorage.getItem('id')) {
+        if((this.props.currentPlayer.toString() === localStorage.getItem('id') && this.props.gods.length === 0)
+            || (this.props.currentPlayer.toString() !== localStorage.getItem('id') && this.props.gods.length !== 0)) {
             return (
                 <BaseContainer>
                     <SantoriniLogo/>
                     <FormContainer>
                         <Form>
                             <TitleNew>Select your god!</TitleNew>
-                            <CarouselDiv>
+                            /*<CarouselDiv>
                                 <ButtonNew onClick={() => this.Carousel._slidePrev()}>L</ButtonNew>
                                 <SubDiv>
                                     <AliceCarousel
@@ -163,7 +176,8 @@ class GodSelect extends React.Component {
                                     />
                                 </SubDiv>
                                 <ButtonNew onClick={() => this.Carousel._slideNext()}>R</ButtonNew>
-                            </CarouselDiv>
+                            </CarouselDiv>*/
+                            {this.getGods()}
                         </Form>
                     </FormContainer>
                     <ButtonContainer>

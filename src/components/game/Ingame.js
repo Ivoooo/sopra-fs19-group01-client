@@ -42,6 +42,7 @@ class Ingame extends React.Component {
             possibleMoves: [], //Should always (no matter the type of move) contain the coordinates of all the fields that are clickable
             field: [],
             nextTurn: ['BUILD'],
+            gods: [],
 
             godSelected: false,
             workersPlaced: false, // True once all workers have been placed.
@@ -81,7 +82,7 @@ class Ingame extends React.Component {
         console.log(game);
         this.setState({gameId: game['id'], gameType: game['gameType'], gameStatus: game['status'],
             currentPlayer: game['currentPlayer'], actionHistory: game['actionHistory'], fieldId: game['field']['ide'],
-            field: game['field']['field'], nextTurn: game['legalActions']});
+            field: game['field']['field'], nextTurn: game['legalActions'], gods: game['gods']});
         if(game['players'][0]['id'].toString() === localStorage.getItem('id')) {
             this.setState({player1: game['players'][0], player2: game['players'][1]});
         }
@@ -683,7 +684,7 @@ class Ingame extends React.Component {
                     player2={this.state.player2}
                     currentPlayer={this.state.currentPlayer}
                     gameId={this.state.gameId}
-                    finishTurn={this.finishTurn}
+                    gods={this.state.gods}
                 />;
             }
         }
