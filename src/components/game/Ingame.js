@@ -159,7 +159,8 @@ class Ingame extends React.Component {
 
     //Sets the next possible moves into state.allowedMeshes & state.possibleMoves.
     getNextMove() {
-        if ((this.state.currentPlayer.toString() === localStorage.getItem('id')) && this.state.godSelected) {
+        if ((this.state.currentPlayer.toString() === localStorage.getItem('id')) && this.state.godSelected
+                && this.state.gameStatus !== 'FINISHED') {
 
             if (this.state.workersPlaced) {
                 if (!this.state.turnStarted) {
@@ -605,22 +606,31 @@ class Ingame extends React.Component {
         }
     }
 
-    //todo add win/loss support
     turnMessage() {
-        if (this.state.currentPlayer.toString() === localStorage.getItem('id')) {
-            if(this.state.nextTurn.length === 1) {
-                return 'Your next move is: '+ this.state.nextTurn[0];
+        if (this.state.gameStatus === 'FINISHED') {
+            if (this.state.currentPlayer.toString() === localStorage.getItem('id')) {
+                return 'YOU WON THE GAME';
             }
             else {
-                let a = 'Your next possible moves are:';
-                this.state.nextTurn.forEach(item => {
-                    a += ' ' + item;
-                });
-                return a;
+                return 'OH NO YOU LOST';
             }
         }
         else {
-            return 'Please wait for your opponent.';
+            if (this.state.currentPlayer.toString() === localStorage.getItem('id')) {
+                if(this.state.nextTurn.length === 1) {
+                    return 'Your next move is: '+ this.state.nextTurn[0];
+                }
+                else {
+                    let a = 'Your next possible moves are:';
+                    this.state.nextTurn.forEach(item => {
+                        a += ' or ' + item;
+                    });
+                    return a;
+                }
+            }
+            else {
+                return 'Please wait for your opponent.';
+            }
         }
     }
 
@@ -662,8 +672,7 @@ class Ingame extends React.Component {
     }
 
     render() {
-        //TODO redirect to other places (when finished or abandoned. (ivo)
-        //redirecting
+        //redirecting (the player needs to click leave game if the game has FINISHED)
         if(this.state.gameStatus === 'PENDING' || this.state.gameStatus === 'DELETED') {
             this.props.history.push('/game');
         }
