@@ -42,7 +42,6 @@ class Ingame extends React.Component {
             possibleMoves: [], //Should always (no matter the type of move) contain the coordinates of all the fields that are clickable
             field: [],
             nextTurn: ['BUILD'],
-            gods: [],
 
             firstTime: true, //loading the first time, for componentDidMount
             godSelected: false, //once the god have been selected it's true
@@ -81,10 +80,9 @@ class Ingame extends React.Component {
     //converts the game JSON response of the API into the state.
     gameJSONtoState(game) {
         console.log(game);
-        //todo gods isn't needed I think
         this.setState({gameType: game['gameType'], gameStatus: game['status'],
             currentPlayer: game['currentPlayer'], actionHistory: game['actionHistory'], fieldId: game['field']['ide'],
-            field: game['field']['field'], nextTurn: game['legalActions'], gods: game['gods']});
+            field: game['field']['field'], nextTurn: game['legalActions']});
         if(game['players'][0]['id'].toString() === localStorage.getItem('id')) {
             this.setState({player1: game['players'][0], player2: game['players'][1]});
         }
@@ -117,7 +115,7 @@ class Ingame extends React.Component {
                             }
                             else {
                                 // in case the game got  abandoned.
-                                this.setState({gameStatus: 'DELETED', gameId: 0});
+                                this.props.history.push('/game');
                             }
                         })
                 }
@@ -163,7 +161,7 @@ class Ingame extends React.Component {
     //Sets the next possible moves into state.allowedMeshes & state.possibleMoves.
     getNextMove() {
         if ((this.state.currentPlayer.toString() === localStorage.getItem('id')) && this.state.godSelected
-                && this.state.gameStatus !== 'FINISHED') {
+                && this.state.gameStatus === 'RUNNING') {
 
             if (this.state.workersPlaced) {
                 if (!this.state.turnStarted) {
@@ -418,6 +416,7 @@ class Ingame extends React.Component {
             })
     }
 
+    //finishes your turn.
     finishTurn() {
         fetch(`${getDomain()}/games/${this.state.gameId}/currentPlayer?userId=${localStorage.getItem('id')}`, {
             method: "PUT",
@@ -446,9 +445,11 @@ class Ingame extends React.Component {
             })
     }
 
-    //todo process .json() once backend is fixed.
+    //todo process .json() if something decent is returned.
+    //Deletes the game if it is currently running. (FINISHED does not count as running.
+    //If the game has ended (FINISHED / DELETED) deletes your player in the back-end and redirects you to /game
     leaveGame() {
-        if(this.state.gameStatus !== 'FINISHED') {
+        if(this.state.gameStatus === 'RUNNING') {
             fetch(`${getDomain()}/games/${this.state.gameId}?userId=${localStorage.getItem('id')}`, {
                 method: "DELETE",
                 headers: {
@@ -459,9 +460,7 @@ class Ingame extends React.Component {
                 })
             })
                 .then(response => {
-                    console.log(response);
-                    console.log(response.json());
-                    if(!response.ok) { //todo backend bug fix.
+                    if(!response.ok) {
                         throw response
                     }
                 })
@@ -471,7 +470,6 @@ class Ingame extends React.Component {
                 });
         }
         else {
-            //todo make comments whats happening
             fetch(`${getDomain()}/games/${this.state.gameId}/players?playerId=${localStorage.getItem('id')}`, {
                 method: "DELETE",
                 headers: {
@@ -479,9 +477,7 @@ class Ingame extends React.Component {
                 },
             })
                 .then(response => {
-                    console.log(response);
-                    console.log(response.json());
-                    if(!response.ok) { //todo backend bug fix.
+                    if(!response.ok) {
                         throw response
                     }
                     else {
@@ -629,6 +625,7 @@ class Ingame extends React.Component {
         }
     }
 
+    //Returns a string of what you are supposed to do / what's happening.
     turnMessage() {
         if (this.state.gameStatus === 'FINISHED') {
             if (this.state.currentPlayer.toString() === localStorage.getItem('id')) {
@@ -637,6 +634,9 @@ class Ingame extends React.Component {
             else {
                 return 'OH NO YOU LOST';
             }
+        }
+        else if(this.state.gameStatus === 'DELETED') {
+            return 'OH NO THE GAME HAS BEEN ABANDONED.'
         }
         else {
             if (this.state.currentPlayer.toString() === localStorage.getItem('id')) {
@@ -657,7 +657,7 @@ class Ingame extends React.Component {
         }
     }
 
-    //todo needs to be tested out.
+    //displays a finish Turn button IF it is needed. (Only 1 god I think.)
     displayFinishTurn() {
         if (this.state.nextTurn.length > 1 && this.state.nextTurn.includes('FINISH')) {
             return(
@@ -671,6 +671,25 @@ class Ingame extends React.Component {
                 </Button>
             )
         }
+    }
+
+    //Button to leave or abandon the game.
+    //Displays the appropriate message.
+    displayLeaveGame() {
+        let a = 'ABANDON THE GAME';
+        if (this.state.gameStatus !== 'RUNNING') {
+            a = 'LEAVE THE GAME'
+        }
+        return (
+            <Button
+                width="50%"
+                onClick={() => {
+                    this.leaveGame();
+                }}
+            >
+                {a}
+            </Button>
+        )
     }
 
     //returns true if the gods have been selected
@@ -694,13 +713,14 @@ class Ingame extends React.Component {
     /*    ---------- -------------------------------------------
     ---------------------------  MOUNT & RENDER  -------------------------------+
           ------------------------------------------------------*/
-    //todo stop calling once game is finished.
     componentDidMount() {
         if (this.firstTime) {
             this.getGame();
             this.setState({firstTime: false})
         }
-        this.interval = setInterval(() => this.getGame() , 1000); //to trigger reloading
+        if (this.state.gameStatus === 'RUNNING') {
+            this.interval = setInterval(() => this.getGame() , 1000); //to trigger reloading
+        }
     }
 
     componentWillUnmount() { //to prevent errors when constantly reloading
@@ -708,8 +728,7 @@ class Ingame extends React.Component {
     }
 
     render() {
-        //redirecting (the player needs to click leave game if the game has FINISHED)
-        if(this.state.gameStatus === 'PENDING' || this.state.gameStatus === 'DELETED') {
+        if(this.state.gameStatus === 'PENDING') {
             this.props.history.push('/game');
         }
         else if(!this.checkGodSelect()) {
@@ -791,15 +810,15 @@ class Ingame extends React.Component {
                 </GameForm>
                 <ButtonContainer>
                     {this.displayFinishTurn()}
-                    <Button
-                        width="50%"
-                        onClick={() => {
-                            this.leaveGame();
-                        }}
-                    >
-                        Leave Game
-                    </Button>
-                    <Button
+                    {this.displayLeaveGame()}
+                </ButtonContainer>
+            </BaseContainer>
+        );
+    }
+}
+
+//Button that was used to test the field.
+/*<Button
                         width="50%"
                         onClick={() => {
                             this.setState({field: [
@@ -957,12 +976,8 @@ class Ingame extends React.Component {
                         }}
                     >
                         Test the field.
-                    </Button>
-                </ButtonContainer>
-            </BaseContainer>
-        );
-    }
-}
+                    </Button>*/
+
 
 /**
  * You can get access to the history object's properties via the withRouter.
