@@ -15,7 +15,7 @@ const Container = styled.div`
   font-size: 14px;
   font-weight: 300;
   border-radius: 13px;
-  border-width: 2px;
+  border-width: 3px;
   border-style: solid;
   border-color: ${props => (props.selected ? "#633e1d" : "#91C474")};;
   background-color: rgb(247, 234, 224, 0.8);
@@ -50,9 +50,9 @@ const Skill = styled.div`
   background-image: url("${props => (props.skillImage)}")
 `;
 
-export const GodCard = ({ god, onGodClick }) => {
+export const GodCard = ({ god, onGodClick, selected }) => {
     return (
-        <Container onClick={onGodClick}>
+        <Container onClick={onGodClick} selected={selected}>
             <TitleNew>{god.name}</TitleNew>
             <Avatar godPortrait = {god.portrait} />
             <LabelNew>{god.skills}</LabelNew>
