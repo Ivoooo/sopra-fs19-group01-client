@@ -370,26 +370,11 @@ class Ingame extends React.Component {
 
     //move a worker
     move(x, y) {
-        let old_x, old_y;
-        if(this.state.player1['workerList'][0]['id'] === this.state.workerMovedById) {
-            old_x = this.state.player1['workerList'][0]['x'];
-            old_y = this.state.player1['workerList'][0]['y'];
-        }
-        else {
-            old_x = this.state.player1['workerList'][1]['x'];
-            old_y = this.state.player1['workerList'][1]['y'];
-        }
-
-        fetch(`${getDomain()}/games/${this.state.gameId}/workers?playerId=${localStorage.getItem('id')}&x=${x}&y=${y}`, {
+        fetch(`${getDomain()}/games/${this.state.gameId}/workers?playerId=${localStorage.getItem('id')}&x=${x}&y=${y}&selectedWorkerId=${this.state.workerMovedById}`, {
             method: "PUT",
             headers: {
                 "Content-Type": "application/json"
             },
-            body: JSON.stringify({
-                id: this.state.workerMovedById,
-                x: old_x,
-                y: old_y,
-            })
         })
             .then(response => {
                 if(response.ok) {
@@ -405,7 +390,7 @@ class Ingame extends React.Component {
             })
             .catch(err => {
                 console.log(err);
-                alert("Something went wrong when moving: " + err.msg);
+                alert("Something went wrong when moving");
             })
     }
 
