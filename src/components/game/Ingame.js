@@ -91,9 +91,12 @@ class Ingame extends React.Component {
         }
 
         //temporary (?) fix for worker display (ThreeWorker)
-        this.setState({workersPlayer1: [this.state.player1['workerList'][0], this.state.player1['workerList'][1]],
-            workersPlayer2: [this.state.player2['workerList'][0], this.state.player2['workerList'][1]]
-        });
+        if (this.state.player2 != null) { //in case the opponent instantly abandoned the game.
+            this.setState({workersPlayer1: [this.state.player1['workerList'][0], this.state.player1['workerList'][1]],
+                workersPlayer2: [this.state.player2['workerList'][0], this.state.player2['workerList'][1]]
+            });
+        }
+
 
         this.getNextMeshes();
     }
@@ -124,11 +127,8 @@ class Ingame extends React.Component {
                 }
             })
             .catch(err => {
-                if (err.message.match(/Failed to fetch/)) {
-                    alert("The server cannot be reached. Did you start it?");
-                } else {
-                    alert(`Something went wrong when checking if the user has been challenged: ${err.message}`);
-                }
+                console.log(err);
+                alert(`Something went wrong when finding the game.`);
             });
     }
 
@@ -149,7 +149,7 @@ class Ingame extends React.Component {
             })
             .catch(err => {
                 console.log(err);
-                alert("Something went wrong when getting the game: " + err.msg);
+                alert("Something went wrong when getting the game.");
             })
     }
 
@@ -178,7 +178,7 @@ class Ingame extends React.Component {
             })
             .catch(err => {
                 console.log(err);
-                alert("Something went wrong when getting all possible moves: " + err.msg);
+                alert("Something went wrong when getting all possible moves.");
             })
     }
 
@@ -201,7 +201,7 @@ class Ingame extends React.Component {
             })
             .catch(err => {
                 console.log(err);
-                alert("Something went wrong when getting all possible moves: " + err.msg);
+                alert("Something went wrong when getting all possible moves.");
             })
     }
 
@@ -224,7 +224,7 @@ class Ingame extends React.Component {
             })
             .catch(err => {
                 console.log(err);
-                alert("Something went wrong when getting all possible moves: " + err.msg);
+                alert("Something went wrong when getting all possible moves.");
             })
     }
 
@@ -247,7 +247,7 @@ class Ingame extends React.Component {
             })
             .catch(err => {
                 console.log(err);
-                alert("Something went wrong when getting the builds: " + err.msg);
+                alert("Something went wrong when getting the builds.");
             })
     }
 
@@ -322,7 +322,7 @@ class Ingame extends React.Component {
             })
             .catch(err => {
                 console.log(err);
-                alert("Something went wrong when building: " + err.msg);
+                alert("Something went wrong when building.");
             })
     }
 
@@ -396,7 +396,7 @@ class Ingame extends React.Component {
                 })
                 .catch(err => {
                     console.log(err);
-                    alert("Something went wrong when cancelling the game.");
+                    alert("Something went wrong when deleting the PlayerId (leaving the game).");
                 });
         }
     }

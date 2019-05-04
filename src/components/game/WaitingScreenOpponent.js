@@ -34,11 +34,8 @@ class WaitingScreenOpponent extends React.Component {
                 }
             })
             .catch(err => {
-                if (err.message.match(/Failed to fetch/)) {
-                    alert("The server cannot be reached. Did you start it?");
-                } else {
-                    alert(`Something went wrong when accepting the challenge: ${err.status}`);
-                }
+                console.log(err);
+                alert(`Something went wrong when accepting the challenge.`);
             });
     }
 
@@ -60,7 +57,7 @@ class WaitingScreenOpponent extends React.Component {
             })
             .catch(err => {
                 console.log(err);
-                alert("Something went wrong when cancelling the challenge: " + err.msg);
+                alert("Something went wrong when cancelling the challenge.");
             });
     }
 

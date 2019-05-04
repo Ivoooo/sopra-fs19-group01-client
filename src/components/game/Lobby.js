@@ -126,11 +126,8 @@ class Lobby extends React.Component {
                 }
             })
             .catch(err => {
-                if (err.message.match(/Failed to fetch/)) {
-                    alert("The server cannot be reached. Did you start it?");
-                } else {
-                    alert(`Something went wrong when editing your profile: ${err.message}`);
-                }
+                console.log(err);
+                alert(`Something went wrong when logging out.`);
             });
     }
 
@@ -156,11 +153,8 @@ class Lobby extends React.Component {
                 }
             })
             .catch(err => {
-                if (err.message.match(/Failed to fetch/)) {
-                    alert("The server cannot be reached. Did you start it?");
-                } else {
-                    alert(`Something went wrong when challenging the player: ${err.message}`);
-                }
+                console.log(err);
+                alert(`Something went wrong when challenging the player.`);
             });
     }
 
@@ -210,7 +204,7 @@ class Lobby extends React.Component {
             })
             .catch(err => {
                 console.log(err);
-                alert("Something went wrong when getting the game: " + err.msg);
+                alert("Something went wrong when getting the game.");
             })
     }
 
@@ -255,7 +249,7 @@ class Lobby extends React.Component {
             })
             .catch(err => {
                 console.log(err);
-                alert("Something went wrong fetching the users: " + err);
+                alert("Something went wrong fetching the users.");
             });
     }
 
