@@ -53,6 +53,10 @@ const ItemDiv = styled.div`
 class GodSelect extends React.Component {
     constructor(props) {
         super(props);
+        this.state = {
+            god1toTest: 'APPOLLO',
+            god2toTest: 'HERMES'
+        }
     }
 
     getGods() {
@@ -166,10 +170,18 @@ class GodSelect extends React.Component {
                         <Button
                             width="50%"
                             onClick={() => {
-                                this.selectHero("APOLLO")
+                                this.selectHero(this.state.god1toTest)
                             }}
                         >
-                            Test if choosing a god works (APOLLO)
+                            Test if choosing a god works (${this.state.god1toTest})
+                        </Button>
+                        <Button
+                            width="50%"
+                            onClick={() => {
+                                this.selectHero(this.state.god2toTest)
+                            }}
+                        >
+                            Test if choosing a god works (${this.state.god2toTest})
                         </Button>
                     </ButtonContainer>
                 </BaseContainer>
