@@ -469,7 +469,27 @@ class Ingame extends React.Component {
                 });
         }
         else {
-            this.props.history.push('/game');
+            //todo make comments whats happening
+            fetch(`${getDomain()}/games/${this.state.gameId}/players?playerId=${localStorage.getItem('id')}`, {
+                method: "DELETE",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+            })
+                .then(response => {
+                    console.log(response);
+                    console.log(response.json());
+                    if(!response.ok) { //todo backend bug fix.
+                        throw response
+                    }
+                    else {
+                        this.props.history.push('/game');
+                    }
+                })
+                .catch(err => {
+                    console.log(err);
+                    alert("Something went wrong when cancelling the game.");
+                });
         }
     }
 
@@ -664,6 +684,7 @@ class Ingame extends React.Component {
     /*    ---------- -------------------------------------------
     ---------------------------  MOUNT & RENDER  -------------------------------+
           ------------------------------------------------------*/
+    //todo stop calling once game is finished.
     componentDidMount() {
         this.interval = setInterval(() => this.getGame() , 1000); //to trigger reloading
     }
