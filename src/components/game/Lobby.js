@@ -80,11 +80,14 @@ class Lobby extends React.Component {
     constructor() {
         super();
         this.state = {
-            users1: null,
+            users1: [],
             profileUser: null,
-            gameStatus: null, // 'running, 'opponent' or 'challenger' to redirect
+
+            gameId: null,
+            gameStatus: null, // 'CHALLENGED' or 'CHALLENGER' or 'RUNNING'
+            gameType: null, //'BASIC' OR 'GODGAME'
+            opponentName: null
         };
-        this.findGame();
         this.getUsers();
     }
 
@@ -131,7 +134,6 @@ class Lobby extends React.Component {
             });
     }
 
-    //todo check if it is possible to challenge opponent (or he's ingame / challenged)
     ChallengeEnemy(gameType, opponentId) {
         fetch(`${getDomain()}/games?ownerId=${localStorage.getItem('id')}&opponentId=${opponentId}`, {
             method: "POST",
@@ -143,16 +145,11 @@ class Lobby extends React.Component {
                 gameType: gameType
             })
         })
-            /*
-            .then( game => {
-                console.log(game);
-                console.log(game.toString())
-                console.log(game.id)
-            })*/
 
             .then(response => {
                 if (response.ok) {
-                    this.findGame()
+                    console.log(response.json());
+                    this.getUsers() //todo convert json instead of calling again.
                 }
                 else {
                     throw response
@@ -175,32 +172,35 @@ class Lobby extends React.Component {
         this.ChallengeEnemy('GODPOWER', opponentId)
     }
 
-    findGame() {
-        fetch(`${getDomain()}/games`, {
+    //updated the GameInfos if the user is in a game.
+    updateGameData() {
+        fetch(`${getDomain()}/games/${this.state.gameId}`, {
             method: "GET",
         })
             .then(response => {
-                if (response.ok) {
+                if(response.ok) {
                     response.json()
-                        .then(async games => {
-                            console.log(games);
-                            for (let i in games) {
-                                if (games.hasOwnProperty(i)) {
-                                    //alert(games[i]['id']);
-                                    if (games[i]['ownerToken'] === localStorage.getItem('token')) {
-                                        if (games[i]['status'] === 'RUNNING') {
-                                            this.setState({gameStatus: 'running'}) //todo possibly needs to redirect to god select
-                                        } else if (games[i]['status'] === 'PENDING') {
-                                            this.setState({gameStatus: 'challenger'});
-                                        }
-                                    } else if (String(games[i]['challengedUserId']) === localStorage.getItem('id')) {
-                                        if (games[i]['status'] === 'RUNNING') {
-                                            this.setState({gameStatus: 'running'}) //todo possibly needs to redirect to god select
-                                        } else if (games[i]['status'] === 'PENDING') {
-                                            this.setState({gameStatus: 'opponent'});
-                                        }
-                                    }
+                        .then(game => {
+                            if (game['status'] === 'DELETED' || game['status'] === 'FINISHED') {
+                                this.setState({gameStatus: null, gameType: null, gameId: null})
+                            }
+                            else if (game['status'] === 'RUNNING') {
+                                this.setState({gameStatus: game['status'], gameType: game['gameType']})
+                            }
+                            else if(game['status'] === 'PENDING') {
+                                if (game['challengedUserId'].toString() === localStorage.getItem('id').toString()) {
+                                    this.getName(null, game['ownerToken']);
+                                    this.setState({gameStatus: 'CHALLENGED', gameType: game['gameType']})
                                 }
+                                else {
+                                    this.getName(game['challengedUserId']);
+                                    this.setState({gameStatus: 'CHALLENGER', gameType: game['gameType']})
+                                }
+                            }
+                            else {
+                                //There should be something left but just to make sure
+                                console.log("updateGameData() Error, this shouldn't happen");
+                                this.setState({gameStatus: null, gameType: null, gameId: null})
                             }
                         })
                 }
@@ -209,14 +209,38 @@ class Lobby extends React.Component {
                 }
             })
             .catch(err => {
-                if (err.message.match(/Failed to fetch/)) {
-                    alert("The server cannot be reached. Did you start it?");
-                } else {
-                    alert(`Something went wrong when checking if the user has been challenged: ${err.message}`);
-                }
-            });
+                console.log(err);
+                alert("Something went wrong when getting the game: " + err.msg);
+            })
     }
 
+    //checks if the user is in a game from the user1-List
+    getGame() {
+        this.state.users1.forEach(item => {
+            if (item['id'].toString() === localStorage.getItem('id').toString()) {
+                this.setState({gameId: item['challengedInGame']});
+            }
+        })
+    }
+
+    //checks the name of the opponent from the user1-List
+    //You need to give the id and/or the token
+    getName(id = null, token = null) {
+        if(id != null) {
+            id = id.toString()
+        }
+        if(token != null) {
+            token = token.toString()
+        }
+        this.state.users1.forEach(item => {
+            if (item['id'].toString() === id || item['token'] === token) {
+                console.log('Opponent name found!');
+                this.setState({opponentName: item['username']});
+            }
+        })
+    }
+
+    //updates all users and check if you are in a game.
     getUsers() {
         fetch(`${getDomain()}/users`, {
             method: "GET"
@@ -227,6 +251,7 @@ class Lobby extends React.Component {
                 const userList1 = users._embedded.userList;
 
                 this.setState({ users1: userList1 });
+                this.getGame();
             })
             .catch(err => {
                 console.log(err);
@@ -235,11 +260,11 @@ class Lobby extends React.Component {
     }
 
     ChallengeButton(user) {
-        if (localStorage.getItem("token") !== user.token) {
+        if (localStorage.getItem("token") !== user.token && user.status === "ONLINE") {
             return (
                 <PopupContainer>
                     <Popup trigger={<Button width="100%"
-                                            disabled={user.status !== "ONLINE"}>
+                                            disabled={user.challengedInGame !== null}>
                         Challenge </Button>}
                            position="left center"
                            contentStyle={{
@@ -273,7 +298,14 @@ class Lobby extends React.Component {
     }
 
     componentDidMount() {
-        this.interval = setInterval(() => {this.findGame(); this.getUsers()}, 1000); //to trigger reloading
+        this.interval = setInterval(() => {
+            if(this.state.gameId == null) {
+                this.getUsers();
+            }
+            else {
+                this.updateGameData();
+            }
+        }, 500); //to trigger reloading
     }
 
     componentWillUnmount() { //to prevent errors when constantly reloading
@@ -281,18 +313,37 @@ class Lobby extends React.Component {
     }
 
     render() {
-        if (this.state.profileUser !== null) {
+        //Edit Profile
+        if (this.state.profileUser != null) {
             return <Profile user={this.state.profileUser}/>;
         }
 
-        if (this.state.gameStatus === 'running') {
-            this.props.history.push('/game/ingame');
+        //Game related
+        if (this.state.gameId != null && this.state.gameStatus == null){
+            this.updateGameData();
         }
-        else if (this.state.gameStatus === 'opponent') {
-            return <WaitingScreenOpponent/>;
+
+        if (this.state.gameStatus === 'RUNNING') {
+            if (this.state.gameType === 'BASIC') {
+                this.props.history.push('/game/ingame');
+            }
+            else {
+                this.props.history.push('/game/godSelect');
+            }
         }
-        else if (this.state.gameStatus === 'challenger') {
-            return <WaitingScreenChallenger/>;
+        else if (this.state.gameStatus === 'CHALLENGED') {
+            return <WaitingScreenOpponent
+                gameId={this.state.gameId}
+                gameType={this.state.gameType}
+                opponentName={this.state.opponentName}
+            />;
+        }
+        else if (this.state.gameStatus === 'CHALLENGER') {
+            return <WaitingScreenChallenger
+                gameId={this.state.gameId}
+                gameType={this.state.gameType}
+                opponentName={this.state.opponentName}
+            />;
         }
 
 

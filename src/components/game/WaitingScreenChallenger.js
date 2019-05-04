@@ -21,20 +21,17 @@ import {getDomain} from "../../helpers/getDomain";
  * @Class
  */
 
-//todo all these requests need to be reworked
 class WaitingScreenChallenger extends React.Component {
-    constructor() {
-        super();
+    constructor(props) {
+        super(props);
         this.state = {
-            opponentName: null, //todo change from Token to actual Name
-            gameType: null,
-            gameId: null,
-            gameStatus: "PENDING"
+            opponentName: this.props.opponentName,
+            gameType: this.props.gameType,
+            gameId: this.props.gameId
         };
-        this.findGame();
     }
 
-    //todo check if this is even still possible. Maybe with a workaround?
+    //cancels the Challenge.
     cancelChallenge() {
         fetch(`${getDomain()}/games/${this.state.gameId}?userId=${localStorage.getItem('id')}`, {
             method: "DELETE",
@@ -46,11 +43,7 @@ class WaitingScreenChallenger extends React.Component {
             })
         })
             .then(response => {
-                console.log(response);
-                if(response.ok) {
-                    this.getGameStatus();
-                }
-                else {
+                if(!response.ok) {
                     throw response
                 }
             })
@@ -60,96 +53,10 @@ class WaitingScreenChallenger extends React.Component {
             });
     }
 
-    //fetch ALL games and find the first one where you challenged someone
-    //on success: update the this.state.gameXX
-    //on failure: this.state.gameId = 0 and this.state.gameState = 'DELETED'
-    findGame() {
-        fetch(`${getDomain()}/games`, {
-            method: "GET",
-        })
-            .then(response => {
-                if (response.ok) {
-                    response.json()
-                        .then(async games => {
-                            console.log(games);
-                            for (let i in games) {
-                                if (games.hasOwnProperty(i)) {
-                                    if (String(games[i]['ownerToken']) === localStorage.getItem('token')) {
-                                        if (games[i]['status'] === 'PENDING') {
-                                            let game = games[i];
-                                            this.setState({gameType: game.gameType, gameStatus: game.status,
-                                                opponentName: game.ownerToken, gameId: game.id}); //todo change from token to name
-                                            return;
-                                        }
-                                    }
-                                }
-                            }
-                            // in case the game got instantly abandoned.
-                            this.setState({gameStatus: 'DELETED', gameId: 0});
-                        })
-                }
-                else {
-                    throw response
-                }
-            })
-            .catch(err => {
-                if (err.message.match(/Failed to fetch/)) {
-                    alert("The server cannot be reached. Did you start it?");
-                } else {
-                    alert(`Something went wrong when checking if the user has been challenged: ${err.message}`);
-                }
-            });
-    }
-
-    getGameStatus() {
-        fetch(`${getDomain()}/games/${this.state.gameId}`, {
-            method: "GET",
-        })
-            .then(response => {
-                if(response.ok) {
-                    response.json()
-                        .then(game => {
-                            this.setState({gameStatus: game.status})
-                        })
-                }
-                else {
-                    throw response
-                }
-            })
-            .catch(err => {
-                console.log(err);
-                alert("Something went wrong when cancelling the challenge: " + err.msg);
-            })
-    }
-
-    /**
-     * componentDidMount() is invoked immediately after a component is mounted (inserted into the tree).
-     * Initialization that requires DOM nodes should go here.
-     * If you need to load data from a remote endpoint, this is a good place to instantiate the network request.
-     * You may call setState() immediately in componentDidMount().
-     * It will trigger an extra rendering, but it will happen before the browser updates the screen.
-     */
     componentDidMount() {
-        this.interval = setInterval(() => this.getGameStatus(), 1000); //to trigger reloading
-    }
-
-    componentWillUnmount() { //to prevent errors when constantly reloading
-        clearInterval(this.interval);
     }
 
     render() {
-        if(this.state.gameStatus === 'RUNNING') {
-            if(this.state.gameType === 'GODPOWER') {
-                this.props.history.push('/game/godSelect');
-            }
-            else {
-                this.props.history.push('/game/ingame');
-            }
-        }
-        else if(this.state.gameStatus === 'DELETED') {
-            this.props.history.push('/game');
-        }
-
         return (
             <BaseContainer>
                 <SantoriniLogo/>
