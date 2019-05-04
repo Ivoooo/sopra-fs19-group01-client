@@ -56,18 +56,20 @@ class GodSelect extends React.Component {
         this.state = {
             god1toTest: 'APPOLLO',
             god2toTest: 'HERMES',
-
+            currentIndex: 0,
             firstGod: null,
         }
+
     }
 
     getGods() {
         return GodList.map((God) => (
             <ItemDiv>
                 <GodCard
-                    className={"testclass"}
+                    className={God.name}
                     god={God}
                     onGodClick={() => this.onGodClick(God.name)}
+                    selected={this.state.firstGod === God.name}
                 />
             </ItemDiv>
             ))
@@ -161,7 +163,7 @@ class GodSelect extends React.Component {
                     <FormContainer>
                         <Form>
                             <TitleNew>Select your god!</TitleNew>
-                            /*<CarouselDiv>
+                            <CarouselDiv>
                                 <ButtonNew onClick={() => this.Carousel._slidePrev()}>L</ButtonNew>
                                 <SubDiv>
                                     <AliceCarousel
@@ -172,12 +174,13 @@ class GodSelect extends React.Component {
                                             paddingLeft: 10,
                                             paddingRight: 10,
                                         }}
+                                        onSlideChanged={(e) => { this.setState({ currentIndex: e.item })}}
+                                        startIndex={this.state.currentIndex}
                                         ref={(el) => (this.Carousel = el)}
                                     />
                                 </SubDiv>
                                 <ButtonNew onClick={() => this.Carousel._slideNext()}>R</ButtonNew>
-                            </CarouselDiv>*/
-                            {this.getGods()}
+                            </CarouselDiv>
                         </Form>
                     </FormContainer>
                     <ButtonContainer>
