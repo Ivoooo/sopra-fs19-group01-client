@@ -44,6 +44,7 @@ class Login extends React.Component {
    * If the request is successful, a new user is returned to the front-end and its token is stored in the localStorage.
    */
 
+  //todo too many key types are allowed. Also update it in the Register Page.
   //returns True if the string only contains letters and numbers.
   static onlyLetters(str) {
       return str.match("^[A-z0-9]+$");

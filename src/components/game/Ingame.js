@@ -95,7 +95,7 @@ class Ingame extends React.Component {
             workersPlayer2: [this.state.player2['workerList'][0], this.state.player2['workerList'][1]]
         });
 
-        this.getNextMove();
+        this.getNextMeshes();
     }
 
     //on success: update the this.state.gameId
@@ -153,96 +153,6 @@ class Ingame extends React.Component {
             })
     }
 
-    //returns true if the coordinates of the worker are in range
-    static validCoordinates(worker) {
-        return 0 <= worker['x'] && worker['x'] < 5 && 0 <= worker['y'] && worker['y'] < 5;
-    }
-
-    //Sets the next possible moves into state.allowedMeshes & state.possibleMoves.
-    getNextMove() {
-        if ((this.state.currentPlayer.toString() === localStorage.getItem('id')) && this.state.godSelected
-                && this.state.gameStatus === 'RUNNING') {
-
-            if (this.state.workersPlaced) {
-                if (!this.state.turnStarted) {
-                    //this.setState({allowedMeshes: []});
-                    let meshes = [];
-                    let possible = [];
-                    if (this.state.nextTurn.length === 1 && this.state.nextTurn[0] === 'FINISH') {
-                        this.finishTurn();
-                        return;
-                    }
-                    if (this.state.nextTurn.includes('MOVE')) {
-                        this.updateWorker1Moves();
-                        this.updateWorker2Moves();
-                        console.log(this.state.worker1Moves);
-                        console.log(this.state.worker2Moves);
-                        if (this.state.worker1Moves.length !== 0) {
-                            meshes.push(this.workerMesher(this.state.player1['workerList'][0]));
-                            possible.push(this.state.player1['workerList'][0]);
-                        }
-                        if (this.state.worker2Moves.length !== 0) {
-                            meshes.push(this.workerMesher(this.state.player1['workerList'][1]));
-                            possible.push(this.state.player1['workerList'][1]);
-                        }
-                    }
-
-                    if (this.state.nextTurn.includes('BUILD')) {
-                        this.updateBuilds(); //todo there a god that can move before building or use the other one to build?
-                        this.state.workerBuilds.forEach(item => {
-                            meshes.push(this.moveMesher(item));
-                            possible.push(item);
-                        });
-                    }
-                    this.setState({possibleMoves: possible});
-                    this.setState({allowedMeshes: meshes});
-                }
-            } else {
-                //check if all the workers still haven't been placed.
-                let a = [this.state.player1['workerList'][0]];
-                a.push(this.state.player1['workerList'][1]);
-                a.push(this.state.player2['workerList'][0]);
-                a.push(this.state.player2['workerList'][1]);
-
-                let placed = true;
-                a.forEach(item => {
-                    if (!Ingame.validCoordinates(item)) {
-                        placed = false;
-                    }
-                });
-                //they have been placed
-                if (placed) {
-                    this.setState({workersPlaced: true});
-                    this.getNextMove()
-                } else {
-                    //placing-phase:
-                    this.setState({nextTurn: ['PLACE']});
-
-                    //figuring out click-able Meshes
-                    let worker1 = this.state.player1['workerList'][0];
-                    let worker2 = this.state.player1['workerList'][1];
-                    let worker3 = this.state.player2['workerList'][0];
-                    let worker4 = this.state.player2['workerList'][1];
-                    let meshes = [];
-                    let possible = [];
-                    this.state.field.forEach(item => {
-                        //if there is no worker on that tile.
-                        if ((worker1['x'] !== item['x'] || worker1['y'] !== item['y']) &&
-                            (worker2['x'] !== item['x'] || worker2['y'] !== item['y']) &&
-                            (worker3['x'] !== item['x'] || worker3['y'] !== item['y']) &&
-                            (worker4['x'] !== item['x'] || worker4['y'] !== item['y'])) {
-                            meshes.push(Ingame.buildingMesher(item));
-                            possible.push(item);
-                        }
-                    });
-                    this.setState({possibleMoves: possible});
-                    this.setState({allowedMeshes: meshes});
-                }
-            }
-        } else {
-            this.setState({allowedMeshes: [], possibleMoves: []})
-        }
-    }
 
     /*    ---------- -------------------------------------------
     --------------------------- API FUNCTIONS    -------------------------------+
@@ -256,11 +166,11 @@ class Ingame extends React.Component {
             .then(response => {
                 if(response.ok) {
                     response.json()
-                    .then(data => {
-                        console.log("data");
-                        console.log(data);
-                        return data;
-                    })
+                        .then(data => {
+                            console.log("data");
+                            console.log(data);
+                            return data;
+                        })
                 }
                 else {
                     throw response;
@@ -491,6 +401,134 @@ class Ingame extends React.Component {
         }
     }
 
+
+
+    /*    ---------- -------------------------------------------
+    ---------------------------   UPDATE MESHES  -------------------------------+
+          ------------------------------------------------------*/
+
+    //returns true if the coordinates of the worker are in range
+    static validCoordinates(worker) {
+        return 0 <= worker['x'] && worker['x'] < 5 && 0 <= worker['y'] && worker['y'] < 5;
+    }
+
+    //Sets the next possible moves into state.allowedMeshes & state.possibleMoves.
+    getNextMeshes() {
+        //If it's my turn, the game is running and the gods are selected.
+        if ((this.state.currentPlayer.toString() === localStorage.getItem('id')) && this.state.godSelected
+                && this.state.gameStatus === 'RUNNING') {
+
+            if (this.state.workersPlaced) {
+                if (!this.state.turnStarted) {
+                    //this.setState({allowedMeshes: [], possibleMoves: []}); todo check if this would boost or worsen performance.
+                    let meshes = [];
+                    let possible = [];
+                    if (this.state.nextTurn.length === 1 && this.state.nextTurn[0] === 'FINISH') {
+                        this.finishTurn();
+                        return;
+                    }
+                    if (this.state.nextTurn.includes('MOVE')) { //a.push(...this.dubby());
+                        let a = this.movingPhaseMeshes();
+                        meshes.push(...a[0]);
+                        possible.push(...a[1]);
+                    }
+
+                    if (this.state.nextTurn.includes('BUILD')) {
+                        let b = this.buildingPhaseMeshes();
+                        meshes.push(...b[0]);
+                        possible.push(...b[1]);
+                    }
+                    this.setState({possibleMoves: possible}); //todo check if they can be updated at the same time. (And performance wise it's better?)
+                    this.setState({allowedMeshes: meshes});
+                }
+            } else {
+                this.placingPhaseMeshes()
+            }
+        } else {
+            this.setState({allowedMeshes: [], possibleMoves: []})
+        }
+    }
+
+    //Returns the correct Meshes for the Moving phase.
+    //returns in the style of [possibleMoves, allowedMeshes]
+    movingPhaseMeshes() {
+        let meshes = [];
+        let possible = [];
+        this.updateWorker1Moves();
+        this.updateWorker2Moves();
+        console.log(this.state.worker1Moves);
+        console.log(this.state.worker2Moves);
+        if (this.state.worker1Moves.length !== 0) {
+            meshes.push(this.workerMesher(this.state.player1['workerList'][0]));
+            possible.push(this.state.player1['workerList'][0]);
+        }
+        if (this.state.worker2Moves.length !== 0) {
+            meshes.push(this.workerMesher(this.state.player1['workerList'][1]));
+            possible.push(this.state.player1['workerList'][1]);
+        }
+        return [meshes, possible];
+    }
+
+    //Returns the correct Meshes for the Building phase.
+    //returns in the style of [possibleMoves, allowedMeshes]
+    buildingPhaseMeshes() {
+        let meshes = [];
+        let possible = [];
+        this.updateBuilds();
+        this.state.workerBuilds.forEach(item => {
+            meshes.push(this.moveMesher(item));
+            possible.push(item);
+        });
+        return [meshes, possible];
+    }
+
+    //If in placing phase:
+    //Sets the next possible moves into state.allowedMeshes & state.possibleMoves.
+    //Otherwise this.getNextMeshes() is called.
+    placingPhaseMeshes() {
+        //todo first part can be made more efficient (don't push into a) or change worker1-4 below
+        //check if all the workers still haven't been placed.
+        let a = [this.state.player1['workerList'][0]];
+        a.push(this.state.player1['workerList'][1]);
+        a.push(this.state.player2['workerList'][0]);
+        a.push(this.state.player2['workerList'][1]);
+
+        let placed = true;
+        a.forEach(item => {
+            if (!Ingame.validCoordinates(item)) {
+                placed = false;
+            }
+        });
+        //they have been placed
+        if (placed) {
+            this.setState({workersPlaced: true});
+            this.getNextMeshes()
+        } else {
+            //placing-phase:
+            this.setState({nextTurn: ['PLACE']});
+
+            //figuring out click-able Meshes
+            let worker1 = this.state.player1['workerList'][0];
+            let worker2 = this.state.player1['workerList'][1];
+            let worker3 = this.state.player2['workerList'][0];
+            let worker4 = this.state.player2['workerList'][1];
+            let meshes = [];
+            let possible = [];
+            this.state.field.forEach(item => {
+                //if there is no worker on that tile.
+                if ((worker1['x'] !== item['x'] || worker1['y'] !== item['y']) &&
+                    (worker2['x'] !== item['x'] || worker2['y'] !== item['y']) &&
+                    (worker3['x'] !== item['x'] || worker3['y'] !== item['y']) &&
+                    (worker4['x'] !== item['x'] || worker4['y'] !== item['y'])) {
+                    meshes.push(Ingame.buildingMesher(item));
+                    possible.push(item);
+                }
+            });
+            this.setState({possibleMoves: possible});
+            this.setState({allowedMeshes: meshes});
+        }
+    }
+
     /*    ---------- -------------------------------------------
     ---------------------------   GRAPHICAL FUNCTIONS  -------------------------------+
           ------------------------------------------------------*/
@@ -514,7 +552,7 @@ class Ingame extends React.Component {
     }
 
     onFieldClick(fieldMesh) {
-        if(this.state.nextTurn.includes("PLACE") || this.state.nextTurn === []) { //todo delete === []? What happens when the game is over?
+        if(this.state.nextTurn.includes("PLACE")) {
             //delete this:
             let [x,y] = Ingame.buildingParser(fieldMesh);
             this.place(x,y);
@@ -529,6 +567,7 @@ class Ingame extends React.Component {
         }
     }
 
+    //todo add a global cooldown so spamclicking doesn't work.
     onGeneralClick(fieldMesh) {
         if (fieldMesh.substr(5) === 'button') {
             this.onFieldClick(fieldMesh);
@@ -599,7 +638,6 @@ class Ingame extends React.Component {
             console.log('ignoring clicks on:', mesh.name, this.state)
         }
     }
-
 
     //Function to highlight all objects with possible interaction on hover
     onScenePointerMove(pointerInfo, scene) {
