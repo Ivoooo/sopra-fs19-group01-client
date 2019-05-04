@@ -140,16 +140,37 @@ class GodSelect extends React.Component {
     //---------------- GOD RELATED FUNCTIONS ---------------------------
     //gives the god cards.
     getGods() {
-        return GodList.map((God) => (
-            <ItemDiv>
-                <GodCard
-                    className={God.name}
-                    god={God}
-                    onGodClick={() => this.onGodClick(God.name)}
-                    selected={this.state.firstGod === God.name}
-                />
-            </ItemDiv>
+        if (this.props.gods.length === 0) {
+            return GodList.map((God) => (
+                <ItemDiv>
+                    <GodCard
+                        className={God.name}
+                        god={God}
+                        onGodClick={() => this.onGodClick(God.name)}
+                        selected={this.state.firstGod !== God.name}
+                    />
+                </ItemDiv>
             ))
+        }
+        else {
+            let GodListShort = [];
+            for (let i = 0, l = GodList.length; i < l; i++) {
+                let God = GodList[i];
+                if (this.props.gods.includes(God.name)) {
+                    GodListShort.push(God)
+                }
+            }
+            return GodListShort.map((God) => (
+                <ItemDiv>
+                    <GodCard
+                        className={God.name}
+                        god={God}
+                        onGodClick={() => this.onGodClick(God.name)}
+                        selected={this.state.firstGod !== God.name}
+                    />
+                </ItemDiv>
+            ))
+        }
     }
 
     //todo not 2 times the same
