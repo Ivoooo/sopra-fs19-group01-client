@@ -578,16 +578,11 @@ class Ingame extends React.Component {
     }
 
     //Function that gets the level of a building in the field (to render things on top of the building)
-    GetLevelAtCord(x, y) {
-        let buildings = this.state.field.map( building => { return new Building(building)});
-        //todo pretty sure this for-loop can just solved using math (5*x + y -1)
-        for (let i = 0, l = buildings.length; i < l; i++) {
-            let building = buildings[i];
-            if (building.x === x && building.y === y) {
-                return building.level;
-            }
+    GetLevelAtCord(y, x) { //no idea at all why y and x need to be swapped - Ivo
+        if (0 <= 5*x+y && 5*x+y < 25) {
+            return this.state.field[5*x+y].level;
         }
-        return 0; //in case they are at -1/-1 (not placed yet)
+        return 0;
     }
 
     //Converts the JSON worker data into the mesh ('3/3l2id5' or '-1/-1l0id5')
@@ -697,7 +692,8 @@ class Ingame extends React.Component {
 
     //displays a finish Turn button IF it is needed. (Only 1 god I think.)
     displayFinishTurn() {
-        if (this.state.nextTurn.length > 1 && this.state.nextTurn.includes('FINISH')) {
+        if (this.state.nextTurn.length > 1 && this.state.nextTurn.includes('FINISH') &&
+                this.state.currentPlayer.toString() === localStorage.getItem('id')) {
             return(
                 <Button
                     width="50%"
