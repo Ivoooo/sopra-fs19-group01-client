@@ -44,7 +44,8 @@ class Ingame extends React.Component {
             nextTurn: ['BUILD'],
             gods: [],
 
-            godSelected: false,
+            firstTime: true, //loading the first time, for componentDidMount
+            godSelected: false, //once the god have been selected it's true
             workersPlaced: false, // True once all workers have been placed.
 
 
@@ -80,7 +81,8 @@ class Ingame extends React.Component {
     //converts the game JSON response of the API into the state.
     gameJSONtoState(game) {
         console.log(game);
-        this.setState({gameId: game['id'], gameType: game['gameType'], gameStatus: game['status'],
+        //todo gods isn't needed I think
+        this.setState({gameType: game['gameType'], gameStatus: game['status'],
             currentPlayer: game['currentPlayer'], actionHistory: game['actionHistory'], fieldId: game['field']['ide'],
             field: game['field']['field'], nextTurn: game['legalActions'], gods: game['gods']});
         if(game['players'][0]['id'].toString() === localStorage.getItem('id')) {
@@ -686,6 +688,10 @@ class Ingame extends React.Component {
           ------------------------------------------------------*/
     //todo stop calling once game is finished.
     componentDidMount() {
+        if (this.firstTime) {
+            this.getGame();
+            this.setState({firstTime: false})
+        }
         this.interval = setInterval(() => this.getGame() , 1000); //to trigger reloading
     }
 
@@ -700,6 +706,8 @@ class Ingame extends React.Component {
         }
         else if(!this.state.godSelected) {
             if (!this.checkGodSelect()) {
+                this.props.history.push('/game/godSelect');
+                /*
                 return <GodSelect
                     player1={this.state.player1}
                     player2={this.state.player2}
@@ -707,6 +715,7 @@ class Ingame extends React.Component {
                     gameId={this.state.gameId}
                     gods={this.state.gods}
                 />;
+                */
             }
         }
 

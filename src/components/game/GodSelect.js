@@ -54,14 +54,91 @@ class GodSelect extends React.Component {
     constructor(props) {
         super(props);
         this.state = {
-            god1toTest: 'APPOLLO',
-            god2toTest: 'HERMES',
             currentIndex: 0,
             firstGod: null,
-        }
 
+            //game Stats
+            gameId: 0,
+            currentPlayer: 0,
+            gods: [],
+            player1: null,
+            player2: null
+        };
+
+        this.findGame();
     }
 
+    // ---------------------- UPDATE GAME FUNCTIONS ----------------------
+    //converts the game JSON response of the API into the state.
+    gameJSONtoState(game) {
+        console.log(game);
+        this.setState({gameStatus: game['status'], currentPlayer: game['currentPlayer'], gods: game['gods']});
+        if(game['players'][0]['id'].toString() === localStorage.getItem('id')) {
+            this.setState({player1: game['players'][0], player2: game['players'][1]});
+        }
+        else {
+            this.setState({player1: game['players'][1], player2: game['players'][0]});
+        }
+    }
+
+    //use this to continuously update the local gameState
+    //needs the game ID and then finds the rest.
+    getGame() {
+        fetch(`${getDomain()}/games/${this.state.gameId}`, {
+            method: "GET",
+        })
+            .then(response => {
+                if(response.ok) {
+                    response.json()
+                        .then(game => this.gameJSONtoState(game))
+                }
+                else {
+                    throw response
+                }
+            })
+            .catch(err => {
+                console.log(err);
+                alert("Something went wrong when getting the game.");
+            })
+    }
+
+    //on success: update the this.state.gameId
+    //on failure: this.state.gameId = 0 and this.state.gameState = 'DELETED'
+    findGame() {
+        fetch(`${getDomain()}/users/${localStorage.getItem('id')}`, {
+            method: "GET",
+        })
+            .then(response => {
+                console.log(response);
+                if (response.ok) {
+                    response.json()
+                        .then(data => {
+                            console.log(data);
+                            if(data['challengedInGame'] != null) {
+                                this.setState({gameId: data['challengedInGame']});
+                            }
+                            else {
+                                // in case the game got  abandoned.
+                                this.setState({gameStatus: 'DELETED', gameId: 0});
+                            }
+                        })
+                }
+                else {
+                    throw response
+                }
+            })
+            .catch(err => {
+                if (err.message.match(/Failed to fetch/)) {
+                    alert("The server cannot be reached. Did you start it?");
+                } else {
+                    alert(`Something went wrong when checking if the user has been challenged: ${err.message}`);
+                }
+            });
+    }
+
+
+    //---------------- GOD RELATED FUNCTIONS ---------------------------
+    //gives the god cards.
     getGods() {
         return GodList.map((God) => (
             <ItemDiv>
@@ -75,8 +152,10 @@ class GodSelect extends React.Component {
             ))
     }
 
+    //todo not 2 times the same
+    //if you click on a god card
     onGodClick(name) {
-        if (this.props.gods.length !== 0) {
+        if (this.state.gods.length !== 0) {
             this.selectHero(name);
         }
         else if(this.state.firstGod == null) {
@@ -87,8 +166,9 @@ class GodSelect extends React.Component {
         }
     }
 
+    //selects the two heroes from the 10 original
     selectHeroes(god) {
-        fetch(`${getDomain()}/games/${this.props.gameId}/gods`, {
+        fetch(`${getDomain()}/games/${this.state.gameId}/gods`, {
             method: "POST",
             headers: {
                 "Content-Type": "application/json"
@@ -109,8 +189,9 @@ class GodSelect extends React.Component {
             });
     }
 
+    //selects the hero you want to play from the 2 given by the opponent.
     selectHero(god) {
-        fetch(`${getDomain()}/games/${this.props.gameId}/gods?playerId=${localStorage.getItem('id')}`, {
+        fetch(`${getDomain()}/games/${this.state.gameId}/gods?playerId=${localStorage.getItem('id')}`, {
             method: "PUT",
             headers: {
                 "Content-Type": "application/json"
@@ -130,8 +211,18 @@ class GodSelect extends React.Component {
             });
     }
 
+    //checks if both players have selected a god.
+    checkGodSelect() {
+        if(this.state.player1 != null && this.state.player2 != null && this.state.currentPlayer != null) { //once they mounted.
+            if(this.state.player1['god'] !== null && this.state.player2['god'] !== null) {
+                this.props.history.push('/game/ingame');
+            }
+        }
+    }
+
+    //todo update this (ivo)
     leaveGame() {
-        fetch(`${getDomain()}/games/${this.props.gameId}?userId=${localStorage.getItem('id')}`, {
+        fetch(`${getDomain()}/games/${this.state.gameId}?userId=${localStorage.getItem('id')}`, {
             method: "DELETE",
             headers: {
                 "Content-Type": "application/json"
@@ -153,10 +244,29 @@ class GodSelect extends React.Component {
             });
     }
 
+    // ------------------------ CONSTANT UPDATE FUNCTIONS ------------------------
+
+    componentDidMount() {
+        this.interval = setInterval(() => this.getGame() , 1000); //to trigger reloading
+    }
+
+    componentWillUnmount() { //to prevent errors when constantly reloading
+        clearInterval(this.interval);
+    }
+
+
     render() {
-        //the opponent is picking
-        if((this.props.currentPlayer.toString() === localStorage.getItem('id') && this.props.gods.length === 0)
-            || (this.props.currentPlayer.toString() !== localStorage.getItem('id') && this.props.gods.length !== 0)) {
+        if(this.state.gameStatus === 'PENDING' || this.state.gameStatus === 'DELETED') {
+            this.props.history.push('/game');
+        }
+
+        //redirects if the gods have been selected.
+        this.checkGodSelect();
+
+
+        if((this.state.currentPlayer.toString() === localStorage.getItem('id') && this.state.gods.length === 0)
+            || (this.state.currentPlayer.toString() !== localStorage.getItem('id') && this.state.gods.length !== 0)) {
+            //Your time to pick
             return (
                 <BaseContainer>
                     <SantoriniLogo/>
@@ -183,24 +293,6 @@ class GodSelect extends React.Component {
                             </CarouselDiv>
                         </Form>
                     </FormContainer>
-                    <ButtonContainer>
-                        <Button
-                            width="50%"
-                            onClick={() => {
-                                this.selectHero(this.state.god1toTest)
-                            }}
-                        >
-                            Test if choosing a god works (${this.state.god1toTest})
-                        </Button>
-                        <Button
-                            width="50%"
-                            onClick={() => {
-                                this.selectHero(this.state.god2toTest)
-                            }}
-                        >
-                            Test if choosing a god works (${this.state.god2toTest})
-                        </Button>
-                    </ButtonContainer>
                 </BaseContainer>
             );
         }
