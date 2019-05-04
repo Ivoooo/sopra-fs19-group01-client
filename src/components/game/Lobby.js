@@ -324,7 +324,12 @@ class Lobby extends React.Component {
         }
 
         if (this.state.gameStatus === 'RUNNING') {
-            this.props.history.push('/game/ingame');
+            if (this.state.gameType === 'BASIC') {
+                this.props.history.push('/game/ingame');
+            }
+            else {
+                this.props.history.push('/game/godSelect');
+            }
         }
         else if (this.state.gameStatus === 'CHALLENGED') {
             return <WaitingScreenOpponent

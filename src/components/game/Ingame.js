@@ -673,14 +673,22 @@ class Ingame extends React.Component {
         }
     }
 
+    //returns true if the gods have been selected
+    //returns false if the gods still need to be decided
     checkGodSelect() {
-        if(this.state.player1 != null && this.state.player2 != null && this.state.currentPlayer != null) { //once they mounted.
-            if(this.state.player1['god'] !== null && this.state.player2['god'] !== null) {
+        if (this.state.godSelected) {
+            return true;
+        }
+        if(this.state.player1 != null && this.state.player2 != null) { //once they mounted.
+            if(this.state.player1['god'] === null || this.state.player2['god'] === null) {
+                return false;
+            }
+            else {
                 this.setState({godSelected: true});
                 return true;
             }
         }
-        return false;
+        return true; //can happen while not mounted yet.
     }
 
     /*    ---------- -------------------------------------------
@@ -704,19 +712,8 @@ class Ingame extends React.Component {
         if(this.state.gameStatus === 'PENDING' || this.state.gameStatus === 'DELETED') {
             this.props.history.push('/game');
         }
-        else if(!this.state.godSelected) {
-            if (!this.checkGodSelect()) {
-                this.props.history.push('/game/godSelect');
-                /*
-                return <GodSelect
-                    player1={this.state.player1}
-                    player2={this.state.player2}
-                    currentPlayer={this.state.currentPlayer}
-                    gameId={this.state.gameId}
-                    gods={this.state.gods}
-                />;
-                */
-            }
+        else if(!this.checkGodSelect()) {
+            this.props.history.push('/game/godSelect');
         }
 
         //game

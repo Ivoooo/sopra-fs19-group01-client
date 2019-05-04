@@ -43,6 +43,7 @@ const SubDiv = styled.div`
   justify-content: center;
   width: 80%
 `;
+
 const ItemDiv = styled.div`
   display: flex;
   flex-direction: row;
@@ -140,7 +141,7 @@ class GodSelect extends React.Component {
     //---------------- GOD RELATED FUNCTIONS ---------------------------
     //gives the god cards.
     getGods() {
-        if (this.props.gods.length === 0) {
+        if (this.state.gods.length === 0) {
             return GodList.map((God) => (
                 <ItemDiv>
                     <GodCard
@@ -156,7 +157,7 @@ class GodSelect extends React.Component {
             let GodListShort = [];
             for (let i = 0, l = GodList.length; i < l; i++) {
                 let God = GodList[i];
-                if (this.props.gods.includes(God.name)) {
+                if (this.state.gods.includes(God.name)) {
                     GodListShort.push(God)
                 }
             }
@@ -173,7 +174,6 @@ class GodSelect extends React.Component {
         }
     }
 
-    //todo not 2 times the same
     //if you click on a god card
     onGodClick(name) {
         if (this.state.gods.length !== 0) {
@@ -183,7 +183,9 @@ class GodSelect extends React.Component {
             this.setState({firstGod: name});
         }
         else if(this.state.firstGod ) {
-            this.selectHeroes(name);
+            if (this.state.firstGod !== name) {
+                this.selectHeroes(name);
+            }
         }
     }
 
@@ -267,6 +269,7 @@ class GodSelect extends React.Component {
 
     // ------------------------ CONSTANT UPDATE FUNCTIONS ------------------------
 
+    //todo when it's your turn update the state only when the user has left (call get user/id -> InChallenge)
     componentDidMount() {
         this.interval = setInterval(() => this.getGame() , 1000); //to trigger reloading
     }
@@ -277,13 +280,13 @@ class GodSelect extends React.Component {
 
 
     render() {
+        //todo check what happens if I remake a game in godselect
         if(this.state.gameStatus === 'PENDING' || this.state.gameStatus === 'DELETED') {
             this.props.history.push('/game');
         }
 
         //redirects if the gods have been selected.
         this.checkGodSelect();
-
 
         if((this.state.currentPlayer.toString() === localStorage.getItem('id') && this.state.gods.length === 0)
             || (this.state.currentPlayer.toString() !== localStorage.getItem('id') && this.state.gods.length !== 0)) {
