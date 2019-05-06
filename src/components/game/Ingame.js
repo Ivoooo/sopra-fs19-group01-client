@@ -53,8 +53,10 @@ class Ingame extends React.Component {
             worker1Builds: [],
             worker2Builds: [],
             workerBuilds: [],
-            workerMovedById: [], //the worker or workers that were moved and now needs to build.
+            workerMovedById: [], //While it's almost always just one selected guy Prometheus can have potentially both..
+                // in the second turn. Also sometimes 'none' can be selected yet (Not sure which heroes this applied to)
             turnStarted: false, //turns to yes when a worker is selected. (So that the fields are clickable and not the worker
+            buildingDome: false,
 
             //Graphical stuff (meshes)
             workersPlayer1: [], //maybe temporary maybe not
@@ -313,8 +315,8 @@ class Ingame extends React.Component {
     }
 
     //build a building block.
-    build(x, y, dome=false) {
-        fetch(`${getDomain()}/games/${this.state.gameId}/buildings?playerId=${localStorage.getItem('id')}&x=${x}&y=${y}&buildDome=${dome}`, {
+    build(x, y) {
+        fetch(`${getDomain()}/games/${this.state.gameId}/buildings?playerId=${localStorage.getItem('id')}&x=${x}&y=${y}&buildDome=${this.state.buildingDome}`, {
             method: "PUT",
         })
             .then(response => {
@@ -719,6 +721,25 @@ class Ingame extends React.Component {
         }
     }
 
+    //Atlas can build a dome at any level.
+    atlasButton() {
+        if (this.state.player1 != null) { //once mounted.
+            if (this.state.player1['god']['name'] === 'ATLAS' && this.state.nextTurn.includes('BUILD') &&
+                this.state.currentPlayer.toString() === localStorage.getItem('id')) {
+                return(
+                    <Button
+                        width="50%"
+                        onClick={() => {
+                            this.setState({buildingDome: !this.state.buildingDome})
+                        }}
+                    >
+                        Building Dome: {this.state.buildingDome.toString()}
+                    </Button>
+                )
+            }
+        }
+    }
+
     //displays a finish Turn button IF it is needed. (Only 1 god I think.)
     displayFinishTurn() {
         if (this.state.nextTurn.length > 1 && this.state.nextTurn.includes('FINISH') &&
@@ -874,6 +895,7 @@ class Ingame extends React.Component {
                     </Engine>
                 </GameForm>
                 <ButtonContainer>
+                    {this.atlasButton()}
                     {this.displayFinishTurn()}
                     {this.displayLeaveGame()}
                 </ButtonContainer>
