@@ -338,7 +338,8 @@ class Ingame extends React.Component {
                 if(response.ok) {
                     response.json()
                         .then(game =>  {
-                            this.setState({turnStarted: false, allowedMeshes: [], possibleMoves: []});
+                            this.setState({workerMovedById: null, turnStarted: false,
+                                allowedMeshes: [], possibleMoves: []});
                             this.gameJSONtoState(game);
                         })
                 }
@@ -424,7 +425,7 @@ class Ingame extends React.Component {
                         this.finishTurn();
                         return;
                     }
-                    if (this.state.nextTurn.includes('MOVE')) { //a.push(...this.dubby());
+                    if (this.state.nextTurn.includes('MOVE')) {
                         let a = this.movingPhaseMeshes();
                         meshes.push(...a[0]);
                         possible.push(...a[1]);
@@ -451,17 +452,21 @@ class Ingame extends React.Component {
     movingPhaseMeshes() {
         let meshes = [];
         let possible = [];
-        this.updateWorker1Moves();
-        this.updateWorker2Moves();
-        console.log(this.state.worker1Moves);
-        console.log(this.state.worker2Moves);
-        if (this.state.worker1Moves.length !== 0) {
-            meshes.push(this.workerMesher(this.state.player1['workerList'][0]));
-            possible.push(this.state.player1['workerList'][0]);
+        if (this.state.workerMovedById == null || this.state.workerMovedById === this.state.player1['workerList'][0]['id']) {
+            this.updateWorker1Moves();
+            console.log(this.state.worker1Moves);
+            if (this.state.worker1Moves.length !== 0) {
+                meshes.push(this.workerMesher(this.state.player1['workerList'][0]));
+                possible.push(this.state.player1['workerList'][0]);
+            }
         }
-        if (this.state.worker2Moves.length !== 0) {
-            meshes.push(this.workerMesher(this.state.player1['workerList'][1]));
-            possible.push(this.state.player1['workerList'][1]);
+        if (this.state.workerMovedById == null || this.state.workerMovedById === this.state.player1['workerList'][1]['id']) {
+            this.updateWorker2Moves();
+            console.log(this.state.worker2Moves);
+            if (this.state.worker2Moves.length !== 0) {
+                meshes.push(this.workerMesher(this.state.player1['workerList'][1]));
+                possible.push(this.state.player1['workerList'][1]);
+            }
         }
         return [meshes, possible];
     }
@@ -740,7 +745,9 @@ class Ingame extends React.Component {
     }
 
     componentWillUnmount() { //to prevent errors when constantly reloading
-        clearInterval(this.interval);
+        if (this.state.gameStatus === 'RUNNING') {
+            clearInterval(this.interval);
+        }
     }
 
     render() {

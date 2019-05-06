@@ -314,7 +314,6 @@ class GodSelect extends React.Component {
 
     // ------------------------ CONSTANT UPDATE FUNCTIONS ------------------------
 
-    //todo when it's your turn update the state only when the user has left (call get user/id -> InChallenge)
     componentDidMount() {
         if (this.firstTime) {
             this.getGame();
