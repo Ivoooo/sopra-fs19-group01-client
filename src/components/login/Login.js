@@ -46,7 +46,7 @@ class Login extends React.Component {
 
   //returns True if the string only contains letters and numbers.
   static onlyLetters(str) {
-      return str.match("^[A-z0-9]+$");
+      return str.match("^[A-Za-z0-9]+$");
   }
 
     login() { //changeStatus
@@ -76,21 +76,14 @@ class Login extends React.Component {
                     response.json()
                         .then(returnedUser => {
                             const user = new User(returnedUser);
-                            // store the token into the local storage
                             localStorage.setItem("token", user.token);
-                            // store the id into the local storage
                             localStorage.setItem("id", user.id);
-                            // user registration successfully worked --> navigate to the route /login in the GameRouter
                             this.props.history.push(`/game`);}
                         )}
             })
             .catch(err => {
-                if (err.message.match("Failed to fetch")) {
-                    alert("The server cannot be reached. Did you start it?");
-                }
-                else {
-                    alert(`Something went wrong during the login: ${err.message}`);
-                }
+                console.log(err);
+                alert(`Something went wrong during the login.`);
             });
     }
 

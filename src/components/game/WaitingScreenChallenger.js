@@ -49,7 +49,7 @@ class WaitingScreenChallenger extends React.Component {
             })
             .catch(err => {
                 console.log(err);
-                alert("Something went wrong when cancelling the challenge: " + err.msg);
+                alert("Something went wrong when cancelling the challenge.");
             });
     }
 

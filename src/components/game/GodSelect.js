@@ -57,6 +57,7 @@ class GodSelect extends React.Component {
         this.state = {
             currentIndex: 0,
             firstGod: null,
+            firstTime: true,
 
             //game Stats
             gameId: 0,
@@ -74,12 +75,36 @@ class GodSelect extends React.Component {
     //converts the game JSON response of the API into the state.
     gameJSONtoState(game) {
         console.log(game);
-        this.setState({gameStatus: game['status'], currentPlayer: game['currentPlayer'], gods: game['gods']});
-        if(game['players'][0]['id'].toString() === localStorage.getItem('id')) {
-            this.setState({player1: game['players'][0], player2: game['players'][1]});
+        //if it's not your turn fully update (or if it's the first time)
+        if((this.state.currentPlayer.toString() === localStorage.getItem('id') && this.state.gods.length !== 0)
+            || (this.state.currentPlayer.toString() !== localStorage.getItem('id') && this.state.gods.length === 0
+            || this.state.firstTime)) {
+            this.setState({gameStatus: game['status'], currentPlayer: game['currentPlayer'], gods: game['gods'],
+                firstTime: false});
+            if(game['players'][0]['id'].toString() === localStorage.getItem('id')) {
+                this.setState({player1: game['players'][0], player2: game['players'][1]});
+            }
+            else {
+                this.setState({player1: game['players'][1], player2: game['players'][0]});
+            }
+        }
+        //if it's your turn only update when necessary (to not make the carousel 'lag')
+        else if(this.state.gameStatus !== game['status']) {
+            alert('a');
+            this.setState({gameStatus: game['status']})
         }
         else {
-            this.setState({player1: game['players'][1], player2: game['players'][0]});
+            if(this.state.gods.length !== game['gods'].length) {
+                this.setState({gods: game['gods']})
+            }
+            if(game['players'][0]['god'] !== null || game['players'][1]['god'] !== null) {
+                if(game['players'][0]['id'].toString() === localStorage.getItem('id')) {
+                    this.setState({player1: game['players'][0], player2: game['players'][1]});
+                }
+                else {
+                    this.setState({player1: game['players'][1], player2: game['players'][0]});
+                }
+            }
         }
     }
 
@@ -289,10 +314,13 @@ class GodSelect extends React.Component {
 
     // ------------------------ CONSTANT UPDATE FUNCTIONS ------------------------
 
-    //todo when it's your turn update the state only when the user has left (call get user/id -> InChallenge)
-    //todo also instantly call the first time
     componentDidMount() {
-        this.interval = setInterval(() => this.getGame() , 1000); //to trigger reloading
+        if (this.firstTime) {
+            this.getGame();
+        }
+        if (this.state.gameStatus === 'RUNNING') {
+            this.interval = setInterval(() => this.getGame() , 1000); //to trigger reloading
+        }
     }
 
     componentWillUnmount() { //to prevent errors when constantly reloading

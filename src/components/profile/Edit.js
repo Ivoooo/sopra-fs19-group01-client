@@ -72,11 +72,8 @@ class Edit extends React.Component {
                 }
             })
             .catch(err => {
-                if (err.message.match(/Failed to fetch/)) {
-                    alert("The server cannot be reached. Did you start it?");
-                } else {
-                    alert(`Something went wrong when editing your profile: ${err.message}`);
-                }
+                console.log(err);
+                alert(`Something went wrong when editing your profile.`);
             });
     }
 

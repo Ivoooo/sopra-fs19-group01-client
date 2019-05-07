@@ -41,25 +41,26 @@ class Ingame extends React.Component {
             fieldId: null,
             possibleMoves: [], //Should always (no matter the type of move) contain the coordinates of all the fields that are clickable
             field: [],
-            nextTurn: ['BUILD'],
+            nextTurn: ['PLACE'],
 
             firstTime: true, //loading the first time, for componentDidMount
             godSelected: false, //once the god have been selected it's true
             workersPlaced: false, // True once all workers have been placed.
 
-
             //temporary information for graphical stuff
             worker1Moves: [],
             worker2Moves: [],
+            worker1Builds: [],
+            worker2Builds: [],
             workerBuilds: [],
-            workerMovedById: null, //the worker that was moved and now needs to build.
+            workerMovedById: [], //While it's almost always just one selected guy Prometheus can have potentially both..
+                // in the second turn. Also sometimes 'none' can be selected yet (Not sure which heroes this applied to)
             turnStarted: false, //turns to yes when a worker is selected. (So that the fields are clickable and not the worker
-
+            buildingDome: false,
 
             //Graphical stuff (meshes)
             workersPlayer1: [], //maybe temporary maybe not
             workersPlayer2: [], //maybe temporary maybe not
-
             showCircle: false,
             allowedMeshes: [ //List with the Meshes that are reactive to a click by the user
                 '3/3l2id5',
@@ -91,11 +92,14 @@ class Ingame extends React.Component {
         }
 
         //temporary (?) fix for worker display (ThreeWorker)
-        this.setState({workersPlayer1: [this.state.player1['workerList'][0], this.state.player1['workerList'][1]],
-            workersPlayer2: [this.state.player2['workerList'][0], this.state.player2['workerList'][1]]
-        });
+        if (this.state.player2 != null) { //in case the opponent instantly abandoned the game.
+            this.setState({workersPlayer1: [this.state.player1['workerList'][0], this.state.player1['workerList'][1]],
+                workersPlayer2: [this.state.player2['workerList'][0], this.state.player2['workerList'][1]]
+            });
+        }
 
-        this.getNextMove();
+
+        this.getNextMeshes();
     }
 
     //on success: update the this.state.gameId
@@ -124,11 +128,8 @@ class Ingame extends React.Component {
                 }
             })
             .catch(err => {
-                if (err.message.match(/Failed to fetch/)) {
-                    alert("The server cannot be reached. Did you start it?");
-                } else {
-                    alert(`Something went wrong when checking if the user has been challenged: ${err.message}`);
-                }
+                console.log(err);
+                alert(`Something went wrong when finding the game.`);
             });
     }
 
@@ -149,100 +150,10 @@ class Ingame extends React.Component {
             })
             .catch(err => {
                 console.log(err);
-                alert("Something went wrong when getting the game: " + err.msg);
+                alert("Something went wrong when getting the game.");
             })
     }
 
-    //returns true if the coordinates of the worker are in range
-    static validCoordinates(worker) {
-        return 0 <= worker['x'] && worker['x'] < 5 && 0 <= worker['y'] && worker['y'] < 5;
-    }
-
-    //Sets the next possible moves into state.allowedMeshes & state.possibleMoves.
-    getNextMove() {
-        if ((this.state.currentPlayer.toString() === localStorage.getItem('id')) && this.state.godSelected
-                && this.state.gameStatus === 'RUNNING') {
-
-            if (this.state.workersPlaced) {
-                if (!this.state.turnStarted) {
-                    //this.setState({allowedMeshes: []});
-                    let meshes = [];
-                    let possible = [];
-                    if (this.state.nextTurn.length === 1 && this.state.nextTurn[0] === 'FINISH') {
-                        this.finishTurn();
-                        return;
-                    }
-                    if (this.state.nextTurn.includes('MOVE')) {
-                        this.updateWorker1Moves();
-                        this.updateWorker2Moves();
-                        console.log(this.state.worker1Moves);
-                        console.log(this.state.worker2Moves);
-                        if (this.state.worker1Moves.length !== 0) {
-                            meshes.push(this.workerMesher(this.state.player1['workerList'][0]));
-                            possible.push(this.state.player1['workerList'][0]);
-                        }
-                        if (this.state.worker2Moves.length !== 0) {
-                            meshes.push(this.workerMesher(this.state.player1['workerList'][1]));
-                            possible.push(this.state.player1['workerList'][1]);
-                        }
-                    }
-
-                    if (this.state.nextTurn.includes('BUILD')) {
-                        this.updateBuilds(); //todo there a god that can move before building or use the other one to build?
-                        this.state.workerBuilds.forEach(item => {
-                            meshes.push(this.moveMesher(item));
-                            possible.push(item);
-                        });
-                    }
-                    this.setState({possibleMoves: possible});
-                    this.setState({allowedMeshes: meshes});
-                }
-            } else {
-                //check if all the workers still haven't been placed.
-                let a = [this.state.player1['workerList'][0]];
-                a.push(this.state.player1['workerList'][1]);
-                a.push(this.state.player2['workerList'][0]);
-                a.push(this.state.player2['workerList'][1]);
-
-                let placed = true;
-                a.forEach(item => {
-                    if (!Ingame.validCoordinates(item)) {
-                        placed = false;
-                    }
-                });
-                //they have been placed
-                if (placed) {
-                    this.setState({workersPlaced: true});
-                    this.getNextMove()
-                } else {
-                    //placing-phase:
-                    this.setState({nextTurn: ['PLACE']});
-
-                    //figuring out click-able Meshes
-                    let worker1 = this.state.player1['workerList'][0];
-                    let worker2 = this.state.player1['workerList'][1];
-                    let worker3 = this.state.player2['workerList'][0];
-                    let worker4 = this.state.player2['workerList'][1];
-                    let meshes = [];
-                    let possible = [];
-                    this.state.field.forEach(item => {
-                        //if there is no worker on that tile.
-                        if ((worker1['x'] !== item['x'] || worker1['y'] !== item['y']) &&
-                            (worker2['x'] !== item['x'] || worker2['y'] !== item['y']) &&
-                            (worker3['x'] !== item['x'] || worker3['y'] !== item['y']) &&
-                            (worker4['x'] !== item['x'] || worker4['y'] !== item['y'])) {
-                            meshes.push(Ingame.buildingMesher(item));
-                            possible.push(item);
-                        }
-                    });
-                    this.setState({possibleMoves: possible});
-                    this.setState({allowedMeshes: meshes});
-                }
-            }
-        } else {
-            this.setState({allowedMeshes: [], possibleMoves: []})
-        }
-    }
 
     /*    ---------- -------------------------------------------
     --------------------------- API FUNCTIONS    -------------------------------+
@@ -256,11 +167,11 @@ class Ingame extends React.Component {
             .then(response => {
                 if(response.ok) {
                     response.json()
-                    .then(data => {
-                        console.log("data");
-                        console.log(data);
-                        return data;
-                    })
+                        .then(data => {
+                            console.log("data");
+                            console.log(data);
+                            return data;
+                        })
                 }
                 else {
                     throw response;
@@ -268,7 +179,7 @@ class Ingame extends React.Component {
             })
             .catch(err => {
                 console.log(err);
-                alert("Something went wrong when getting all possible moves: " + err.msg);
+                alert("Something went wrong when getting all possible moves.");
             })
     }
 
@@ -291,7 +202,7 @@ class Ingame extends React.Component {
             })
             .catch(err => {
                 console.log(err);
-                alert("Something went wrong when getting all possible moves: " + err.msg);
+                alert("Something went wrong when getting all possible moves.");
             })
     }
 
@@ -314,31 +225,41 @@ class Ingame extends React.Component {
             })
             .catch(err => {
                 console.log(err);
-                alert("Something went wrong when getting all possible moves: " + err.msg);
+                alert("Something went wrong when getting all possible moves.");
             })
     }
 
     //gets the builds for the moved worker
     updateBuilds() {
-        fetch(`${getDomain()}/games/${this.state.gameId}/buildings?playerId=${localStorage.getItem('id')}&workerId=${this.state.workerMovedById}`, {
-            method: "GET",
-        })
-            .then(response => {
-                if(response.ok) {
-                    response.json()
-                        .then(data => {
-                            console.log(data);
-                            this.setState({workerBuilds: data});
-                        })
-                }
-                else {
-                    throw response
-                }
+        if (this.state.workerMovedById.length === 0) {
+            this.setState({workerMovedById: [this.state.player1['workerList'][0]['id'], this.state.player1['workerList'][1]['id']]});
+        }
+        for(let i = 0; i < this.state.workerMovedById.length; i++) {
+            fetch(`${getDomain()}/games/${this.state.gameId}/buildings?playerId=${localStorage.getItem('id')}&workerId=${this.state.workerMovedById[i]}`, {
+                method: "GET",
             })
-            .catch(err => {
-                console.log(err);
-                alert("Something went wrong when getting the builds: " + err.msg);
-            })
+                .then(response => {
+                    if (response.ok) {
+                        response.json()
+                            .then(data => {
+                                console.log(data);
+                                if (this.state.workerMovedById[i] === this.state.player1['workerList'][0]['id']) {
+                                    this.setState({worker1Builds: data})
+                                }
+                                else {
+                                    this.setState({worker2Builds: data})
+                                }
+                            });
+                    }
+                    else {
+                        throw response
+                    }
+                })
+                .catch(err => {
+                    console.log(err);
+                    alert("Something went wrong when getting the builds.");
+                })
+        }
     }
 
     place(x, y)  {
@@ -357,10 +278,7 @@ class Ingame extends React.Component {
             },
         })
             .then(response => {
-                if(response.ok) {
-                    this.finishTurn();
-                }
-                else {
+                if(!response.ok) {
                     throw response
                 }
             })
@@ -372,7 +290,7 @@ class Ingame extends React.Component {
 
     //move a worker
     move(x, y) {
-        fetch(`${getDomain()}/games/${this.state.gameId}/workers?playerId=${localStorage.getItem('id')}&x=${x}&y=${y}&selectedWorkerId=${this.state.workerMovedById}`, {
+        fetch(`${getDomain()}/games/${this.state.gameId}/workers?playerId=${localStorage.getItem('id')}&x=${x}&y=${y}&selectedWorkerId=${this.state.workerMovedById[0]}`, { //todo find out the worker from x and y
             method: "PUT",
             headers: {
                 "Content-Type": "application/json"
@@ -397,14 +315,35 @@ class Ingame extends React.Component {
     }
 
     //build a building block.
-    build(x, y, dome=false) {
-        fetch(`${getDomain()}/games/${this.state.gameId}/buildings?playerId=${localStorage.getItem('id')}&x=${x}&y=${y}&buildDome=${dome}`, {
+    build(x, y) {
+        fetch(`${getDomain()}/games/${this.state.gameId}/buildings?playerId=${localStorage.getItem('id')}&x=${x}&y=${y}&buildDome=${this.state.buildingDome}`, {
             method: "PUT",
         })
             .then(response => {
                 if(response.ok) {
                     response.json()
-                        .then(game => this.gameJSONtoState(game))
+                        .then(game => {
+                            //If unsure who moved we need to find out.
+                            if (this.state.workerMovedById.length !== 1) {
+                                let a = [];
+                                for (let i = 0; i < this.state.worker1Builds.length; i++) {
+                                    if(this.state.worker1Builds[i].x === x && this.state.worker1Builds[i].y === y) {
+                                        a.push(this.state.player1['workerList'][0]['id']);
+                                        break;
+                                    }
+                                }
+                                for (let i = 0; i < this.state.worker2Builds.length; i++) {
+                                    if(this.state.worker2Builds[i].x === x && this.state.worker2Builds[i].y === y) {
+                                        a.push(this.state.player1['workerList'][1]['id']);
+                                        break;
+                                    }
+                                }
+                                this.setState({workerMovedById: a});
+                            }
+
+                            this.setState({worker1Builds: [], worker2Builds: []});
+                            this.gameJSONtoState(game)
+                        })
                 }
                 else {
                     throw response
@@ -412,7 +351,7 @@ class Ingame extends React.Component {
             })
             .catch(err => {
                 console.log(err);
-                alert("Something went wrong when building: " + err.msg);
+                alert("Something went wrong when building.");
             })
     }
 
@@ -431,7 +370,8 @@ class Ingame extends React.Component {
                 if(response.ok) {
                     response.json()
                         .then(game =>  {
-                            this.setState({turnStarted: false, allowedMeshes: [], possibleMoves: []});
+                            this.setState({workerMovedById: [], turnStarted: false,
+                                allowedMeshes: [], possibleMoves: []});
                             this.gameJSONtoState(game);
                         })
                 }
@@ -486,8 +426,136 @@ class Ingame extends React.Component {
                 })
                 .catch(err => {
                     console.log(err);
-                    alert("Something went wrong when cancelling the game.");
+                    alert("Something went wrong when deleting the PlayerId (leaving the game).");
                 });
+        }
+    }
+
+
+
+    /*    ---------- -------------------------------------------
+    ---------------------------   UPDATE MESHES  -------------------------------+
+          ------------------------------------------------------*/
+
+    //returns true if the coordinates of the worker are in range
+    static validCoordinates(worker) {
+        return 0 <= worker['x'] && worker['x'] < 5 && 0 <= worker['y'] && worker['y'] < 5;
+    }
+
+    //Sets the next possible moves into state.allowedMeshes & state.possibleMoves.
+    getNextMeshes() {
+        //If it's my turn, the game is running and the gods are selected.
+        if ((this.state.currentPlayer.toString() === localStorage.getItem('id')) && this.state.godSelected
+                && this.state.gameStatus === 'RUNNING') {
+
+            if (this.state.workersPlaced) {
+                if (!this.state.turnStarted) {
+                    //this.setState({allowedMeshes: [], possibleMoves: []}); todo check if this would boost or worsen performance.
+                    let meshes = [];
+                    let possible = [];
+                    if (this.state.nextTurn.length === 1 && this.state.nextTurn[0] === 'FINISH') {
+                        this.finishTurn();
+                        return;
+                    }
+                    if (this.state.nextTurn.includes('MOVE')) {
+                        let a = this.movingPhaseMeshes();
+                        meshes.push(...a[0]);
+                        possible.push(...a[1]);
+                    }
+
+                    if (this.state.nextTurn.includes('BUILD')) {
+                        let b = this.buildingPhaseMeshes();
+                        meshes.push(...b[0]);
+                        possible.push(...b[1]);
+                    }
+                    this.setState({possibleMoves: possible}); //todo check if they can be updated at the same time. (And performance wise it's better?)
+                    this.setState({allowedMeshes: meshes});
+                }
+            } else {
+                this.placingPhaseMeshes()
+            }
+        } else {
+            this.setState({allowedMeshes: [], possibleMoves: []})
+        }
+    }
+
+    //Returns the correct Meshes for the Moving phase.
+    //returns in the style of [possibleMoves, allowedMeshes]
+    movingPhaseMeshes() {
+        let meshes = [];
+        let possible = [];
+        if (this.state.workerMovedById.length === 0 || this.state.workerMovedById.includes(this.state.player1['workerList'][0]['id'])) {
+            this.updateWorker1Moves();
+            console.log(this.state.worker1Moves);
+            if (this.state.worker1Moves.length !== 0) {
+                meshes.push(this.workerMesher(this.state.player1['workerList'][0]));
+                possible.push(this.state.player1['workerList'][0]);
+            }
+        }
+        if (this.state.workerMovedById.length ===0 || this.state.workerMovedById.includes(this.state.player1['workerList'][1]['id'])) {
+            this.updateWorker2Moves();
+            console.log(this.state.worker2Moves);
+            if (this.state.worker2Moves.length !== 0) {
+                meshes.push(this.workerMesher(this.state.player1['workerList'][1]));
+                possible.push(this.state.player1['workerList'][1]);
+            }
+        }
+        return [meshes, possible];
+    }
+
+    //Returns the correct Meshes for the Building phase.
+    //returns in the style of [possibleMoves, allowedMeshes]
+    buildingPhaseMeshes() {
+        let meshes = [];
+        let possible = [];
+        this.updateBuilds();
+        let a = [];
+        if (this.state.worker1Builds.length === 0 && this.state.worker2Builds.length !== 0) {
+            a = this.state.worker2Builds
+        }
+        else if (this.state.worker1Builds.length !== 0 && this.state.worker2Builds.length === 0) {
+            a = this.state.worker1Builds
+        }
+        else {
+            a = [...new Set([...this.state.worker1Builds, ...this.state.worker2Builds])];
+        }
+        a.forEach(item => {
+            meshes.push(this.moveMesher(item));
+            possible.push(item);
+        });
+
+        return [meshes, possible];
+    }
+
+    //If in placing phase:
+    //Sets the next possible moves into state.allowedMeshes & state.possibleMoves.
+    placingPhaseMeshes() {
+        let workerA1 = this.state.player1['workerList'][0];
+        let workerA2 = this.state.player1['workerList'][1];
+        let workerB1 = this.state.player2['workerList'][0];
+        let workerB2 = this.state.player2['workerList'][1];
+
+        //check if both of yours have been placed.
+        if (Ingame.validCoordinates(workerA1) && Ingame.validCoordinates(workerA2)) {
+            this.setState({workersPlaced: true});
+            this.finishTurn();
+        }
+        else { //my turn (checked in getNextMeshes()) and not all of my workers placed.
+            this.setState({nextTurn: ['PLACE']});
+            let meshes = [];
+            let possible = [];
+            this.state.field.forEach(item => {
+                //if there is no worker on that tile.
+                if ((workerA1['x'] !== item['x'] || workerA1['y'] !== item['y']) &&
+                        (workerA2['x'] !== item['x'] || workerA2['y'] !== item['y']) &&
+                        (workerB1['x'] !== item['x'] || workerB1['y'] !== item['y']) &&
+                        (workerB2['x'] !== item['x'] || workerB2['y'] !== item['y'])) {
+                    meshes.push(Ingame.buildingMesher(item));
+                    possible.push(item);
+                }
+            });
+            this.setState({possibleMoves: possible});
+            this.setState({allowedMeshes: meshes});
         }
     }
 
@@ -510,11 +578,11 @@ class Ingame extends React.Component {
             allowed.push(this.moveMesher(item));
         });
         this.setState({possibleMoves: possible});
-        this.setState({allowedMeshes: allowed, workerMovedById: worker[3], turnStarted: true});
+        this.setState({allowedMeshes: allowed, workerMovedById: [worker[3]], turnStarted: true});
     }
 
     onFieldClick(fieldMesh) {
-        if(this.state.nextTurn.includes("PLACE") || this.state.nextTurn === []) { //todo delete === []? What happens when the game is over?
+        if(this.state.nextTurn.includes("PLACE")) {
             //delete this:
             let [x,y] = Ingame.buildingParser(fieldMesh);
             this.place(x,y);
@@ -522,6 +590,7 @@ class Ingame extends React.Component {
         else if(this.state.turnStarted === true) {
             let [x,y] = Ingame.buildingParser(fieldMesh);
             this.move(x,y);
+            //todo if (x,y) in worker1Builds set that up and/or worker2Builds (ivo)
         }
         else {
             let [x,y] = Ingame.buildingParser(fieldMesh);
@@ -529,6 +598,7 @@ class Ingame extends React.Component {
         }
     }
 
+    //todo add a global cooldown so spamclicking doesn't work.
     onGeneralClick(fieldMesh) {
         if (fieldMesh.substr(5) === 'button') {
             this.onFieldClick(fieldMesh);
@@ -539,16 +609,11 @@ class Ingame extends React.Component {
     }
 
     //Function that gets the level of a building in the field (to render things on top of the building)
-    GetLevelAtCord(x, y) {
-        let buildings = this.state.field.map( building => { return new Building(building)});
-        //todo pretty sure this for-loop can just solved using math (5*x + y -1)
-        for (let i = 0, l = buildings.length; i < l; i++) {
-            let building = buildings[i];
-            if (building.x === x && building.y === y) {
-                return building.level;
-            }
+    GetLevelAtCord(y, x) { //no idea at all why y and x need to be swapped - Ivo
+        if (0 <= 5*x+y && 5*x+y < 25) {
+            return this.state.field[5*x+y].level;
         }
-        return 0; //in case they are at -1/-1 (not placed yet)
+        return 0;
     }
 
     //Converts the JSON worker data into the mesh ('3/3l2id5' or '-1/-1l0id5')
@@ -599,7 +664,6 @@ class Ingame extends React.Component {
             console.log('ignoring clicks on:', mesh.name, this.state)
         }
     }
-
 
     //Function to highlight all objects with possible interaction on hover
     onScenePointerMove(pointerInfo, scene) {
@@ -657,9 +721,29 @@ class Ingame extends React.Component {
         }
     }
 
+    //Atlas can build a dome at any level.
+    atlasButton() {
+        if (this.state.player1 != null) { //once mounted.
+            if (this.state.player1['god']['name'] === 'ATLAS' && this.state.nextTurn.includes('BUILD') &&
+                this.state.currentPlayer.toString() === localStorage.getItem('id')) {
+                return(
+                    <Button
+                        width="50%"
+                        onClick={() => {
+                            this.setState({buildingDome: !this.state.buildingDome})
+                        }}
+                    >
+                        Building Dome: {this.state.buildingDome.toString()}
+                    </Button>
+                )
+            }
+        }
+    }
+
     //displays a finish Turn button IF it is needed. (Only 1 god I think.)
     displayFinishTurn() {
-        if (this.state.nextTurn.length > 1 && this.state.nextTurn.includes('FINISH')) {
+        if (this.state.nextTurn.length > 1 && this.state.nextTurn.includes('FINISH') &&
+                this.state.currentPlayer.toString() === localStorage.getItem('id')) {
             return(
                 <Button
                     width="50%"
@@ -724,7 +808,9 @@ class Ingame extends React.Component {
     }
 
     componentWillUnmount() { //to prevent errors when constantly reloading
-        clearInterval(this.interval);
+        if (this.state.gameStatus === 'RUNNING') {
+            clearInterval(this.interval);
+        }
     }
 
     render() {
@@ -809,6 +895,7 @@ class Ingame extends React.Component {
                     </Engine>
                 </GameForm>
                 <ButtonContainer>
+                    {this.atlasButton()}
                     {this.displayFinishTurn()}
                     {this.displayLeaveGame()}
                 </ButtonContainer>
