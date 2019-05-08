@@ -432,6 +432,24 @@ class Ingame extends React.Component {
     }
 
 
+    //Updates the game to a saved quick game state
+    quickGame() {
+        fetch(`${getDomain()}/quickgame/${this.state.gameId}`, {
+            method: "PUT",
+            headers: {
+                "Content-Type": "application/json"
+            },})
+            .then(response => {
+                if(!response.ok) {
+                    throw response
+                }
+            })
+            .catch(err => {
+                console.log(err);
+                alert("Something went wrong when calling quickgame the game.");
+            });
+    }
+
 
     /*    ---------- -------------------------------------------
     ---------------------------   UPDATE MESHES  -------------------------------+
@@ -897,6 +915,14 @@ class Ingame extends React.Component {
                 <ButtonContainer>
                     {this.atlasButton()}
                     {this.displayFinishTurn()}
+                    <Button
+                        width="50%"
+                        onClick={() => {
+                            this.quickGame();
+                        }}
+                    >
+                        Quickgame
+                    </Button>
                     {this.displayLeaveGame()}
                 </ButtonContainer>
             </BaseContainer>
