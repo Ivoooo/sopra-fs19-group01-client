@@ -111,14 +111,19 @@ class Lobby extends React.Component {
             .then(response => {
                 if (response.status === 404) {
                     alert("This user does not exist");
-                    this.props.history.push(`/register`);
+                    localStorage.clear();
+                    this.props.history.push(`/login`);
                 }
                 else if(response.status === 403) {
-                    alert("You can only edit your own user information")
+                    localStorage.clear();
+                    alert("You can only edit your own user information");
+                    this.props.history.push(`/login`);
+
                 }
                 else if (response.status === 409) {
+                    localStorage.clear();
                     alert("This username already exists");
-                    this.props.history.push(`/edit`);
+                    this.props.history.push(`/login`);
                 }
                 else {
                     localStorage.clear();
