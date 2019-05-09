@@ -127,6 +127,7 @@ class Lobby extends React.Component {
             })
             .catch(err => {
                 console.log(err);
+                localStorage.clear();
                 alert(`Something went wrong when logging out.`);
             });
     }
