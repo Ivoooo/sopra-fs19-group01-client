@@ -57,6 +57,7 @@ class Ingame extends React.Component {
                 // in the second turn. Also sometimes 'none' can be selected yet (Not sure which heroes this applied to)
             turnStarted: false, //turns to yes when a worker is selected. (So that the fields are clickable and not the worker
             buildingDome: false,
+            cooldown: 0,
 
             //Graphical stuff (meshes)
             workersPlayer1: [], //maybe temporary maybe not
@@ -432,6 +433,24 @@ class Ingame extends React.Component {
     }
 
 
+    //Updates the game to a saved quick game state
+    quickGame() {
+        fetch(`${getDomain()}/quickgame/${this.state.gameId}`, {
+            method: "PUT",
+            headers: {
+                "Content-Type": "application/json"
+            },})
+            .then(response => {
+                if(!response.ok) {
+                    throw response
+                }
+            })
+            .catch(err => {
+                console.log(err);
+                alert("Something went wrong when calling quickgame the game.");
+            });
+    }
+
 
     /*    ---------- -------------------------------------------
     ---------------------------   UPDATE MESHES  -------------------------------+
@@ -590,21 +609,23 @@ class Ingame extends React.Component {
         else if(this.state.turnStarted === true) {
             let [x,y] = Ingame.buildingParser(fieldMesh);
             this.move(x,y);
-            //todo if (x,y) in worker1Builds set that up and/or worker2Builds (ivo)
         }
         else {
             let [x,y] = Ingame.buildingParser(fieldMesh);
-            this.build(x,y, false); //todo add dome support
+            this.build(x,y, false);
         }
     }
 
-    //todo add a global cooldown so spamclicking doesn't work.
+    //todo improve cooldown feature
     onGeneralClick(fieldMesh) {
-        if (fieldMesh.substr(5) === 'button') {
-            this.onFieldClick(fieldMesh);
-        }
-        else {
-            this.onWorkerClick(fieldMesh);
+        if (Date.now() - this.state.cooldown > 500) {
+            this.setState({cooldown: Date.now()});
+            if (fieldMesh.substr(5) === 'button') {
+                this.onFieldClick(fieldMesh);
+            }
+            else {
+                this.onWorkerClick(fieldMesh);
+            }
         }
     }
 
@@ -897,6 +918,14 @@ class Ingame extends React.Component {
                 <ButtonContainer>
                     {this.atlasButton()}
                     {this.displayFinishTurn()}
+                    <Button
+                        width="50%"
+                        onClick={() => {
+                            this.quickGame();
+                        }}
+                    >
+                        Quickgame
+                    </Button>
                     {this.displayLeaveGame()}
                 </ButtonContainer>
             </BaseContainer>
