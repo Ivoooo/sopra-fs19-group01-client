@@ -32,13 +32,10 @@ class Ingame extends React.Component {
         this.state = {
             //gameInfos
             gameId: null,
-            gameType: 'BASIC',
             gameStatus: 'RUNNING',
             player1: null, //always me
             player2: null, //always the opponent
             currentPlayer: 0,
-            actionHistory: null,
-            fieldId: null,
             possibleMoves: [], //Should always (no matter the type of move) contain the coordinates of all the fields that are clickable
             field: [],
             nextTurn: ['PLACE'],
@@ -82,14 +79,13 @@ class Ingame extends React.Component {
     //converts the game JSON response of the API into the state.
     gameJSONtoState(game) {
         console.log(game);
-        this.setState({gameType: game['gameType'], gameStatus: game['status'],
-            currentPlayer: game['currentPlayer'], actionHistory: game['actionHistory'], fieldId: game['field']['ide'],
-            field: game['field']['field'], nextTurn: game['legalActions']});
         if(game['players'][0]['id'].toString() === localStorage.getItem('id')) {
-            this.setState({player1: game['players'][0], player2: game['players'][1]});
+            this.setState({player1: game['players'][0], player2: game['players'][1], gameStatus: game['status'],
+                currentPlayer: game['currentPlayer'], field: game['field']['field'], nextTurn: game['legalActions']});
         }
         else {
-            this.setState({player1: game['players'][1], player2: game['players'][0]});
+            this.setState({player1: game['players'][1], player2: game['players'][0], gameStatus: game['status'],
+                currentPlayer: game['currentPlayer'], field: game['field']['field'], nextTurn: game['legalActions']});
         }
 
         //temporary (?) fix for worker display (ThreeWorker)
@@ -137,22 +133,28 @@ class Ingame extends React.Component {
     //use this to continuously update the local gameState
     //needs the game ID and then finds the rest.
     getGame() {
-        fetch(`${getDomain()}/games/${this.state.gameId}`, {
-            method: "GET",
-        })
-            .then(response => {
-                if(response.ok) {
-                    response.json()
-                        .then(game => this.gameJSONtoState(game))
-                }
-                else {
-                    throw response
-                }
+        if (this.state.gameStatus === 'RUNNING') {
+            fetch(`${getDomain()}/games/${this.state.gameId}`, {
+                method: "GET",
             })
-            .catch(err => {
-                console.log(err);
-                alert("Something went wrong when getting the game.");
-            })
+                .then(response => {
+                    if(response.ok) {
+                        response.json()
+                            .then(game => this.gameJSONtoState(game))
+                    }
+                    else {
+                        throw response
+                    }
+                })
+                .catch(err => {
+                    console.log(err);
+                    alert("Something went wrong when getting the game.");
+                })
+        }
+        else {
+            this.setState({allowedMeshes: [], possibleMoves: []});
+        }
+
     }
 
 
@@ -469,7 +471,6 @@ class Ingame extends React.Component {
 
             if (this.state.workersPlaced) {
                 if (!this.state.turnStarted) {
-                    //this.setState({allowedMeshes: [], possibleMoves: []}); todo check if this would boost or worsen performance.
                     let meshes = [];
                     let possible = [];
                     if (this.state.nextTurn.length === 1 && this.state.nextTurn[0] === 'FINISH') {
@@ -487,14 +488,11 @@ class Ingame extends React.Component {
                         meshes.push(...b[0]);
                         possible.push(...b[1]);
                     }
-                    this.setState({possibleMoves: possible}); //todo check if they can be updated at the same time. (And performance wise it's better?)
-                    this.setState({allowedMeshes: meshes});
+                    this.setState({possibleMoves: possible, allowedMeshes: meshes});
                 }
             } else {
                 this.placingPhaseMeshes()
             }
-        } else {
-            this.setState({allowedMeshes: [], possibleMoves: []})
         }
     }
 
@@ -596,8 +594,7 @@ class Ingame extends React.Component {
         possible.forEach(item => {
             allowed.push(this.moveMesher(item));
         });
-        this.setState({possibleMoves: possible});
-        this.setState({allowedMeshes: allowed, workerMovedById: [worker[3]], turnStarted: true});
+        this.setState({possibleMoves: possible, allowedMeshes: allowed, workerMovedById: [worker[3]], turnStarted: true});
     }
 
     onFieldClick(fieldMesh) {
