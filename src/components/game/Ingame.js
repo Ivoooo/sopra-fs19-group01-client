@@ -293,7 +293,7 @@ class Ingame extends React.Component {
 
     //move a worker
     move(x, y) {
-        fetch(`${getDomain()}/games/${this.state.gameId}/workers?playerId=${localStorage.getItem('id')}&x=${x}&y=${y}&selectedWorkerId=${this.state.workerMovedById[0]}`, { //todo find out the worker from x and y
+        fetch(`${getDomain()}/games/${this.state.gameId}/workers?playerId=${localStorage.getItem('id')}&x=${x}&y=${y}&selectedWorkerId=${this.state.workerMovedById[0]}`, {
             method: "PUT",
             headers: {
                 "Content-Type": "application/json"
@@ -388,7 +388,7 @@ class Ingame extends React.Component {
             })
     }
 
-    //todo process .json() if something decent is returned.
+    //todo process .json() if something decent is returned. - not a high priority
     //Deletes the game if it is currently running. (FINISHED does not count as running.
     //If the game has ended (FINISHED / DELETED) deletes your player in the back-end and redirects you to /game
     leaveGame() {
@@ -615,7 +615,7 @@ class Ingame extends React.Component {
 
     //todo improve cooldown feature
     onGeneralClick(fieldMesh) {
-        if (Date.now() - this.state.cooldown > 500) {
+        if (Date.now() - this.state.cooldown > 750) {
             this.setState({cooldown: Date.now()});
             if (fieldMesh.substr(5) === 'button') {
                 this.onFieldClick(fieldMesh);

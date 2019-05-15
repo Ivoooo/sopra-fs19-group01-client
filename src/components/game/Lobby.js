@@ -152,7 +152,7 @@ class Lobby extends React.Component {
             .then(response => {
                 if (response.ok) {
                     console.log(response.json());
-                    this.getUsers() //todo convert json instead of calling again.
+                    this.getUsers() //todo convert json instead of calling again. - not a high priority.
                 }
                 else {
                     throw response
