@@ -509,10 +509,6 @@ class Ingame extends React.Component {
                     if (allResponses) {
                         this.setState({possibleMoves: possible, allowedMeshes: meshes});
                     }
-                    //todo might not be needed, need a 'bad' laptop to test this.
-                    else {
-                        this.setState({allowedMeshes: [], possibleMoves: []});
-                    }
                 }
             } else {
                 this.placingPhaseMeshes();
@@ -636,7 +632,6 @@ class Ingame extends React.Component {
         }
     }
 
-    //todo improve cooldown feature
     onGeneralClick(fieldMesh) {
         if (Date.now() - this.state.cooldown > 750) {
             this.setState({cooldown: Date.now()});
