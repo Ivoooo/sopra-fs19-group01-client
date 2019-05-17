@@ -263,11 +263,13 @@ class Ingame extends React.Component {
                     alert("Something went wrong when getting the builds.");
                 })
         }
-        if (this.state.worker1Builds === null) {
-            this.setState({worker1Builds: []})
-        }
-        if (this.state.worker2Builds === null) {
-            this.setState({worker2Builds: []})
+        if (this.state.workerMovedById.length === 1) {
+            if (this.state.workerMovedById[0] === this.state.player1['workerList'][0]['id']) {
+                this.setState({worker2Builds: []})
+            }
+            else {
+                this.setState({worker1Builds: []})
+            }
         }
     }
 
@@ -744,7 +746,7 @@ class Ingame extends React.Component {
                     return 'Your next move is: '+ this.state.nextTurn[0];
                 }
                 else {
-                    return 'Your next possible moves are:' + this.state.nextTurn[0] + 'or' + this.state.nextTurn[1];
+                    return 'Your next possible moves are: ' + this.state.nextTurn[0] + ' or ' + this.state.nextTurn[1];
                 }
             }
             else {
