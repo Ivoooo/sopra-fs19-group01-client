@@ -57,6 +57,7 @@ class Ingame extends React.Component {
                 // in the second turn. Also sometimes 'none' can be selected yet (Not sure which heroes this applied to)
             turnStarted: false, //turns to yes when a worker is selected. (So that the fields are clickable and not the worker
             buildingDome: false,
+            movesDone: 0, //only needed for Hermes.
 
             //Graphical stuff (meshes)
             workersPlayer1: [], //maybe temporary maybe not
@@ -450,23 +451,21 @@ class Ingame extends React.Component {
 
             if (this.state.workersPlaced) {
                 if (!this.state.turnStarted) {
-                    //this.setState({allowedMeshes: [], possibleMoves: []}); todo check if this would boost or worsen performance.
                     let meshes = [];
                     let possible = [];
                     if (this.state.nextTurn.length === 1 && this.state.nextTurn[0] === 'FINISH') {
                         this.finishTurn();
                         return;
                     }
-                    if (this.state.nextTurn.includes('MOVE')) {
-                        let a = this.movingPhaseMeshes();
-                        meshes.push(...a[0]);
-                        possible.push(...a[1]);
-                    }
-
                     if (this.state.nextTurn.includes('BUILD')) {
                         let b = this.buildingPhaseMeshes();
                         meshes.push(...b[0]);
                         possible.push(...b[1]);
+                    }
+                    if (this.state.nextTurn.includes('MOVE')) {
+                        let a = this.movingPhaseMeshes();
+                        meshes.push(...a[0]);
+                        possible.push(...a[1]);
                     }
                     this.setState({possibleMoves: possible}); //todo check if they can be updated at the same time. (And performance wise it's better?)
                     this.setState({allowedMeshes: meshes});
@@ -484,6 +483,9 @@ class Ingame extends React.Component {
     movingPhaseMeshes() {
         let meshes = [];
         let possible = [];
+        if (this.state.workerMovedById.length !== 0 && this.state.player1['god']['name'] === 'HERMES') {
+            this.setState({workerMovedById: []})
+        }
         if (this.state.workerMovedById.length === 0 || this.state.workerMovedById.includes(this.state.player1['workerList'][0]['id'])) {
             this.updateWorker1Moves();
             console.log(this.state.worker1Moves);
@@ -609,9 +611,9 @@ class Ingame extends React.Component {
     }
 
     //Function that gets the level of a building in the field (to render things on top of the building)
-    GetLevelAtCord(y, x) { //no idea at all why y and x need to be swapped - Ivo
-        if (0 <= 5*x+y && 5*x+y < 25) {
-            return this.state.field[5*x+y].level;
+    GetLevelAtCord(x, y) {
+        if (0 <= 5*y+x && 5*y+x < 25) {
+            return this.state.field[5*y+x].level; //no idea at all why y and x need to be swapped - Ivo
         }
         return 0;
     }

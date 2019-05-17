@@ -77,7 +77,7 @@ class GodSelect extends React.Component {
         console.log(game);
         //if it's not your turn fully update (or if it's the first time)
         if((this.state.currentPlayer.toString() === localStorage.getItem('id') && this.state.gods.length !== 0)
-            || (this.state.currentPlayer.toString() !== localStorage.getItem('id') && this.state.gods.length === 0
+            || ((this.state.currentPlayer.toString() !== localStorage.getItem('id') && this.state.gods.length === 0)
             || this.state.firstTime)) {
             this.setState({gameStatus: game['status'], currentPlayer: game['currentPlayer'], gods: game['gods'],
                 firstTime: false});
