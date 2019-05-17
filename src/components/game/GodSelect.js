@@ -77,16 +77,16 @@ class GodSelect extends React.Component {
         console.log(game);
         //if it's not your turn fully update (or if it's the first time)
         if((this.state.currentPlayer.toString() === localStorage.getItem('id') && this.state.gods.length !== 0)
-            || (this.state.currentPlayer.toString() !== localStorage.getItem('id') && this.state.gods.length === 0)
-            || this.state.firstTime) {
-            this.setState({gameStatus: game['status'], currentPlayer: game['currentPlayer'], gods: game['gods'],
-                firstTime: false});
-            if(game['players'][0]['id'].toString() === localStorage.getItem('id')) {
-                this.setState({player1: game['players'][0], player2: game['players'][1]});
-            }
-            else {
-                this.setState({player1: game['players'][1], player2: game['players'][0]});
-            }
+            || ((this.state.currentPlayer.toString() !== localStorage.getItem('id') && this.state.gods.length === 0)
+            || this.state.firstTime)) {
+                this.setState({gameStatus: game['status'], currentPlayer: game['currentPlayer'], gods: game['gods'],
+                    firstTime: false});
+                if(game['players'][0]['id'].toString() === localStorage.getItem('id')) {
+                    this.setState({player1: game['players'][0], player2: game['players'][1]});
+                }
+                else {
+                    this.setState({player1: game['players'][1], player2: game['players'][0]});
+                }
         }
         //if it's your turn only update when necessary (to not make the carousel 'lag')
         else if(this.state.gameStatus !== game['status']) {
