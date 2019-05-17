@@ -32,13 +32,10 @@ class Ingame extends React.Component {
         this.state = {
             //gameInfos
             gameId: null,
-            gameType: 'BASIC',
             gameStatus: 'RUNNING',
             player1: null, //always me
             player2: null, //always the opponent
             currentPlayer: 0,
-            actionHistory: null,
-            fieldId: null,
             possibleMoves: [], //Should always (no matter the type of move) contain the coordinates of all the fields that are clickable
             field: [],
             nextTurn: ['PLACE'],
@@ -83,14 +80,13 @@ class Ingame extends React.Component {
     //converts the game JSON response of the API into the state.
     gameJSONtoState(game) {
         console.log(game);
-        this.setState({gameType: game['gameType'], gameStatus: game['status'],
-            currentPlayer: game['currentPlayer'], actionHistory: game['actionHistory'], fieldId: game['field']['ide'],
-            field: game['field']['field'], nextTurn: game['legalActions']});
         if(game['players'][0]['id'].toString() === localStorage.getItem('id')) {
-            this.setState({player1: game['players'][0], player2: game['players'][1]});
+            this.setState({player1: game['players'][0], player2: game['players'][1], gameStatus: game['status'],
+                currentPlayer: game['currentPlayer'], field: game['field']['field'], nextTurn: game['legalActions']});
         }
         else {
-            this.setState({player1: game['players'][1], player2: game['players'][0]});
+            this.setState({player1: game['players'][1], player2: game['players'][0], gameStatus: game['status'],
+                currentPlayer: game['currentPlayer'], field: game['field']['field'], nextTurn: game['legalActions']});
         }
 
         //temporary (?) fix for worker display (ThreeWorker)
@@ -137,22 +133,28 @@ class Ingame extends React.Component {
     //use this to continuously update the local gameState
     //needs the game ID and then finds the rest.
     getGame() {
-        fetch(`${getDomain()}/games/${this.state.gameId}`, {
-            method: "GET",
-        })
-            .then(response => {
-                if(response.ok) {
-                    response.json()
-                        .then(game => this.gameJSONtoState(game))
-                }
-                else {
-                    throw response
-                }
+        if (this.state.gameStatus === 'RUNNING') {
+            fetch(`${getDomain()}/games/${this.state.gameId}`, {
+                method: "GET",
             })
-            .catch(err => {
-                console.log(err);
-                alert("Something went wrong when getting the game.");
-            })
+                .then(response => {
+                    if(response.ok) {
+                        response.json()
+                            .then(game => this.gameJSONtoState(game))
+                    }
+                    else {
+                        throw response
+                    }
+                })
+                .catch(err => {
+                    console.log(err);
+                    alert("Something went wrong when getting the game.");
+                })
+        }
+        else {
+            this.setState({allowedMeshes: [], possibleMoves: []});
+        }
+
     }
 
 
@@ -297,7 +299,7 @@ class Ingame extends React.Component {
 
     //move a worker
     move(x, y) {
-        fetch(`${getDomain()}/games/${this.state.gameId}/workers?playerId=${localStorage.getItem('id')}&x=${x}&y=${y}&selectedWorkerId=${this.state.workerMovedById[0]}`, { //todo find out the worker from x and y
+        fetch(`${getDomain()}/games/${this.state.gameId}/workers?playerId=${localStorage.getItem('id')}&x=${x}&y=${y}&selectedWorkerId=${this.state.workerMovedById[0]}`, {
             method: "PUT",
             headers: {
                 "Content-Type": "application/json"
@@ -392,7 +394,7 @@ class Ingame extends React.Component {
             })
     }
 
-    //todo process .json() if something decent is returned.
+    //todo process .json() if something decent is returned. - not a high priority
     //Deletes the game if it is currently running. (FINISHED does not count as running.
     //If the game has ended (FINISHED / DELETED) deletes your player in the back-end and redirects you to /game
     leaveGame() {
@@ -505,8 +507,7 @@ class Ingame extends React.Component {
                         }
                     }
                     if (allResponses) {
-                        this.setState({possibleMoves: possible}); //todo check if they can be updated at the same time. (And performance wise it's better?)
-                        this.setState({allowedMeshes: meshes});
+                        this.setState({possibleMoves: possible, allowedMeshes: meshes});
                     }
                 }
             } else {
@@ -611,8 +612,7 @@ class Ingame extends React.Component {
         possible.forEach(item => {
             allowed.push(this.moveMesher(item));
         });
-        this.setState({possibleMoves: possible});
-        this.setState({allowedMeshes: allowed, workerMovedById: [worker[3]], turnStarted: true});
+        this.setState({possibleMoves: possible, allowedMeshes: allowed, workerMovedById: [worker[3]], turnStarted: true});
     }
 
     onFieldClick(fieldMesh) {
@@ -634,7 +634,7 @@ class Ingame extends React.Component {
 
     //todo improve cooldown feature
     onGeneralClick(fieldMesh) {
-        if (Date.now() - this.state.cooldown > 500) {
+        if (Date.now() - this.state.cooldown > 750) {
             this.setState({cooldown: Date.now()});
             if (fieldMesh.substr(5) === 'button') {
                 this.onFieldClick(fieldMesh);

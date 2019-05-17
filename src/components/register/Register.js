@@ -70,13 +70,14 @@ class Register extends React.Component {
                 }
                 else {
                     console.log(response);
-                response.json()
-                    .then(returnedUser => {
-                    const user = new User(returnedUser);
-                    localStorage.setItem("token", user.token);
-                    localStorage.setItem("id", user.id);
-                    this.props.history.push(`/game`);}
-                    )}
+                    response.json()
+                        .then(returnedUser => {
+                            const user = new User(returnedUser);
+                            localStorage.setItem("token", user.token);
+                            localStorage.setItem("id", user.id);
+                            this.props.history.push(`/game`);
+                        })
+                }
             })
             .catch(err => {
                 console.log(err);
