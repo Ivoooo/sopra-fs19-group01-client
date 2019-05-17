@@ -79,18 +79,17 @@ class GodSelect extends React.Component {
         if((this.state.currentPlayer.toString() === localStorage.getItem('id') && this.state.gods.length !== 0)
             || ((this.state.currentPlayer.toString() !== localStorage.getItem('id') && this.state.gods.length === 0)
             || this.state.firstTime)) {
-            this.setState({gameStatus: game['status'], currentPlayer: game['currentPlayer'], gods: game['gods'],
-                firstTime: false});
-            if(game['players'][0]['id'].toString() === localStorage.getItem('id')) {
-                this.setState({player1: game['players'][0], player2: game['players'][1]});
-            }
-            else {
-                this.setState({player1: game['players'][1], player2: game['players'][0]});
-            }
+                this.setState({gameStatus: game['status'], currentPlayer: game['currentPlayer'], gods: game['gods'],
+                    firstTime: false});
+                if(game['players'][0]['id'].toString() === localStorage.getItem('id')) {
+                    this.setState({player1: game['players'][0], player2: game['players'][1]});
+                }
+                else {
+                    this.setState({player1: game['players'][1], player2: game['players'][0]});
+                }
         }
         //if it's your turn only update when necessary (to not make the carousel 'lag')
         else if(this.state.gameStatus !== game['status']) {
-            alert('a');
             this.setState({gameStatus: game['status']})
         }
         else {
@@ -155,11 +154,8 @@ class GodSelect extends React.Component {
                 }
             })
             .catch(err => {
-                if (err.message.match(/Failed to fetch/)) {
-                    alert("The server cannot be reached. Did you start it?");
-                } else {
-                    alert(`Something went wrong when checking if the user has been challenged: ${err.message}`);
-                }
+                console.log(err);
+                alert(`Something went wrong when finding the game.`);
             });
     }
 
@@ -256,6 +252,7 @@ class GodSelect extends React.Component {
                 }
             })
             .catch(err => {
+                console.log(err);
                 alert(`Something went wrong when choosing a god.`);
             });
     }
