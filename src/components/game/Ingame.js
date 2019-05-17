@@ -54,7 +54,7 @@ class Ingame extends React.Component {
                 // in the second turn. Also sometimes 'none' can be selected yet (Not sure which heroes this applied to)
             turnStarted: false, //turns to yes when a worker is selected. (So that the fields are clickable and not the worker
             buildingDome: false,
-            movesDone: 0, //only needed for Hermes.
+            movesDone: 0, //only needed for Hermes. //todo check if this is truly needed.
             cooldown: 0,
 
             //Graphical stuff (meshes)
@@ -509,6 +509,10 @@ class Ingame extends React.Component {
                     if (allResponses) {
                         this.setState({possibleMoves: possible, allowedMeshes: meshes});
                     }
+                    //todo might not be needed, need a 'bad' laptop to test this.
+                    else {
+                        this.setState({allowedMeshes: [], possibleMoves: []});
+                    }
                 }
             } else {
                 this.placingPhaseMeshes();
@@ -745,11 +749,7 @@ class Ingame extends React.Component {
                     return 'Your next move is: '+ this.state.nextTurn[0];
                 }
                 else {
-                    let a = 'Your next possible moves are:';
-                    this.state.nextTurn.forEach(item => {
-                        a += ' or ' + item;
-                    });
-                    return a;
+                    return 'Your next possible moves are:' + this.state.nextTurn[0] + 'or' + this.state.nextTurn[1];
                 }
             }
             else {
