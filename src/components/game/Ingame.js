@@ -486,6 +486,12 @@ class Ingame extends React.Component {
                         this.finishTurn();
                         return;
                     }
+
+                    //Hermes condition
+                    if (this.state.player1['god']['name'] === 'HERMES' && this.state.nextTurn.length === 2) {
+                        this.setState({workerMovedById: []})
+                    }
+
                     if (this.state.nextTurn.includes('BUILD')) {
                         if (this.state.worker1Builds != null && this.state.worker2Builds != null) {
                             let b = this.buildingPhaseMeshes();
@@ -504,6 +510,7 @@ class Ingame extends React.Component {
                             possible.push(...a[1]);
                         }
                         else {
+                            //could potentially update this to only update the necessary one, but most of the time both are needed anyway so..
                             this.updateWorker1Moves();
                             this.updateWorker2Moves();
                         }
@@ -519,13 +526,10 @@ class Ingame extends React.Component {
     }
 
     //Returns the correct Meshes for the Moving phase.
-    //returns in the style of [possibleMoves, allowedMeshes]f
+    //returns in the style of [possibleMoves, allowedMeshes]
     movingPhaseMeshes() {
         let meshes = [];
         let possible = [];
-        if (this.state.workerMovedById.length !== 0 && this.state.player1['god']['name'] === 'HERMES') {
-            this.setState({workerMovedById: []})
-        }
         if (this.state.workerMovedById.length === 0 || this.state.workerMovedById.includes(this.state.player1['workerList'][0]['id'])) {
             if (this.state.worker1Moves.length !== 0) {
                 meshes.push(this.workerMesher(this.state.player1['workerList'][0]));
