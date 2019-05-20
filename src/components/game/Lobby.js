@@ -138,12 +138,14 @@ class Lobby extends React.Component {
     }
 
     ChallengeEnemy(gameType, opponentId) {
-        fetch(`${getDomain()}/games?ownerId=${localStorage.getItem('id')}&opponentId=${opponentId}`, {
+        fetch(`${getDomain()}/games`, {
             method: "POST",
             headers: {
                 "Content-Type": "application/json"
             },
             body: JSON.stringify({
+                ownerId: localStorage.getItem('id'),
+                opponentId: opponentId,
                 ownerToken: localStorage.getItem("token"),
                 gameType: gameType
             })

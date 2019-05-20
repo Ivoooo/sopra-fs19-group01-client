@@ -283,11 +283,17 @@ class Ingame extends React.Component {
             workerId = this.state.player1['workerList'][1].id;
         }
 
-        fetch(`${getDomain()}/games/${this.state.gameId}/workers?workerId=${workerId}&x=${x}&y=${y}`, {
+        fetch(`${getDomain()}/games/${this.state.gameId}/workers`, {
             method: "POST",
             headers: {
                 "Content-Type": "application/json"
             },
+            body: JSON.stringify({
+                playerId: workerId,
+                x: x,
+                y: y,
+                token: localStorage.getItem('token'),
+            })
         })
             .then(response => {
                 if(!response.ok) {
@@ -302,11 +308,17 @@ class Ingame extends React.Component {
 
     //move a worker
     move(x, y) {
-        fetch(`${getDomain()}/games/${this.state.gameId}/workers?playerId=${localStorage.getItem('id')}&x=${x}&y=${y}&selectedWorkerId=${this.state.workerMovedById[0]}`, {
+        fetch(`${getDomain()}/games/${this.state.gameId}/workers`, {
             method: "PUT",
             headers: {
                 "Content-Type": "application/json"
             },
+            body: JSON.stringify({
+                playerId: localStorage.getItem('id'),
+                x: x,
+                y: y,
+                selectedWorkerId: this.state.workerMovedById[0]
+            })
         })
             .then(response => {
                 if(response.ok) {
@@ -328,9 +340,19 @@ class Ingame extends React.Component {
 
     //build a building block.
     build(x, y) {
-        fetch(`${getDomain()}/games/${this.state.gameId}/buildings?playerId=${localStorage.getItem('id')}&x=${x}&y=${y}&buildDome=${this.state.buildingDome}`, {
+        fetch(`${getDomain()}/games/${this.state.gameId}/buildings`, {
             method: "PUT",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                playerId: localStorage.getItem('id'),
+                x: x,
+                y: y,
+                buildDome: this.state.buildingDome
+            })
         })
+
             .then(response => {
                 if(response.ok) {
                     response.json()
@@ -369,13 +391,14 @@ class Ingame extends React.Component {
 
     //finishes your turn.
     finishTurn() {
-        fetch(`${getDomain()}/games/${this.state.gameId}/currentPlayer?userId=${localStorage.getItem('id')}`, {
+        fetch(`${getDomain()}/games/${this.state.gameId}/currentPlayer`, {
             method: "PUT",
             headers: {
                 "Content-Type": "application/json"
             },
             body: JSON.stringify({
                 userToken: localStorage.getItem('token'),
+                userId: localStorage.getItem('id')
             })
         })
             .then(response => {
@@ -402,13 +425,14 @@ class Ingame extends React.Component {
     //If the game has ended (FINISHED / DELETED) deletes your player in the back-end and redirects you to /game
     leaveGame() {
         if(this.state.gameStatus === 'RUNNING') {
-            fetch(`${getDomain()}/games/${this.state.gameId}?userId=${localStorage.getItem('id')}`, {
+            fetch(`${getDomain()}/games/${this.state.gameId}`, {
                 method: "DELETE",
                 headers: {
                     "Content-Type": "application/json"
                 },
                 body: JSON.stringify({
                     userToken: localStorage.getItem("token"),
+                    userId :localStorage.getItem('id')
                 })
             })
                 .then(response => {

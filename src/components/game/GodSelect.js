@@ -236,13 +236,14 @@ class GodSelect extends React.Component {
 
     //selects the hero you want to play from the 2 given by the opponent.
     selectHero(god) {
-        fetch(`${getDomain()}/games/${this.state.gameId}/gods?playerId=${localStorage.getItem('id')}`, {
+        fetch(`${getDomain()}/games/${this.state.gameId}/gods`, {
             method: "PUT",
             headers: {
                 "Content-Type": "application/json"
             },
             body: JSON.stringify({
-                godName: god
+                godName: god,
+                playerId: localStorage.getItem('id')
             })
         })
 
@@ -268,13 +269,14 @@ class GodSelect extends React.Component {
 
     leaveGame() {
         if(this.state.gameStatus === 'RUNNING') {
-            fetch(`${getDomain()}/games/${this.state.gameId}?userId=${localStorage.getItem('id')}`, {
+            fetch(`${getDomain()}/games/${this.state.gameId}`, {
                 method: "DELETE",
                 headers: {
                     "Content-Type": "application/json"
                 },
                 body: JSON.stringify({
                     userToken: localStorage.getItem("token"),
+                    userId: localStorage.getItem('id')
                 })
             })
                 .then(response => {
@@ -288,11 +290,15 @@ class GodSelect extends React.Component {
                 });
         }
         else {
-            fetch(`${getDomain()}/games/${this.state.gameId}/players?playerId=${localStorage.getItem('id')}`, {
+            fetch(`${getDomain()}/games/${this.state.gameId}/players`, {
                 method: "DELETE",
                 headers: {
                     "Content-Type": "application/json"
                 },
+                body: JSON.stringify({
+                    playerId: localStorage.getItem('id'),
+                    playerToken: localStorage.getItem('token')
+                })
             })
                 .then(response => {
                     if(!response.ok) {
