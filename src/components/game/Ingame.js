@@ -572,6 +572,18 @@ class Ingame extends React.Component {
 
     //Returns the correct Meshes for the Building phase.
     //returns in the style of [possibleMoves, allowedMeshes]
+    arrayUnique(array) {
+        let a = array.concat();
+        for(var i=0; i<a.length; ++i) {
+            for(var j=i+1; j<a.length; ++j) {
+                if(a[i].x === a[j].x && a[i].y === a[j].y)
+                    a.splice(j--, 1);
+            }
+        }
+
+        return a;
+    }
+
     buildingPhaseMeshes() {
         let meshes = [];
         let possible = [];
@@ -583,7 +595,8 @@ class Ingame extends React.Component {
             a = this.state.worker1Builds
         }
         else {
-            a = [...new Set([...this.state.worker1Builds, ...this.state.worker2Builds])];
+            a = this.arrayUnique(this.state.worker1Builds.concat(this.state.worker2Builds));
+            console.log(a)
         }
         a.forEach(item => {
             meshes.push(this.moveMesher(item));
@@ -647,6 +660,7 @@ class Ingame extends React.Component {
     }
 
     onFieldClick(fieldMesh) {
+
         this.setState({allowedMeshes: [], possibleMoves: []});
         if(this.state.nextTurn.includes("PLACE")) {
             //delete this:
@@ -666,6 +680,7 @@ class Ingame extends React.Component {
     onGeneralClick(fieldMesh) {
         if (Date.now() - this.state.cooldown > 750) {
             this.setState({cooldown: Date.now()});
+
             if (fieldMesh.substr(5) === 'button') {
                 this.onFieldClick(fieldMesh);
             }
@@ -728,7 +743,7 @@ class Ingame extends React.Component {
             this.onGeneralClick(mesh.name);
         }
         else {
-            console.log('ignoring clicks on:', mesh.name, this.state)
+            console.log('ignoring clicks on:', mesh.name, this.state);
         }
     }
 
@@ -947,12 +962,11 @@ class Ingame extends React.Component {
                                 }
                             })}
                             {this.state.possibleMoves.map(move => {
-                                let cord = new Coordinate(move);
-                                let level = this.GetLevelAtCord(cord.x, cord.y);
+                                let level = this.GetLevelAtCord(move.x, move.y);
                                 return (
-                                    <ThreeFieldButton key={cord.x.toString()+cord.y.toString()+"b"}
-                                                      x={cord.x}
-                                                      y={cord.y}
+                                    <ThreeFieldButton key={move.x.toString()+move.y.toString()+"b"}
+                                                      x={move.x}
+                                                      y={move.y}
                                                       level={level}
                                     />
                                     )
