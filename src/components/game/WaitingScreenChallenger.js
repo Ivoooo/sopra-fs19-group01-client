@@ -33,13 +33,14 @@ class WaitingScreenChallenger extends React.Component {
 
     //cancels the Challenge.
     cancelChallenge() {
-        fetch(`${getDomain()}/games/${this.state.gameId}?userId=${localStorage.getItem('id')}`, {
+        fetch(`${getDomain()}/games/${this.state.gameId}`, {
             method: "DELETE",
             headers: {
                 "Content-Type": "application/json"
             },
             body: JSON.stringify({
                 userToken: localStorage.getItem("token"),
+                userId: localStorage.getItem('id')
             })
         })
             .then(response => {

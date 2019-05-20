@@ -22,11 +22,15 @@ class WaitingScreenOpponent extends React.Component {
     }
 
     acceptChallenge() {
-        fetch(`${getDomain()}/games/${this.state.gameId}?opponentId=${localStorage.getItem('id')}`, {
+        fetch(`${getDomain()}/games/${this.state.gameId}`, {
             method: "POST",
             headers: {
                 "Content-Type": "application/json"
             },
+            body: JSON.stringify({
+                opponentId: localStorage.getItem('id'),
+                opponentToken: localStorage.getItem('token')
+            })
         })
             .then(response => {
                 if(!response.ok) {
@@ -40,13 +44,14 @@ class WaitingScreenOpponent extends React.Component {
     }
 
     declineChallenge() {
-        fetch(`${getDomain()}/games/${this.state.gameId}?userId=${localStorage.getItem('id')}`, {
+        fetch(`${getDomain()}/games/${this.state.gameId}`, {
             method: "DELETE",
             headers: {
                 "Content-Type": "application/json"
             },
             body: JSON.stringify({
-                userToken: localStorage.getItem("token"),
+                userId: localStorage.getItem('id'),
+                userToken: localStorage.getItem('token')
             })
         })
             .then(response => {
