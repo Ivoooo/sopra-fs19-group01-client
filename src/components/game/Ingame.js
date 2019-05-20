@@ -662,6 +662,8 @@ class Ingame extends React.Component {
     }
 
     onGeneralClick(fieldMesh) {
+        //The one second cooldown should technically never be needed as it resets once the new gameState has been
+        //loaded but maybe a package get's dropped or some other error occurs and it never get's reset.
         if (Date.now() - this.state.cooldown > 1000) {
             this.setState({cooldown: Date.now()});
             if (fieldMesh.substr(5) === 'button') {
