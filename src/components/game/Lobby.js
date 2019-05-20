@@ -189,14 +189,15 @@ class Lobby extends React.Component {
         if (game['players'].length !== 0) {
             for(let i = 0; i < game['players'].length; ++i) {
                 if (game['players'][i]['token'] === localStorage.getItem('token')) {
-                    //todo update the request once the new API is online
-                    //YOU CAN SIMPLY COPY THE CODE FROM leaveGame() in Ingame.js. (Only the second request!!)
-                    //need to change /$(this.state.gameId)/ --> /${game['id']}/
                     fetch(`${getDomain()}/games/${game['id']}/players?playerId=${localStorage.getItem('id')}`, {
                         method: "DELETE",
                         headers: {
                             "Content-Type": "application/json"
                         },
+                        body: JSON.stringify({
+                            playerId: localStorage.getItem('id'),
+                            token: localStorage.getItem('token'),
+                        })
                     })
                         .then(response => {
                             if(!response.ok) {
