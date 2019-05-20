@@ -54,7 +54,6 @@ class Ingame extends React.Component {
                 // in the second turn. Also sometimes 'none' can be selected yet (Not sure which heroes this applied to)
             turnStarted: false, //turns to yes when a worker is selected. (So that the fields are clickable and not the worker
             buildingDome: false,
-            movesDone: 0, //only needed for Hermes. //todo check if this is truly needed.
             cooldown: 0,
 
             //Graphical stuff (meshes)
@@ -197,6 +196,20 @@ class Ingame extends React.Component {
                 if(response.ok) {
                     response.json()
                         .then(data => {
+
+                            //Hermes condition; if there is no place for that worker to move, the back-end may..
+                            //return the workers current position. This is needed in the back-end in order to work..
+                            //properly (with build in the first turn) but should not be sent to the front-end
+                            //So we just filter it out
+                            if (this.state.player1['god']['name'] === 'HERMES' && data.length === 1) {
+                                if (data[0]['x'] === this.state.player1['workerList'][0]['x'] &&
+                                    data[0]['y'] === this.state.player1['workerList'][0]['y'] ) {
+                                    this.setState({worker1Moves: []});
+                                    return;
+                                }
+                            }
+
+                            //normal condition
                             this.setState({worker1Moves: data});
                         })
                 }
@@ -300,10 +313,13 @@ class Ingame extends React.Component {
                 if(!response.ok) {
                     throw response
                 }
+                else {
+                    this.setState({cooldown: 0});
+                }
             })
             .catch(err => {
                 console.log(err);
-                alert("Something went wrong when placing.");
+                console.log("Something went wrong when placing.");
             })
     }
 
@@ -553,7 +569,7 @@ class Ingame extends React.Component {
                         }
                     }
                     if (allResponses) {
-                        this.setState({possibleMoves: possible, allowedMeshes: meshes});
+                        this.setState({possibleMoves: possible, allowedMeshes: meshes, cooldown: 0});
                     }
                 }
             } else {
@@ -584,18 +600,6 @@ class Ingame extends React.Component {
 
     //Returns the correct Meshes for the Building phase.
     //returns in the style of [possibleMoves, allowedMeshes]
-    arrayUnique(array) {
-        let a = array.concat();
-        for(var i=0; i<a.length; ++i) {
-            for(var j=i+1; j<a.length; ++j) {
-                if(a[i].x === a[j].x && a[i].y === a[j].y)
-                    a.splice(j--, 1);
-            }
-        }
-
-        return a;
-    }
-
     buildingPhaseMeshes() {
         let meshes = [];
         let possible = [];
@@ -607,9 +611,17 @@ class Ingame extends React.Component {
             a = this.state.worker1Builds
         }
         else {
-            a = this.arrayUnique(this.state.worker1Builds.concat(this.state.worker2Builds));
-            console.log(a)
+            a = this.state.worker1Builds.concat(this.state.worker2Builds);
+
+            //TODO concat and then delete is inefficient, maybe update but low priority (deletion happens 3 times at most)
+            for(let i=0; i<a.length; ++i) {
+                for(let j=i+1; j<a.length; ++j) {
+                    if(a[i].x === a[j].x && a[i].y === a[j].y)
+                        a.splice(j--, 1);
+                }
+            }
         }
+
         a.forEach(item => {
             meshes.push(this.moveMesher(item));
             possible.push(item);
@@ -668,7 +680,7 @@ class Ingame extends React.Component {
         possible.forEach(item => {
             allowed.push(this.moveMesher(item));
         });
-        this.setState({possibleMoves: possible, allowedMeshes: allowed, workerMovedById: [worker[3]], turnStarted: true});
+        this.setState({possibleMoves: possible, allowedMeshes: allowed, workerMovedById: [worker[3]], turnStarted: true, cooldown: 0});
     }
 
     onFieldClick(fieldMesh) {
@@ -690,7 +702,9 @@ class Ingame extends React.Component {
     }
 
     onGeneralClick(fieldMesh) {
-        if (Date.now() - this.state.cooldown > 750) {
+        //The one second cooldown should technically never be needed as it resets once the new gameState has been
+        //loaded but maybe a package get's dropped or some other error occurs and it never get's reset.
+        if (Date.now() - this.state.cooldown > 1000) {
             this.setState({cooldown: Date.now()});
 
             if (fieldMesh.substr(5) === 'button') {
@@ -902,7 +916,6 @@ class Ingame extends React.Component {
             clearInterval(this.interval);
         }
     }
-
 
 
     render() {

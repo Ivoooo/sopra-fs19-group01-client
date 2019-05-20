@@ -86,7 +86,9 @@ class Lobby extends React.Component {
             gameId: null,
             gameStatus: null, // 'CHALLENGED' or 'CHALLENGER' or 'RUNNING'
             gameType: null, //'BASIC' OR 'GODGAME'
-            opponentName: null
+            opponentName: null,
+
+            gameBlockList: 0, //if the game has been finished/deleted there's no need to call it endlessly
         };
         this.getUsers();
     }
@@ -181,6 +183,35 @@ class Lobby extends React.Component {
         this.ChallengeEnemy('GODPOWER', opponentId)
     }
 
+    //checks if the players have been deleted.
+    //If not the user is not challenge-able and will cause problems when abandoning the next game.
+    deletePlayer(game) {
+        if (game['players'].length !== 0) {
+            for(let i = 0; i < game['players'].length; ++i) {
+                if (game['players'][i]['token'] === localStorage.getItem('token')) {
+                    //todo update the request once the new API is online
+                    //YOU CAN SIMPLY COPY THE CODE FROM leaveGame() in Ingame.js. (Only the second request!!)
+                    //need to change /$(this.state.gameId)/ --> /${game['id']}/
+                    fetch(`${getDomain()}/games/${game['id']}/players?playerId=${localStorage.getItem('id')}`, {
+                        method: "DELETE",
+                        headers: {
+                            "Content-Type": "application/json"
+                        },
+                    })
+                        .then(response => {
+                            if(!response.ok) {
+                                throw response
+                            }
+                        })
+                        .catch(err => {
+                            console.log(err);
+                            alert("Something went wrong when deleting the PlayerId (leaving the game).");
+                        });
+                }
+            }
+        }
+    }
+
     //updated the GameInfos if the user is in a game.
     updateGameData() {
         fetch(`${getDomain()}/games/${this.state.gameId}`, {
@@ -191,10 +222,11 @@ class Lobby extends React.Component {
                     response.json()
                         .then(game => {
                             if (game['status'] === 'DELETED' || game['status'] === 'FINISHED') {
-                                this.setState({gameStatus: null, gameType: null, gameId: null})
+                                this.setState({gameStatus: null, gameType: null, gameId: null, gameBlockList: game['id']});
+                                this.deletePlayer(game);
                             }
                             else if (game['status'] === 'RUNNING') {
-                                this.setState({gameStatus: game['status'], gameType: game['gameType']})
+                                this.setState({gameStatus: game['status'], gameType: game['gameType']});
                             }
                             else if(game['status'] === 'PENDING') {
                                 if (game['challengedUserId'].toString() === localStorage.getItem('id').toString()) {
@@ -227,7 +259,9 @@ class Lobby extends React.Component {
     getGame() {
         this.state.users1.forEach(item => {
             if (item['id'].toString() === localStorage.getItem('id').toString()) {
-                this.setState({gameId: item['challengedInGame']});
+                if (this.state.gameBlockList !== item['challengedInGame']) {
+                    this.setState({gameId: item['challengedInGame']});
+                }
             }
         })
     }
@@ -264,7 +298,7 @@ class Lobby extends React.Component {
             })
             .catch(err => {
                 console.log(err);
-                alert("Something went wrong fetching the users.");
+                console.log("Something went wrong fetching the users.");
             });
     }
 
