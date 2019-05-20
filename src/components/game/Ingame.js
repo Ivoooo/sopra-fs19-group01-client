@@ -547,6 +547,7 @@ class Ingame extends React.Component {
 
     //Returns the correct Meshes for the Building phase.
     //returns in the style of [possibleMoves, allowedMeshes]
+
     //TODO refactor :D
     arrayUnique(array) {
         let a = array.concat();
