@@ -291,6 +291,9 @@ class Ingame extends React.Component {
                 if(!response.ok) {
                     throw response
                 }
+                else {
+                    this.setState({cooldown: 0});
+                }
             })
             .catch(err => {
                 console.log(err);
@@ -515,7 +518,7 @@ class Ingame extends React.Component {
                         }
                     }
                     if (allResponses) {
-                        this.setState({possibleMoves: possible, allowedMeshes: meshes});
+                        this.setState({possibleMoves: possible, allowedMeshes: meshes, cooldown: 0});
                     }
                 }
             } else {
@@ -624,7 +627,7 @@ class Ingame extends React.Component {
         possible.forEach(item => {
             allowed.push(this.moveMesher(item));
         });
-        this.setState({possibleMoves: possible, allowedMeshes: allowed, workerMovedById: [worker[3]], turnStarted: true});
+        this.setState({possibleMoves: possible, allowedMeshes: allowed, workerMovedById: [worker[3]], turnStarted: true, cooldown: 0});
     }
 
     onFieldClick(fieldMesh) {
@@ -645,7 +648,7 @@ class Ingame extends React.Component {
     }
 
     onGeneralClick(fieldMesh) {
-        if (Date.now() - this.state.cooldown > 750) {
+        if (Date.now() - this.state.cooldown > 1000) {
             this.setState({cooldown: Date.now()});
             if (fieldMesh.substr(5) === 'button') {
                 this.onFieldClick(fieldMesh);
@@ -856,7 +859,6 @@ class Ingame extends React.Component {
             clearInterval(this.interval);
         }
     }
-
 
 
     render() {
