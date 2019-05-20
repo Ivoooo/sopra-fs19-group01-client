@@ -219,8 +219,9 @@ class GodSelect extends React.Component {
                 "Content-Type": "application/json"
             },
             body: JSON.stringify({
-                godName1: this.state.firstGod,
-                godName2: god
+                godNames: [this.state.firstGod, god],
+                playerId: localStorage.getItem('id'),
+                token: localStorage.getItem('token')
             })
         })
             .then(response => {
@@ -243,7 +244,8 @@ class GodSelect extends React.Component {
             },
             body: JSON.stringify({
                 godName: god,
-                playerId: localStorage.getItem('id')
+                playerId: localStorage.getItem('id'),
+                token: localStorage.getItem('token')
             })
         })
 

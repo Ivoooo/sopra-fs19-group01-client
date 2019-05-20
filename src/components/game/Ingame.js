@@ -289,9 +289,10 @@ class Ingame extends React.Component {
                 "Content-Type": "application/json"
             },
             body: JSON.stringify({
-                playerId: workerId,
-                x: x,
-                y: y,
+                workerId: workerId.toString(),
+                x: x.toString(),
+                y: y.toString(),
+                playerId: localStorage.getItem('id'),
                 token: localStorage.getItem('token'),
             })
         })
@@ -315,9 +316,10 @@ class Ingame extends React.Component {
             },
             body: JSON.stringify({
                 playerId: localStorage.getItem('id'),
-                x: x,
-                y: y,
-                selectedWorkerId: this.state.workerMovedById[0]
+                token: localStorage.getItem('token'),
+                x: x.toString(),
+                y: y.toString(),
+                workerId: this.state.workerMovedById[0].toString()
             })
         })
             .then(response => {
@@ -347,8 +349,9 @@ class Ingame extends React.Component {
             },
             body: JSON.stringify({
                 playerId: localStorage.getItem('id'),
-                x: x,
-                y: y,
+                token: localStorage.getItem('token'),
+                x: x.toString(),
+                y: y.toString(),
                 buildDome: this.state.buildingDome
             })
         })
@@ -397,8 +400,8 @@ class Ingame extends React.Component {
                 "Content-Type": "application/json"
             },
             body: JSON.stringify({
-                userToken: localStorage.getItem('token'),
-                userId: localStorage.getItem('id')
+                token: localStorage.getItem('token'),
+                playerId: localStorage.getItem('id')
             })
         })
             .then(response => {
@@ -451,6 +454,10 @@ class Ingame extends React.Component {
                 headers: {
                     "Content-Type": "application/json"
                 },
+                body: JSON.stringify({
+                    playerId: localStorage.getItem('id'),
+                    token: localStorage.getItem('token'),
+                })
             })
                 .then(response => {
                     if(!response.ok) {
@@ -474,7 +481,12 @@ class Ingame extends React.Component {
             method: "PUT",
             headers: {
                 "Content-Type": "application/json"
-            },})
+            },
+            body: JSON.stringify({
+                playerId: localStorage.getItem('id'),
+                token: localStorage.getItem('token'),
+            })
+        })
             .then(response => {
                 if(!response.ok) {
                     throw response
