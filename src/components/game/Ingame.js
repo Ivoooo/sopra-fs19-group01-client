@@ -636,6 +636,7 @@ class Ingame extends React.Component {
     }
 
     onFieldClick(fieldMesh) {
+
         this.setState({allowedMeshes: [], possibleMoves: []});
         if(this.state.nextTurn.includes("PLACE")) {
             //delete this:
@@ -655,6 +656,7 @@ class Ingame extends React.Component {
     onGeneralClick(fieldMesh) {
         if (Date.now() - this.state.cooldown > 750) {
             this.setState({cooldown: Date.now()});
+
             if (fieldMesh.substr(5) === 'button') {
                 this.onFieldClick(fieldMesh);
             }
@@ -717,7 +719,7 @@ class Ingame extends React.Component {
             this.onGeneralClick(mesh.name);
         }
         else {
-            console.log('ignoring clicks on:', mesh.name, this.state)
+            console.log('ignoring clicks on:', mesh.name, this.state);
         }
     }
 
@@ -936,12 +938,11 @@ class Ingame extends React.Component {
                                 }
                             })}
                             {this.state.possibleMoves.map(move => {
-                                let cord = new Coordinate(move);
-                                let level = this.GetLevelAtCord(cord.x, cord.y);
+                                let level = this.GetLevelAtCord(move.x, move.y);
                                 return (
-                                    <ThreeFieldButton key={cord.x.toString()+cord.y.toString()+"b"}
-                                                      x={cord.x}
-                                                      y={cord.y}
+                                    <ThreeFieldButton key={move.x.toString()+move.y.toString()+"b"}
+                                                      x={move.x}
+                                                      y={move.y}
                                                       level={level}
                                     />
                                     )
