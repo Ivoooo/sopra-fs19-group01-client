@@ -52,6 +52,7 @@ class Ingame extends React.Component {
             workerBuilds: [],
             workerMovedById: [], //While it's almost always just one selected guy Prometheus can have potentially both..
                 // in the second turn. Also sometimes 'none' can be selected yet (Not sure which heroes this applied to)
+            workerMovedByIdHistory: [], //needed to have the option select the other worker (if he was originally possible to click)
             turnStarted: false, //turns to yes when a worker is selected. (So that the fields are clickable and not the worker
             buildingDome: false,
             cooldown: 0,
@@ -365,7 +366,7 @@ class Ingame extends React.Component {
                                         break;
                                     }
                                 }
-                                this.setState({workerMovedById: a});
+                                this.setState({workerMovedById: a, workerMovedByIdHistory: a});
                             }
 
                             this.setState({worker1Builds: null, worker2Builds: null, worker1Moves: null, worker2Moves: null});
@@ -397,7 +398,7 @@ class Ingame extends React.Component {
                 if(response.ok) {
                     response.json()
                         .then(game =>  {
-                            this.setState({workerMovedById: [], turnStarted: false,
+                            this.setState({workerMovedById: [], workerMovedByIdHistory: [], turnStarted: false,
                                 allowedMeshes: [], possibleMoves: []});
                             this.gameJSONtoState(game);
                         })
@@ -505,7 +506,7 @@ class Ingame extends React.Component {
 
                     //Hermes condition
                     if (this.state.player1['god']['name'] === 'HERMES' && this.state.nextTurn.length === 2) {
-                        this.setState({workerMovedById: []})
+                        this.setState({workerMovedById: [], workerMovedByIdHistory: []})
                     }
 
                     if (this.state.nextTurn.includes('BUILD')) {
@@ -629,34 +630,57 @@ class Ingame extends React.Component {
 
     //updates allowedMeshes to the required fields.
     onWorkerClick(workerMesh) {
+        this.setState({turnStarted: true});
         let worker = Ingame.workerParser(workerMesh);
-        let possible;
+        let possible = [];
+        let allowed = [];
         if (worker[3] === this.state.player1['workerList'][0]['id']) {
             possible = this.state.worker1Moves;
+            //makes the other worker clickable
+            if(this.state.workerMovedByIdHistory.length === 0 ||
+                    this.state.workerMovedByIdHistory.includes(this.state.player1['workerList'][1]['id'])) {
+                //do NOT use push - for some reason this.state.worker1Moves gets pushed on then as well
+                possible = possible.concat([this.state.player1['workerList'][1]]);
+                allowed = [this.workerMesher(this.state.player1['workerList'][1])];
+            }
         }
         else {
             possible = this.state.worker2Moves;
+
+            //makes the other worker clickable
+            if(this.state.workerMovedByIdHistory.length === 0 ||
+                    this.state.workerMovedByIdHistory.includes(this.state.player1['workerList'][0]['id'])) {
+                possible = possible.concat([this.state.player1['workerList'][0]]);
+                allowed = [this.workerMesher(this.state.player1['workerList'][0])];
+            }
         }
-        let allowed = [];
-        possible.forEach(item => {
-            allowed.push(this.moveMesher(item));
-        });
+        //length -1 because the last one is the worker
+        for(let i = 0; i < possible.length -1; ++i) {
+            allowed.push(this.moveMesher(possible[i]));
+        }
         this.setState({possibleMoves: possible, allowedMeshes: allowed, workerMovedById: [worker[3]], turnStarted: true, cooldown: 0});
     }
 
     onFieldClick(fieldMesh) {
-        this.setState({allowedMeshes: [], possibleMoves: []});
-        if(this.state.nextTurn.includes("PLACE")) {
-            //delete this:
-            let [x,y] = Ingame.buildingParser(fieldMesh);
+        let [x,y] = Ingame.buildingParser(fieldMesh);
+
+        //for some time you were able to  click on the field one of your worker is placed on (to change the worker)
+        //but now this shouldn't happen anymore. But better save than sorry.
+        if (this.state.player1['workerList'][0]['x'] === x && this.state.player1['workerList'][0]['y'] === y) {
+            this.onWorkerClick(this.workerMesher(this.state.player1['workerList'][0]));
+        }
+        else if (this.state.player1['workerList'][1]['x'] === x && this.state.player1['workerList'][1]['y'] === y) {
+            this.onWorkerClick(this.workerMesher(this.state.player1['workerList'][1]));
+        }
+
+        //normal routine below:
+        else if(this.state.nextTurn.includes("PLACE")) {
             this.place(x,y);
         }
         else if(this.state.turnStarted === true) {
-            let [x,y] = Ingame.buildingParser(fieldMesh);
             this.move(x,y);
         }
         else {
-            let [x,y] = Ingame.buildingParser(fieldMesh);
             this.build(x,y, false);
         }
     }
@@ -665,7 +689,7 @@ class Ingame extends React.Component {
         //The one second cooldown should technically never be needed as it resets once the new gameState has been
         //loaded but maybe a package get's dropped or some other error occurs and it never get's reset.
         if (Date.now() - this.state.cooldown > 1000) {
-            this.setState({cooldown: Date.now()});
+            this.setState({allowedMeshes: [], possibleMoves: [], cooldown: Date.now()});
             if (fieldMesh.substr(5) === 'button') {
                 this.onFieldClick(fieldMesh);
             }
