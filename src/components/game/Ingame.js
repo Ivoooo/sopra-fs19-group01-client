@@ -195,6 +195,20 @@ class Ingame extends React.Component {
                 if(response.ok) {
                     response.json()
                         .then(data => {
+
+                            //Hermes condition; if there is no place for that worker to move, the back-end may..
+                            //return the workers current position. This is needed in the back-end in order to work..
+                            //properly (with build in the first turn) but should not be sent to the front-end
+                            //So we just filter it out
+                            if (this.state.player1['god']['name'] === 'HERMES' && data.length === 1) {
+                                if (data[0]['x'] === this.state.player1['workerList'][0]['x'] &&
+                                    data[0]['y'] === this.state.player1['workerList'][0]['y'] ) {
+                                    this.setState({worker1Moves: []});
+                                    return;
+                                }
+                            }
+
+                            //normal condition
                             this.setState({worker1Moves: data});
                         })
                 }
