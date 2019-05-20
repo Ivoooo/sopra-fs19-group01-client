@@ -911,6 +911,7 @@ class Ingame extends React.Component {
                                     return (
                                         <ThreeWorker x={worker.x} y={worker.y} level={this.GetLevelAtCord(worker.x, worker.y)} color={"#a1dfe5"} id={worker.id}/>
                                     )
+                                    //TODO: In theory we need an else statement here!
                                 }
                             })}
                             {this.state.workersPlayer2.map(worker => {
