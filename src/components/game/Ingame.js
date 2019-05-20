@@ -149,7 +149,7 @@ class Ingame extends React.Component {
                 })
                 .catch(err => {
                     console.log(err);
-                    alert("Something went wrong when getting the game.");
+                    console.log("Something went wrong when getting the game.");
                 })
         }
         else {
@@ -678,9 +678,11 @@ class Ingame extends React.Component {
             //makes the other worker clickable
             if(this.state.workerMovedByIdHistory.length === 0 ||
                     this.state.workerMovedByIdHistory.includes(this.state.player1['workerList'][1]['id'])) {
-                //do NOT use push - for some reason this.state.worker1Moves gets pushed on then as well
-                possible = possible.concat([this.state.player1['workerList'][1]]);
-                allowed = [this.workerMesher(this.state.player1['workerList'][1])];
+                if (this.state.worker2Moves.length !== 0) {
+                    //do NOT use push - for some reason this.state.worker1Moves gets pushed on then as well
+                    possible = possible.concat([this.state.player1['workerList'][1]]);
+                    allowed = [this.workerMesher(this.state.player1['workerList'][1])];
+                }
             }
         }
         else {
@@ -689,8 +691,10 @@ class Ingame extends React.Component {
             //makes the other worker clickable
             if(this.state.workerMovedByIdHistory.length === 0 ||
                     this.state.workerMovedByIdHistory.includes(this.state.player1['workerList'][0]['id'])) {
-                possible = possible.concat([this.state.player1['workerList'][0]]);
-                allowed = [this.workerMesher(this.state.player1['workerList'][0])];
+                if (this.state.worker1Moves.length !== 0) {
+                    possible = possible.concat([this.state.player1['workerList'][0]]);
+                    allowed = [this.workerMesher(this.state.player1['workerList'][0])];
+                }
             }
         }
         //length -1 because the last one is the worker
