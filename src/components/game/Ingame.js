@@ -311,7 +311,7 @@ class Ingame extends React.Component {
             })
             .catch(err => {
                 console.log(err);
-                alert("Something went wrong when placing.");
+                console.log("Something went wrong when placing.");
             })
     }
 
