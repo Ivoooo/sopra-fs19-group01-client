@@ -544,21 +544,6 @@ class Ingame extends React.Component {
         return [meshes, possible];
     }
 
-    //Returns the correct Meshes for the Building phase.
-    //returns in the style of [possibleMoves, allowedMeshes]
-    //TODO refactor :D
-    arrayUnique(array) {
-        let a = array.concat();
-        for(var i=0; i<a.length; ++i) {
-            for(var j=i+1; j<a.length; ++j) {
-                if(a[i].x === a[j].x && a[i].y === a[j].y)
-                    a.splice(j--, 1);
-            }
-        }
-
-        return a;
-    }
-
     buildingPhaseMeshes() {
         let meshes = [];
         let possible = [];
@@ -570,9 +555,17 @@ class Ingame extends React.Component {
             a = this.state.worker1Builds
         }
         else {
-            a = this.arrayUnique(this.state.worker1Builds.concat(this.state.worker2Builds));
-            console.log(a)
+            a = this.state.worker1Builds.concat(this.state.worker2Builds);
+
+            //TODO concat and then delete is inefficient, maybe update but low priority (deletion happens 3 at most)
+            for(let i=0; i<a.length; ++i) {
+                for(let j=i+1; j<a.length; ++j) {
+                    if(a[i].x === a[j].x && a[i].y === a[j].y)
+                        a.splice(j--, 1);
+                }
+            }
         }
+
         a.forEach(item => {
             meshes.push(this.moveMesher(item));
             possible.push(item);
