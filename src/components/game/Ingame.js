@@ -63,7 +63,8 @@ class Ingame extends React.Component {
             showCircle: false,
             allowedMeshes: [ //List with the Meshes that are reactive to a click by the user
                 '3/3l2id5',
-                '4/3l3button'
+                '4/3l3button',
+                '1/0l2button'
             ],
             currentMesh: null,
             hover: null,
@@ -296,11 +297,18 @@ class Ingame extends React.Component {
             workerId = this.state.player1['workerList'][1].id;
         }
 
-        fetch(`${getDomain()}/games/${this.state.gameId}/workers?workerId=${workerId}&x=${x}&y=${y}`, {
+        fetch(`${getDomain()}/games/${this.state.gameId}/workers`, {
             method: "POST",
             headers: {
                 "Content-Type": "application/json"
             },
+            body: JSON.stringify({
+                workerId: workerId.toString(),
+                x: x.toString(),
+                y: y.toString(),
+                playerId: localStorage.getItem('id'),
+                token: localStorage.getItem('token'),
+            })
         })
             .then(response => {
                 if(!response.ok) {
@@ -318,11 +326,18 @@ class Ingame extends React.Component {
 
     //move a worker
     move(x, y) {
-        fetch(`${getDomain()}/games/${this.state.gameId}/workers?playerId=${localStorage.getItem('id')}&x=${x}&y=${y}&selectedWorkerId=${this.state.workerMovedById[0]}`, {
+        fetch(`${getDomain()}/games/${this.state.gameId}/workers`, {
             method: "PUT",
             headers: {
                 "Content-Type": "application/json"
             },
+            body: JSON.stringify({
+                playerId: localStorage.getItem('id'),
+                token: localStorage.getItem('token'),
+                x: x.toString(),
+                y: y.toString(),
+                workerId: this.state.workerMovedById[0].toString()
+            })
         })
             .then(response => {
                 if(response.ok) {
@@ -344,9 +359,20 @@ class Ingame extends React.Component {
 
     //build a building block.
     build(x, y) {
-        fetch(`${getDomain()}/games/${this.state.gameId}/buildings?playerId=${localStorage.getItem('id')}&x=${x}&y=${y}&buildDome=${this.state.buildingDome}`, {
+        fetch(`${getDomain()}/games/${this.state.gameId}/buildings`, {
             method: "PUT",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                playerId: localStorage.getItem('id'),
+                token: localStorage.getItem('token'),
+                x: x.toString(),
+                y: y.toString(),
+                buildDome: this.state.buildingDome
+            })
         })
+
             .then(response => {
                 if(response.ok) {
                     response.json()
@@ -385,13 +411,14 @@ class Ingame extends React.Component {
 
     //finishes your turn.
     finishTurn() {
-        fetch(`${getDomain()}/games/${this.state.gameId}/currentPlayer?userId=${localStorage.getItem('id')}`, {
+        fetch(`${getDomain()}/games/${this.state.gameId}/currentPlayer`, {
             method: "PUT",
             headers: {
                 "Content-Type": "application/json"
             },
             body: JSON.stringify({
-                userToken: localStorage.getItem('token'),
+                token: localStorage.getItem('token'),
+                playerId: localStorage.getItem('id')
             })
         })
             .then(response => {
@@ -418,13 +445,14 @@ class Ingame extends React.Component {
     //If the game has ended (FINISHED / DELETED) deletes your player in the back-end and redirects you to /game
     leaveGame() {
         if(this.state.gameStatus === 'RUNNING') {
-            fetch(`${getDomain()}/games/${this.state.gameId}?userId=${localStorage.getItem('id')}`, {
+            fetch(`${getDomain()}/games/${this.state.gameId}`, {
                 method: "DELETE",
                 headers: {
                     "Content-Type": "application/json"
                 },
                 body: JSON.stringify({
                     userToken: localStorage.getItem("token"),
+                    userId :localStorage.getItem('id')
                 })
             })
                 .then(response => {
@@ -443,6 +471,10 @@ class Ingame extends React.Component {
                 headers: {
                     "Content-Type": "application/json"
                 },
+                body: JSON.stringify({
+                    playerId: localStorage.getItem('id'),
+                    token: localStorage.getItem('token'),
+                })
             })
                 .then(response => {
                     if(!response.ok) {
@@ -466,7 +498,12 @@ class Ingame extends React.Component {
             method: "PUT",
             headers: {
                 "Content-Type": "application/json"
-            },})
+            },
+            body: JSON.stringify({
+                playerId: localStorage.getItem('id'),
+                token: localStorage.getItem('token'),
+            })
+        })
             .then(response => {
                 if(!response.ok) {
                     throw response
@@ -562,6 +599,8 @@ class Ingame extends React.Component {
         return [meshes, possible];
     }
 
+    //Returns the correct Meshes for the Building phase.
+    //returns in the style of [possibleMoves, allowedMeshes]
     buildingPhaseMeshes() {
         let meshes = [];
         let possible = [];
@@ -575,7 +614,7 @@ class Ingame extends React.Component {
         else {
             a = this.state.worker1Builds.concat(this.state.worker2Builds);
 
-            //TODO concat and then delete is inefficient, maybe update but low priority (deletion happens 3 at most)
+            //TODO concat and then delete is inefficient, maybe update but low priority (deletion happens 3 times at most)
             for(let i=0; i<a.length; ++i) {
                 for(let j=i+1; j<a.length; ++j) {
                     if(a[i].x === a[j].x && a[i].y === a[j].y)
@@ -752,7 +791,7 @@ class Ingame extends React.Component {
             this.onGeneralClick(mesh.name);
         }
         else {
-            console.log('ignoring clicks on:', mesh.name, this.state)
+            console.log('ignoring clicks on:', mesh.name, this.state);
         }
     }
 
@@ -959,6 +998,7 @@ class Ingame extends React.Component {
                                     return (
                                         <ThreeWorker x={worker.x} y={worker.y} level={this.GetLevelAtCord(worker.x, worker.y)} color={"#a1dfe5"} id={worker.id}/>
                                     )
+                                    //TODO: In theory we need an else statement here!
                                 }
                             })}
                             {this.state.workersPlayer2.map(worker => {
@@ -969,12 +1009,11 @@ class Ingame extends React.Component {
                                 }
                             })}
                             {this.state.possibleMoves.map(move => {
-                                let cord = new Coordinate(move);
-                                let level = this.GetLevelAtCord(cord.x, cord.y);
+                                let level = this.GetLevelAtCord(move.x, move.y);
                                 return (
-                                    <ThreeFieldButton key={cord.x.toString()+cord.y.toString()+"b"}
-                                                      x={cord.x}
-                                                      y={cord.y}
+                                    <ThreeFieldButton key={move.x.toString()+move.y.toString()+"b"}
+                                                      x={move.x}
+                                                      y={move.y}
                                                       level={level}
                                     />
                                     )
