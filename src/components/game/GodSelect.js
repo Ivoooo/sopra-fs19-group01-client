@@ -269,6 +269,8 @@ class GodSelect extends React.Component {
         }
     }
 
+    //Deletes the game if it is currently running. (FINISHED does not count as running.
+    //If the game has ended (FINISHED / DELETED) deletes your player in the back-end and redirects you to /game
     leaveGame() {
         if(this.state.gameStatus === 'RUNNING') {
             fetch(`${getDomain()}/games/${this.state.gameId}`, {
@@ -278,12 +280,12 @@ class GodSelect extends React.Component {
                 },
                 body: JSON.stringify({
                     userToken: localStorage.getItem("token"),
-                    userId: localStorage.getItem('id')
+                    userId :localStorage.getItem('id')
                 })
             })
                 .then(response => {
                     if(!response.ok) {
-                        throw response;
+                        throw response
                     }
                 })
                 .catch(err => {
@@ -292,14 +294,14 @@ class GodSelect extends React.Component {
                 });
         }
         else {
-            fetch(`${getDomain()}/games/${this.state.gameId}/players`, {
+            fetch(`${getDomain()}/games/${this.state.gameId}/players?playerId=${localStorage.getItem('id')}`, {
                 method: "DELETE",
                 headers: {
                     "Content-Type": "application/json"
                 },
                 body: JSON.stringify({
                     playerId: localStorage.getItem('id'),
-                    playerToken: localStorage.getItem('token')
+                    token: localStorage.getItem('token'),
                 })
             })
                 .then(response => {
@@ -312,7 +314,7 @@ class GodSelect extends React.Component {
                 })
                 .catch(err => {
                     console.log(err);
-                    alert("Something went wrong when cancelling the game.");
+                    alert("Something went wrong when deleting the PlayerId (leaving the game).");
                 });
         }
     }
