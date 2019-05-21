@@ -1107,8 +1107,8 @@ class Ingame extends React.Component {
                         </Scene>
                     </Engine>
                 </GameForm>
-                    {this.displayQuickGame()}
-                    {this.displayLeaveGame()}
+                    {this.displayFinishTurn()}
+                    {this.atlasButton()}
             </BaseContainer>
         );
     }
