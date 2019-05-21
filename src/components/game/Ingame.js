@@ -14,8 +14,11 @@ import {ThreeFieldButton} from "../../views/design3d/ThreeFieldButton";
 import Building from "../shared/models/Building";
 import Coordinate from "../shared/models/Coordinate";
 import {Label} from "../../views/design/Label";
+import {IngameHUD} from "../../views/design/IngameHUD";
+import {IngameMenu} from "../../views/design/IngameMenu";
 import GodSelect from "./GodSelect";
 import WaitingScreenOpponent from "./WaitingScreenOpponent";
+import GodList from "../shared/models/GodList.js"
 
 
 const GameForm = styled.div`
@@ -23,6 +26,21 @@ const GameForm = styled.div`
   flex-direction: row;
   justify-content: center;
   height: 80vh;
+`;
+
+const ControlForm = styled.div`
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  justify-items: center;
+  position: absolute;
+  top: 75.5%;
+  left: 3%;
+  width: 200px;
+  height: 80px;
+  border-radius: 13px;
+  border: 2px solid #633e1d;
+  background-color: rgb(247, 234, 224, 0.8);
 `;
 
 
@@ -39,6 +57,9 @@ class Ingame extends React.Component {
             possibleMoves: [], //Should always (no matter the type of move) contain the coordinates of all the fields that are clickable
             field: [],
             nextTurn: ['PLACE'],
+            godsLoaded: false,
+            god1: GodList[0],
+            god2: GodList[0],
 
             firstTime: true, //loading the first time, for componentDidMount
             godSelected: false, //once the god have been selected it's true
@@ -80,6 +101,8 @@ class Ingame extends React.Component {
     //converts the game JSON response of the API into the state.
     gameJSONtoState(game) {
         console.log(game);
+        console.log(this.state.god1);
+        console.log(this.state.player1);
         if(game['players'][0]['id'].toString() === localStorage.getItem('id')) {
             this.setState({player1: game['players'][0], player2: game['players'][1], gameStatus: game['status'],
                 currentPlayer: game['currentPlayer'], field: game['field']['field'], nextTurn: game['legalActions']});
@@ -95,7 +118,7 @@ class Ingame extends React.Component {
                 workersPlayer2: [this.state.player2['workerList'][0], this.state.player2['workerList'][1]]
             });
         }
-
+        this.getGods();
         this.getNextMeshes();
     }
 
@@ -155,6 +178,23 @@ class Ingame extends React.Component {
             this.setState({allowedMeshes: [], possibleMoves: []});
         }
 
+    }
+
+    getGods() {
+        let i;
+        if (this.state.player1 !== null && this.state.player2 !== null) {
+            if (this.state.godsLoaded === false) {
+                for (i=0; i<GodList.length; i++) {
+                    if (GodList[i].name === this.state.player1["god"]["name"]) {
+                        this.setState({god1: GodList[i]})
+                    }
+                    else if (GodList[i].name === this.state.player2["god"]["name"]) {
+                        this.setState({god2: GodList[i]})
+                    }
+                }
+            }
+            this.setState({godsLoaded: true})
+        }
     }
 
 
@@ -782,14 +822,16 @@ class Ingame extends React.Component {
             if (this.state.player1['god']['name'] === 'ATLAS' && this.state.nextTurn.includes('BUILD') &&
                 this.state.currentPlayer.toString() === localStorage.getItem('id')) {
                 return(
-                    <Button
-                        width="50%"
-                        onClick={() => {
-                            this.setState({buildingDome: !this.state.buildingDome})
-                        }}
-                    >
-                        Building Dome: {this.state.buildingDome.toString()}
-                    </Button>
+                    <ControlForm>
+                        <Button
+                            width="50%"
+                            onClick={() => {
+                                this.setState({buildingDome: !this.state.buildingDome})
+                            }}
+                        >
+                            Building Dome: {this.state.buildingDome.toString()}
+                        </Button>
+                    </ControlForm>
                 )
             }
         }
@@ -800,14 +842,16 @@ class Ingame extends React.Component {
         if (this.state.nextTurn.length > 1 && this.state.nextTurn.includes('FINISH') &&
                 this.state.currentPlayer.toString() === localStorage.getItem('id')) {
             return(
-                <Button
-                    width="50%"
-                    onClick={() => {
-                        this.finishTurn();
-                    }}
-                >
-                    Finish Turn
-                </Button>
+                <ControlForm>
+                    <Button
+                        width="50%"
+                        onClick={() => {
+                            this.finishTurn();
+                        }}
+                    >
+                        Finish Turn
+                    </Button>
+                </ControlForm>
             )
         }
     }
@@ -860,6 +904,7 @@ class Ingame extends React.Component {
         if (this.state.gameStatus === 'RUNNING') {
             this.interval = setInterval(() => this.getGame() , 1000); //to trigger reloading
         }
+
     }
 
     componentWillUnmount() { //to prevent errors when constantly reloading
@@ -878,13 +923,18 @@ class Ingame extends React.Component {
             this.props.history.push('/game/godSelect');
         }
 
+
         //game
         return (
             <BaseContainer>
-                <Label>
-                    {this.turnMessage()}
-                </Label>
                 <GameForm>
+                    <IngameHUD godPlayer1={this.state.god1}
+                               godPlayer2={this.state.god2}
+                               message={this.turnMessage()}
+                    />
+                    <IngameMenu QG={()=>{this.quickGame()}}
+                                Abandon={this.displayLeaveGame()}
+                        />
                     <Engine canvasId="TheGame"
                             canvasStyle={{width: "100%", height: "100%", borderRadius: "10px", border: "3px solid #633e1d"}}
                             antialias={true}
@@ -954,15 +1004,6 @@ class Ingame extends React.Component {
                 <ButtonContainer>
                     {this.atlasButton()}
                     {this.displayFinishTurn()}
-                    <Button
-                        width="50%"
-                        onClick={() => {
-                            this.quickGame();
-                        }}
-                    >
-                        Quickgame
-                    </Button>
-                    {this.displayLeaveGame()}
                 </ButtonContainer>
             </BaseContainer>
         );
