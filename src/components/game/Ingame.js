@@ -426,7 +426,8 @@ class Ingame extends React.Component {
                     response.json()
                         .then(game =>  {
                             this.setState({workerMovedById: [], workerMovedByIdHistory: [], turnStarted: false,
-                                allowedMeshes: [], possibleMoves: []});
+                                allowedMeshes: [], possibleMoves: [], worker1Builds: null, worker2Builds: null,
+                                worker1Moves: null, worker2Moves: null});
                             this.gameJSONtoState(game);
                         })
                 }
@@ -491,7 +492,6 @@ class Ingame extends React.Component {
         }
     }
 
-
     //Updates the game to a saved quick game state
     quickGame() {
         fetch(`${getDomain()}/quickgame/${this.state.gameId}`, {
@@ -507,6 +507,18 @@ class Ingame extends React.Component {
             .then(response => {
                 if(!response.ok) {
                     throw response
+                }
+                else {
+                    //todo quickgame doesn't work perfectly yet. (Not sure if a front-end problem but I think so.). I think setState should
+                    //..include {field: []} but then an error is thrown. We need to find a way to render the level of the field & workers
+                    //only after the new map got loaded I think.
+                    //The easiest solution may be to just setState the pre-made quickGame-map since it's always the same. (I think?)
+                    //otherwise getGame() but only update the field?
+                    this.setState({workerMovedById: [], workerMovedByIdHistory: [], turnStarted: false,
+                        allowedMeshes: [], possibleMoves: [], worker1Builds: null, worker2Builds: null,
+                        worker1Moves: null, worker2Moves: null, player1: null, player2: null,
+                        currentPlayer: 0, nextTurn: ['MOVE']});
+                    this.getGame();
                 }
             })
             .catch(err => {
@@ -906,6 +918,25 @@ class Ingame extends React.Component {
         )
     }
 
+    //displays the quick game button
+    displayQuickGame() {
+        //only does so if it's your turn, it can be buggy if the other person calls quickgame on you (like if
+        //turnStarted is True.
+        if (this.state.currentPlayer.toString() === localStorage.getItem('id') && this.state.gameStatus === 'RUNNING' ) {
+            return(
+                <Button
+                    width="50%"
+                    onClick={() => {
+                        this.quickGame();
+                    }}
+                >
+                    Quickgame
+                </Button>
+            )
+
+        }
+    }
+
     //returns true if the gods have been selected
     //returns false if the gods still need to be decided
     checkGodSelect() {
@@ -1028,14 +1059,7 @@ class Ingame extends React.Component {
                 <ButtonContainer>
                     {this.atlasButton()}
                     {this.displayFinishTurn()}
-                    <Button
-                        width="50%"
-                        onClick={() => {
-                            this.quickGame();
-                        }}
-                    >
-                        Quickgame
-                    </Button>
+                    {this.displayQuickGame()}
                     {this.displayLeaveGame()}
                 </ButtonContainer>
             </BaseContainer>
