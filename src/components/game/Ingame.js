@@ -4,7 +4,7 @@ import {withRouter} from "react-router-dom";
 import {Button} from "../../views/design/Button";
 import {ButtonContainer} from "../../views/design/ButtonContainer"
 import {getDomain} from "../../helpers/getDomain";
-import {ArcRotateCamera, Engine, HemisphericLight, Scene,} from 'react-babylonjs'
+import {ArcRotateCamera, Cylinder, Engine, HemisphericLight, Scene, StandardMaterial,} from 'react-babylonjs'
 import styled from "styled-components";
 import * as BABYLON from "babylonjs";
 import {ThreeBuilding} from "../../views/design3d/ThreeBuilding";
@@ -101,9 +101,6 @@ class Ingame extends React.Component {
 
     //converts the game JSON response of the API into the state.
     gameJSONtoState(game) {
-        console.log(game);
-        console.log(this.state.god1);
-        console.log(this.state.player1);
         if(game['players'][0]['id'].toString() === localStorage.getItem('id')) {
             this.setState({player1: game['players'][0], player2: game['players'][1], gameStatus: game['status'],
                 currentPlayer: game['currentPlayer'], field: game['field']['field'], nextTurn: game['legalActions']});
@@ -554,17 +551,21 @@ class Ingame extends React.Component {
                     //only after the new map got loaded I think.
                     //The easiest solution may be to just setState the pre-made quickGame-map since it's always the same. (I think?)
                     //otherwise getGame() but only update the field?
-                    this.setState({workerMovedById: [], workerMovedByIdHistory: [], turnStarted: false,
-                        allowedMeshes: [], possibleMoves: [], worker1Builds: null, worker2Builds: null,
-                        worker1Moves: null, worker2Moves: null, player1: null, player2: null,
-                        currentPlayer: 0, nextTurn: ['MOVE']});
-                    this.getGame();
+                    if (Date.now() - this.state.cooldown > 1000) {
+                        this.setState({
+                            workerMovedById: [], field: [], workerMovedByIdHistory: [], turnStarted: false,
+                            allowedMeshes: [], possibleMoves: [], worker1Builds: null, worker2Builds: null,
+                            worker1Moves: null, worker2Moves: null, player1: null, player2: null,
+                            currentPlayer: 0, nextTurn: ['MOVE'], cooldown: Date.now()
+                        });
+                    }
                 }
             })
             .catch(err => {
                 console.log(err);
                 alert("Something went wrong when calling quickgame the game.");
             });
+        console.log(this.state);
     }
 
 
@@ -722,6 +723,7 @@ class Ingame extends React.Component {
 
     //updates allowedMeshes to the required fields.
     onWorkerClick(workerMesh) {
+        console.log(this.state);
         this.setState({turnStarted: true});
         let worker = Ingame.workerParser(workerMesh);
         let possible = [];
@@ -751,13 +753,16 @@ class Ingame extends React.Component {
             }
         }
         //length -1 because the last one is the worker
-        for(let i = 0; i < possible.length -1; ++i) {
+        let x = allowed.length;
+        for(let i = 0; i < (possible.length - x); ++i) {
             allowed.push(this.moveMesher(possible[i]));
         }
         this.setState({possibleMoves: possible, allowedMeshes: allowed, workerMovedById: [worker[3]], turnStarted: true, cooldown: 0});
+        console.log(this.state);
     }
 
     onFieldClick(fieldMesh) {
+        console.log(this.state);
         let [x,y] = Ingame.buildingParser(fieldMesh);
 
         //for some time you were able to  click on the field one of your worker is placed on (to change the worker)
@@ -779,6 +784,7 @@ class Ingame extends React.Component {
         else {
             this.build(x,y, false);
         }
+        console.log(this.state);
     }
 
     onGeneralClick(fieldMesh) {
@@ -857,10 +863,12 @@ class Ingame extends React.Component {
         let mesh = pointerInfo.pickInfo.pickedMesh;
         let hl = new BABYLON.HighlightLayer("hover", scene);
 
+
         if (this.state.hover === null) {
             this.setState({hover: hl});
         }
         if (mesh !== null) {
+            console.log(mesh.name);
             if (this.state.currentMesh === null) {
                 this.setState({currentMesh: mesh});
             }
@@ -1056,6 +1064,7 @@ class Ingame extends React.Component {
                             onMeshPicked={this.meshPicked}
                             onScenePointerMove={this.onScenePointerMove}
                             constantlyUpdateMeshUnderPointer={true}
+                            useClonedMeshhMap={true}
                         >
 
                             <ArcRotateCamera name="TheCamera"
@@ -1074,35 +1083,35 @@ class Ingame extends React.Component {
                             {this.state.field.map(building => {
                                 let build = new Building(building);
                                 return (
-                                    <ThreeBuilding  key={build.x.toString()+build.y.toString()+"full"}
-                                                    building={build}/>
-                                )
+                                    <ThreeBuilding key={build.x.toString() + build.y.toString() + "full"}
+                                                   building={build}/>
+                                                   )
                             })}
-                            //todo changed it to this to work, maybe rework later.
                             {this.state.workersPlayer1.map(worker => {
-                                if(Ingame.validCoordinates(worker)) {
+                                if(Ingame.validCoordinates(worker) && this.state.field.length !== 0) {
                                     return (
                                         <ThreeWorker x={worker.x} y={worker.y} level={this.GetLevelAtCord(worker.x, worker.y)} color={"#a1dfe5"} id={worker.id}/>
                                     )
-                                    //TODO: In theory we need an else statement here!
                                 }
                             })}
                             {this.state.workersPlayer2.map(worker => {
-                                if(Ingame.validCoordinates(worker)) {
+                                if(Ingame.validCoordinates(worker) && this.state.field.length !== 0) {
                                     return (
                                         <ThreeWorker x={worker.x} y={worker.y} level={this.GetLevelAtCord(worker.x, worker.y)} color={"#ffb5a7"} id={worker.id}/>
                                     )
                                 }
                             })}
                             {this.state.possibleMoves.map(move => {
-                                let level = this.GetLevelAtCord(move.x, move.y);
-                                return (
-                                    <ThreeFieldButton key={move.x.toString()+move.y.toString()+"b"}
-                                                      x={move.x}
-                                                      y={move.y}
-                                                      level={level}
-                                    />
+                                if(this.state.field.length !== 0) {
+                                    let level = this.GetLevelAtCord(move.x, move.y);
+                                    return (
+                                        <ThreeFieldButton key={move.x.toString()+move.y.toString()+"b"}
+                                                          x={move.x}
+                                                          y={move.y}
+                                                          level={level}
+                                        />
                                     )
+                                }
                             })}
                         </Scene>
                     </Engine>

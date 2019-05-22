@@ -1,5 +1,5 @@
 import React from "react";
-import {Box, Container3D, Cylinder, Sphere, StandardMaterial} from "react-babylonjs";
+import {Box, Container3D, Cylinder, Sphere, StandardMaterial, Mesh} from "react-babylonjs";
 import * as BABYLON from "babylonjs";
 import Building from "../../components/shared/models/Building";
 
@@ -125,44 +125,44 @@ const threeBuildingBase = (x, z, level, color) => {
 
     if(level === 0) {
         return (
-            <Container3D name={cords}
-                         key={cords}
+            <Mesh name={cords}
+                 key={cords}
             >
                 {threeBaseLevel(x, z, color)}
-            </Container3D>
+            </Mesh>
         )
     }
     else if(level === 1) {
         return (
-            <Container3D name={cords}
-                         key={cords}
+            <Mesh name={cords}
+                 key={cords}
             >
                 {threeBaseLevel(x, z, color)}
                 {threeFirstLevel(x, z)}
-            </Container3D>
+            </Mesh>
         )
     }
     else if(level === 2) {
         return (
-            <Container3D name={cords}
-                         key={cords}
+            <Mesh name={cords}
+                 key={cords}
             >
                 {threeBaseLevel(x, z, color)}
                 {threeFirstLevel(x, z)}
                 {threeSecondLevel(x, z)}
-            </Container3D>
+            </Mesh>
         )
     }
     else {
         return (
-            <Container3D name={cords}
-                         key={cords}
+            <Mesh name={cords}
+                 key={cords}
             >
                 {threeBaseLevel(x, z, color)}
                 {threeFirstLevel(x, z)}
                 {threeSecondLevel(x, z)}
                 {threeThirdLevel(x, z)}
-            </Container3D>
+            </Mesh>
         )
     }
 };
@@ -185,12 +185,12 @@ export const ThreeBuilding = props => {
     }
     else {
         return (
-            <Container3D name={cords}
-                         key={cords}
+            <Mesh name={cords}
+                 key={cords}
             >
                 {threeBuildingBase(input.x, input.y, input.level, color)}
                 {threeBlocked(input.x, height, input.y)}
-            </Container3D>
+            </Mesh>
         )
     }
 };
