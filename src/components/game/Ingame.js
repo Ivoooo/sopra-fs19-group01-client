@@ -71,9 +71,9 @@ class Ingame extends React.Component {
             worker1Builds: null,
             worker2Builds: null,
             workerBuilds: [],
-            workerMovedById: [], //While it's almost always just one selected guy Prometheus can have potentially both..
+            workerMovedById: null, //While it's almost always just one selected guy Prometheus can have potentially both..
                 // in the second turn. Also sometimes 'none' can be selected yet (Not sure which heroes this applied to)
-            workerMovedByIdHistory: [], //needed to have the option select the other worker (if he was originally possible to click)
+            workerMovedByIdHistory: null, //needed to have the option select the other worker (if he was originally possible to click)
             turnStarted: false, //turns to yes when a worker is selected. (So that the fields are clickable and not the worker
             buildingDome: false,
             cooldown: 0,
@@ -117,6 +117,87 @@ class Ingame extends React.Component {
             });
         }
         this.getGods();
+
+        //in case the page got refreshed and you don't know what happened last (because the state has been cleared)
+        if(this.state.workerMovedById == null) {
+            this.restoreState(game);
+        }
+        //page didn't get refreshed
+        else {
+            this.getNextMeshes();
+        }
+    }
+
+    //In case the page got refreshed.
+    restoreState(game) {
+        if (this.state.currentPlayer.toString() === localStorage.getItem('id')) {
+            let history = game['actionHistory'][game['actionHistory'].length -1]; //last element
+            if (game['actionHistory'].length === 0) {
+                this.setState({workerMovedById: [], workerMovedByIdHistory: []});
+            }
+            //case last turn was opponents
+            else if (history['player']['id'].toString() !== localStorage.getItem('id')) {
+                this.setState({workerMovedById: [], workerMovedByIdHistory: [], workersPlaced: true});
+            }
+            //case move
+            else if (history.hasOwnProperty('originX')) {
+                if (this.state.player1['workerList'][0]['x'] === history['destinationX'] &&
+                    this.state.player1['workerList'][0]['y'] === history['destinationY']) {
+                    this.setState({workerMovedById: [this.state.player1['workerList'][0]['id']],
+                        workerMovedByIdHistory: [this.state.player1['workerList'][0]['id']], workersPlaced: true});
+                }
+                else {
+                    this.setState({workerMovedById: [this.state.player1['workerList'][1]['id']],
+                        workerMovedByIdHistory: [this.state.player1['workerList'][1]['id']], workersPlaced: true});
+                }
+            }
+            //case build
+            //only demeter and prometheus are possible here since hermes get's overwritten.
+            else {
+                //case demeter second round to build.
+                let olderHistory = [];
+                if (game['actionHistory'].length >= 2) {
+                    olderHistory = game['actionHistory'][game['actionHistory'].length -2];
+                }
+                if (olderHistory.hasOwnProperty('originX')) {
+                    if (this.state.player1['workerList'][0]['x'] === olderHistory['destinationX'] &&
+                        this.state.player1['workerList'][0]['y'] === olderHistory['destinationY']) {
+                        this.setState({
+                            workerMovedById: [this.state.player1['workerList'][0]['id']],
+                            workerMovedByIdHistory: [this.state.player1['workerList'][0]['id']], workersPlaced: true
+                        });
+                    } else {
+                        this.setState({
+                            workerMovedById: [this.state.player1['workerList'][1]['id']],
+                            workerMovedByIdHistory: [this.state.player1['workerList'][1]['id']], workersPlaced: true
+                        });
+                    }
+                }
+
+                //case demeter first round to build or prometheus in general
+                else {
+                    let a = [];
+                    for(let i = 0; i<2; ++i) {
+                        if (Math.abs(this.state.player1['workerList'][i]['x'] - history['destinationX']) <= 1 &&
+                            Math.abs(this.state.player1['workerList'][i]['y'] - history['destinationY']) <= 1) {
+                            a.push(this.state.player1['workerList'][i]['id']);
+                        }
+                    }
+
+                    this.setState({workerMovedById: a, workerMovedByIdHistory: a, workersPlaced: true});
+                }
+            }
+        }
+        //check if your workers have been placed.
+        else {
+            let workerA1 = this.state.player1['workerList'][0];
+            let workerA2 = this.state.player1['workerList'][1];
+
+            //check if both of yours have been placed.
+            if (Ingame.validCoordinates(workerA1) && Ingame.validCoordinates(workerA2)) {
+                this.setState({workersPlaced: true, workerMovedById: [], workerMovedByIdHistory: []});
+            }
+        }
         this.getNextMeshes();
     }
 
@@ -583,7 +664,6 @@ class Ingame extends React.Component {
         //If it's my turn, the game is running and the gods are selected.
         if ((this.state.currentPlayer.toString() === localStorage.getItem('id')) && this.state.godSelected
                 && this.state.gameStatus === 'RUNNING') {
-
             if (this.state.workersPlaced) {
                 if (!this.state.turnStarted) {
                     let allResponses = true;
@@ -936,7 +1016,8 @@ class Ingame extends React.Component {
     //displays a finish Turn button IF it is needed. (Only 1 god I think.)
     displayFinishTurn() {
         if (this.state.nextTurn.length > 1 && this.state.nextTurn.includes('FINISH') &&
-                this.state.currentPlayer.toString() === localStorage.getItem('id')) {
+                this.state.currentPlayer.toString() === localStorage.getItem('id')
+                && this.state.gameStatus === 'RUNNING') {
             return(
                 <ControlForm>
                     <Button
