@@ -14,7 +14,7 @@ import {ThreeFieldButton} from "../../views/design3d/ThreeFieldButton";
 import Building from "../shared/models/Building";
 import Coordinate from "../shared/models/Coordinate";
 import {Label} from "../../views/design/Label";
-import {IngameHUD} from "../../views/design/IngameHUD";
+import {IngameHUD, IngameHUDBase} from "../../views/design/IngameHUD";
 import {IngameMenu} from "../../views/design/IngameMenu";
 import GodSelect from "./GodSelect";
 import WaitingScreenOpponent from "./WaitingScreenOpponent";
@@ -263,12 +263,18 @@ class Ingame extends React.Component {
         let i;
         if (this.state.player1 !== null && this.state.player2 !== null) {
             if (this.state.godsLoaded === false) {
-                for (i=0; i<GodList.length; i++) {
-                    if (GodList[i].name === this.state.player1["god"]["name"]) {
-                        this.setState({god1: GodList[i]})
-                    }
-                    else if (GodList[i].name === this.state.player2["god"]["name"]) {
-                        this.setState({god2: GodList[i]})
+                if (this.state.player1["god"]["name"] === "BASICGOD") {
+                    this.setState({god1: "BASICGOD"});
+                    this.setState({god2: "BASICGOD"});
+                }
+                else {
+                    for (i=0; i<GodList.length; i++) {
+                        if (GodList[i].name === this.state.player1["god"]["name"]) {
+                            this.setState({god1: GodList[i]})
+                        }
+                        else if (GodList[i].name === this.state.player2["god"]["name"]) {
+                            this.setState({god2: GodList[i]})
+                        }
                     }
                 }
             }
@@ -1052,6 +1058,22 @@ class Ingame extends React.Component {
         )
     }
 
+    displayHUD() {
+        if (this.state.god1 === "BASICGOD") {
+            return (
+                <IngameHUDBase message={this.turnMessage()}/>
+            )
+        }
+        else {
+            return (
+                <IngameHUD godPlayer1={this.state.god1}
+                           godPlayer2={this.state.god2}
+                           message={this.turnMessage()}
+                />
+            )
+        }
+    }
+
     //displays the quick game button
     displayQuickGame() {
         //only does so if it's your turn, it can be buggy if the other person calls quickgame on you (like if
@@ -1123,10 +1145,7 @@ class Ingame extends React.Component {
         return (
             <BaseContainer>
                 <GameForm>
-                    <IngameHUD godPlayer1={this.state.god1}
-                               godPlayer2={this.state.god2}
-                               message={this.turnMessage()}
-                    />
+                    {this.displayHUD()}
                     <IngameMenu QG={()=>{this.quickGame()}}
                                 Abandon={this.displayLeaveGame()}
                         />
