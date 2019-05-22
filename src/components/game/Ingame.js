@@ -130,6 +130,20 @@ class Ingame extends React.Component {
 
     //In case the page got refreshed.
     restoreState(game) {
+        //check if still in placing phase
+        let workerA1 = this.state.player1['workerList'][0];
+        let workerA2 = this.state.player1['workerList'][1];
+        if (Ingame.validCoordinates(workerA1) && Ingame.validCoordinates(workerA2)) {
+            this.setState({workersPlaced: true});
+
+            let workerB1 = this.state.player2['workerList'][0];
+            let workerB2 = this.state.player2['workerList'][1];
+            if (!Ingame.validCoordinates(workerB1) || Ingame.validCoordinates(workerB2)) {
+                this.finishTurn();
+            }
+        }
+
+        //
         if (this.state.currentPlayer.toString() === localStorage.getItem('id')) {
             let history = game['actionHistory'][game['actionHistory'].length -1]; //last element
             if (game['actionHistory'].length === 0) {
@@ -190,13 +204,7 @@ class Ingame extends React.Component {
         }
         //check if your workers have been placed.
         else {
-            let workerA1 = this.state.player1['workerList'][0];
-            let workerA2 = this.state.player1['workerList'][1];
-
-            //check if both of yours have been placed.
-            if (Ingame.validCoordinates(workerA1) && Ingame.validCoordinates(workerA2)) {
-                this.setState({workersPlaced: true, workerMovedById: [], workerMovedByIdHistory: []});
-            }
+            this.setState({workerMovedById: [], workerMovedByIdHistory: []});
         }
         this.getNextMeshes();
     }
@@ -433,7 +441,19 @@ class Ingame extends React.Component {
                     throw response
                 }
                 else {
-                    this.setState({cooldown: 0});
+                    //Technically you could refresh just after placing the last worker so it won't change turn.
+                    //But it's only possible if you're the second person placing.
+                    //It's extremely hard to avoid but I made the time-frame as small as possible.
+                    response.json()
+                        .then(game => {
+                            if(game['players'][0]['id'].toString() === localStorage.getItem('id')) {
+                                this.setState({player1: game['players'][0], player2: game['players'][1], cooldown: 0});
+                            }
+                            else {
+                                this.setState({player1: game['players'][1], player2: game['players'][0], cooldown: 0});
+                            }
+                            this.placingPhaseMeshes();
+                        });
                 }
             })
             .catch(err => {
