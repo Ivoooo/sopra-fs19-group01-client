@@ -113,3 +113,11 @@ export const IngameHUD = ({ godPlayer1, godPlayer2,  message }) => {
         </Form>
     );
 };
+
+export const IngameHUDBase = ({ message }) => {
+    return (
+        <Form>
+            <TitleNew>{message}</TitleNew>
+        </Form>
+    );
+};
