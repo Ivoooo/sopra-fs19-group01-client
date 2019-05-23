@@ -35,7 +35,7 @@ const MenuLine = styled.hr`
     border-radius: 1.5px;
  `;
 
-export const IngameMenu = ({ QG, Abandon }) => {
+export const IngameMenu = ({ QG, Abandon, Allowed }) => {
     return (
         <Popup trigger={<Form>
             <MenuLine/>
@@ -53,7 +53,9 @@ export const IngameMenu = ({ QG, Abandon }) => {
         >
             <PopupForm>
                 <ButtonContainer>
-                    <Button onClick={QG}>
+                    <Button onClick={QG}
+                            disabled={Allowed}
+                    >
                         Quick Game
                     </Button>
                 </ButtonContainer>

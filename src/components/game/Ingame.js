@@ -1039,6 +1039,8 @@ class Ingame extends React.Component {
         }
     }
 
+
+
     //Button to leave or abandon the game.
     //Displays the appropriate message.
     displayLeaveGame() {
@@ -1076,20 +1078,12 @@ class Ingame extends React.Component {
 
     //displays the quick game button
     displayQuickGame() {
-        //only does so if it's your turn, it can be buggy if the other person calls quickgame on you (like if
-        //turnStarted is True.
-        if (this.state.currentPlayer.toString() === localStorage.getItem('id') && this.state.gameStatus === 'RUNNING' ) {
-            return(
-                <Button
-                    width="50%"
-                    onClick={() => {
-                        this.quickGame();
-                    }}
-                >
-                    Quickgame
-                </Button>
-            )
-
+        if(this.state.gameStatus === 'RUNNING') {
+            let allowed = true;
+            if (this.state.currentPlayer.toString() === localStorage.getItem('id')) {
+                allowed = false;
+            }
+            return (allowed)
         }
     }
 
@@ -1141,6 +1135,7 @@ class Ingame extends React.Component {
         }
 
 
+
         //game
         return (
             <BaseContainer>
@@ -1148,6 +1143,7 @@ class Ingame extends React.Component {
                     {this.displayHUD()}
                     <IngameMenu QG={()=>{this.quickGame()}}
                                 Abandon={this.displayLeaveGame()}
+                                Allowed={this.displayQuickGame()}
                         />
                     <Engine canvasId="TheGame"
                             canvasStyle={{width: "100%", height: "100%", borderRadius: "10px", border: "3px solid #633e1d"}}
