@@ -138,12 +138,11 @@ class Ingame extends React.Component {
 
             let workerB1 = this.state.player2['workerList'][0];
             let workerB2 = this.state.player2['workerList'][1];
-            if (!Ingame.validCoordinates(workerB1) || Ingame.validCoordinates(workerB2)) {
+            if (!Ingame.validCoordinates(workerB1) || !Ingame.validCoordinates(workerB2)) {
                 this.finishTurn();
             }
         }
 
-        //
         if (this.state.currentPlayer.toString() === localStorage.getItem('id')) {
             let history = game['actionHistory'][game['actionHistory'].length -1]; //last element
             if (game['actionHistory'].length === 0) {
@@ -691,7 +690,7 @@ class Ingame extends React.Component {
         if ((this.state.currentPlayer.toString() === localStorage.getItem('id')) && this.state.godSelected
                 && this.state.gameStatus === 'RUNNING') {
             if (this.state.workersPlaced) {
-                if (!this.state.turnStarted) {
+                if (!this.state.turnStarted && this.state.workerMovedById !== null) {
                     let allResponses = true;
                     let meshes = [];
                     let possible = [];
