@@ -208,6 +208,9 @@ class GodSelect extends React.Component {
             if (this.state.firstGod !== name) {
                 this.selectHeroes(name);
             }
+            else {
+                this.setState({firstGod: null});
+            }
         }
     }
 
