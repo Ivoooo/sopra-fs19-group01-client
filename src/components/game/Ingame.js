@@ -1107,14 +1107,9 @@ class Ingame extends React.Component {
 
     //displays the quick game button
     displayQuickGame() {
-        if(this.state.gameStatus === 'RUNNING') {
-            let allowed = true;
-            if (this.state.currentPlayer.toString() === localStorage.getItem('id')) {
-                allowed = false;
-            }
-            return (allowed)
-        }
+        return !(this.state.gameStatus === 'RUNNING' && this.state.currentPlayer.toString() === localStorage.getItem('id'))
     }
+
 
     //returns true if the gods have been selected
     //returns false if the gods still need to be decided
