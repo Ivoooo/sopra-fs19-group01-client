@@ -13,7 +13,6 @@ const Form = styled.div`
   position: absolute;
   top: 8%;
   width: 80vw;
-  max-width: 1000px;
   height: 150px;
   border-radius: 13px;
   border: 2px solid #633e1d;
