@@ -19,6 +19,7 @@ const getHeight = (level) => {
 
 
 
+
 export const ThreeFieldButton = props => {
     let xCord = props.x * 5;
     let zCord = props.y * 5;
@@ -33,13 +34,11 @@ export const ThreeFieldButton = props => {
                        diameterTop={3.2}
                        diameterBottom={3.2}
                        position={new BABYLON.Vector3(xCord, height, zCord)}
-                       /**enableEdgesRendering={true}
-                       edgesWidth={4.0}
-                       edgesColor={new BABYLON.Color4(0,0,1,1)}*/
+                       visibility={0.5}
 
             >
                 <StandardMaterial   name={name+"mat"}
-                                    diffuseColor={new BABYLON.Color3.FromHexString("#ffbfb3")}
+                                    diffuseColor={new BABYLON.Color3.FromHexString("#FF6859")}
 
                 />
             </Cylinder>
@@ -53,9 +52,10 @@ export const ThreeFieldButton = props => {
                   width={3}
                   depth={3}
                   position={new BABYLON.Vector3(xCord, height, zCord)}
+                  visibility={0.5}
             >
                 <StandardMaterial   name={name+"mat"}
-                                    diffuseColor={new BABYLON.Color3.FromHexString("#ffbfb3")}
+                                    diffuseColor={new BABYLON.Color3.FromHexString("#ff6859")}
 
                 />
             </Box>

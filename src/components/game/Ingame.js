@@ -11,6 +11,7 @@ import {ThreeBuilding} from "../../views/design3d/ThreeBuilding";
 import {ThreePlayingField} from "../../views/design3d/ThreePlayingField";
 import {ThreeWorker} from "../../views/design3d/ThreeWorker";
 import {ThreeFieldButton} from "../../views/design3d/ThreeFieldButton";
+import {ThreeBuildButton} from "../../views/design3d/ThreeBuildButton";
 import Building from "../shared/models/Building";
 import Coordinate from "../shared/models/Coordinate";
 import {Label} from "../../views/design/Label";
@@ -55,6 +56,7 @@ class Ingame extends React.Component {
             player2: null, //always the opponent
             currentPlayer: 0,
             possibleMoves: [], //Should always (no matter the type of move) contain the coordinates of all the fields that are clickable
+            possibleBuilds: [],
             field: [],
             nextTurn: ['PLACE'],
             godsLoaded: false,
@@ -261,7 +263,7 @@ class Ingame extends React.Component {
                 })
         }
         else {
-            this.setState({allowedMeshes: [], possibleMoves: []});
+            this.setState({allowedMeshes: [], possibleMoves: [], possibleBuilds: []});
         }
 
     }
@@ -569,7 +571,7 @@ class Ingame extends React.Component {
                     response.json()
                         .then(game =>  {
                             this.setState({workerMovedById: [], workerMovedByIdHistory: [], turnStarted: false,
-                                allowedMeshes: [], possibleMoves: [], worker1Builds: null, worker2Builds: null,
+                                allowedMeshes: [], possibleMoves: [], possibleBuilds: [], worker1Builds: null, worker2Builds: null,
                                 worker1Moves: null, worker2Moves: null});
                             this.gameJSONtoState(game);
                         })
@@ -660,7 +662,7 @@ class Ingame extends React.Component {
                     if (Date.now() - this.state.cooldown > 1000) {
                         this.setState({
                             workerMovedById: [], field: [], workerMovedByIdHistory: [], turnStarted: false,
-                            allowedMeshes: [], possibleMoves: [], worker1Builds: null, worker2Builds: null,
+                            allowedMeshes: [], possibleMoves: [], possibleBuilds: [], worker1Builds: null, worker2Builds: null,
                             worker1Moves: null, worker2Moves: null, player1: null, player2: null,
                             currentPlayer: 0, nextTurn: ['MOVE'], cooldown: Date.now()
                         });
@@ -694,6 +696,7 @@ class Ingame extends React.Component {
                     let allResponses = true;
                     let meshes = [];
                     let possible = [];
+                    let possibleBuilds = [];
                     if (this.state.nextTurn.length === 1 && this.state.nextTurn[0] === 'FINISH') {
                         this.finishTurn();
                         return;
@@ -708,7 +711,7 @@ class Ingame extends React.Component {
                         if (this.state.worker1Builds != null && this.state.worker2Builds != null) {
                             let b = this.buildingPhaseMeshes();
                             meshes.push(...b[0]);
-                            possible.push(...b[1]);
+                            possibleBuilds.push(...b[1]);
                         }
                         else {
                             this.updateBuilds();
@@ -728,7 +731,7 @@ class Ingame extends React.Component {
                         }
                     }
                     if (allResponses) {
-                        this.setState({possibleMoves: possible, allowedMeshes: meshes, cooldown: 0});
+                        this.setState({possibleMoves: possible, allowedMeshes: meshes, possibleBuilds: possibleBuilds, cooldown: 0});
                     }
                 }
             } else {
@@ -896,7 +899,7 @@ class Ingame extends React.Component {
         //The one second cooldown should technically never be needed as it resets once the new gameState has been
         //loaded but maybe a package get's dropped or some other error occurs and it never get's reset.
         if (Date.now() - this.state.cooldown > 1000) {
-            this.setState({allowedMeshes: [], possibleMoves: [], cooldown: Date.now()});
+            this.setState({allowedMeshes: [], possibleMoves: [], possibleBuilds: [], cooldown: Date.now()});
             if (fieldMesh.substr(5) === 'button') {
                 this.onFieldClick(fieldMesh);
             }
@@ -969,6 +972,7 @@ class Ingame extends React.Component {
         let hl = new BABYLON.HighlightLayer("hover", scene);
 
 
+
         if (this.state.hover === null) {
             this.setState({hover: hl});
         }
@@ -980,10 +984,16 @@ class Ingame extends React.Component {
             if (mesh.name !== this.state.currentMesh.name) {
                 if (this.state.hover.hasMesh(this.state.currentMesh)) {
                     this.state.hover.removeMesh(this.state.currentMesh);
+                    if (this.state.allowedMeshes.indexOf(this.state.currentMesh.name) !== -1) {
+                        if (this.state.currentMesh.name.substr(5) === 'button') {
+                            this.state.currentMesh.visibility = 0.5;
+                        }
+                    }
                 }
                 this.setState({currentMesh: mesh});
                 if (this.state.allowedMeshes.indexOf(mesh.name) !== -1) {
                     this.state.hover.addMesh(this.state.currentMesh, BABYLON.Color3.FromHexString("#f8e2be"));
+                    mesh.visibility = 1;
                 }
             }
         }
@@ -1224,6 +1234,19 @@ class Ingame extends React.Component {
                                                           x={move.x}
                                                           y={move.y}
                                                           level={level}
+                                        />
+                                    )
+                                }
+                            })}
+                            {this.state.possibleBuilds.map(move => {
+                                if(this.state.field.length !== 0) {
+                                    let level = this.GetLevelAtCord(move.x, move.y);
+                                    return (
+                                        <ThreeBuildButton key={move.x.toString()+move.y.toString()+"b"}
+                                                          x={move.x}
+                                                          y={move.y}
+                                                          level={level}
+                                                          dome={this.state.buildingDome}
                                         />
                                     )
                                 }
