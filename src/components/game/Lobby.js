@@ -206,7 +206,7 @@ class Lobby extends React.Component {
                         })
                         .catch(err => {
                             console.log(err);
-                            alert("Something went wrong when deleting the PlayerId (leaving the game).");
+                            console.log("Something went wrong when deleting the PlayerId (leaving the game).");
                         });
                 }
             }
