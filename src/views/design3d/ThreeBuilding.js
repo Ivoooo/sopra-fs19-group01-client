@@ -183,13 +183,21 @@ export const ThreeBuilding = props => {
             threeBuildingBase(input.x, input.y, input.level, color)
         )
     }
-    else {
+    else if (input.blocked) {
         return (
             <Mesh name={cords}
                  key={cords}
             >
+                <Mesh name={cords+"buildbase"}
+                      key={cords+"buildbase"}
+                >
                 {threeBuildingBase(input.x, input.y, input.level, color)}
+                </Mesh>
+                <Mesh name={cords+"block"}
+                      key={cords+"block"}
+                >
                 {threeBlocked(input.x, height, input.y)}
+                </Mesh>
             </Mesh>
         )
     }

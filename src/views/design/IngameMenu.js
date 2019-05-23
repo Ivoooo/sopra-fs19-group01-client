@@ -3,7 +3,8 @@ import styled from "styled-components";
 import Popup from 'reactjs-popup'
 import {Button} from "./Button";
 import {ButtonContainer} from "./ButtonContainer";
-
+import page1 from "./rules-1.png"
+import page2 from "./rules-2.png"
 
 const Form = styled.div`
   position: absolute;
@@ -15,6 +16,37 @@ const Form = styled.div`
   border: 2px solid #633e1d;
   background-color: rgb(247, 234, 224);
   cursor: pointer;
+`;
+
+const RuleForm = styled.div`
+  width: 600px;
+  height: 600px;
+  overflow-x: scroll;
+  overflow-y: scroll;
+  border-radius: 13px;
+  border: 2px solid #633e1d;
+  background-color: rgb(247, 234, 224);
+  cursor: pointer;
+`;
+
+const Page1 = styled.div`
+  height: 1000px;
+  width: 1000px;
+  display: inline-block;
+  border-radius: 13px;
+  border: 1px solid #633e1d;
+  background-image: url("${page1}");
+  background-size: cover;
+`;
+
+const Page2 = styled.div`
+  height: 1000px;
+  width: 1000px;
+  display: inline-block;
+  border-radius: 13px;
+  border: 1px solid #633e1d;
+  background-image: url("${page2}");
+  background-size: cover;
 `;
 
 const PopupForm = styled.div`
@@ -62,6 +94,23 @@ export const IngameMenu = ({ QG, Abandon, Allowed }) => {
                 <ButtonContainer>
                     {Abandon}
                 </ButtonContainer>
+                <Popup trigger={<ButtonContainer><Button>Rules</Button></ButtonContainer>}
+                       position="left bottom"
+                       contentStyle={{
+                           border: "none",
+                           padding: "0px",
+                           backgroundColor: "rgb(0,0,0,0)",
+                           borderRadius: "13px"
+                       }}
+                       arrow={false}
+                       offsetX={240}
+                       offsetY={-40}
+                >
+                     <RuleForm>
+                        <Page1/>
+                        <Page2/>
+                     </RuleForm>
+                </Popup>
             </PopupForm>
         </Popup>
     );
