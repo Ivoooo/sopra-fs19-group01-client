@@ -489,6 +489,12 @@ class Ingame extends React.Component {
                     response.json()
                         .then(game =>  {
                             this.setState({worker1Builds: null, worker2Builds: null, worker1Moves: null, worker2Moves: null, turnStarted: false});
+                            //not a beautiful fix but we found this bug too late to fix it nicely.
+                            //basically artemis, on your second move, you were able to select the worker and then the
+                            //other that hadn't moved yet.
+                            if (this.state.player1['god']['name'] === 'ARTEMIS') {
+                                this.setState({workerMovedByIdHistory: [this.state.workerMovedById[0]]});
+                            }
                             this.gameJSONtoState(game);
                         })
                 }
